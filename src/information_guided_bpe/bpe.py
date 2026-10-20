@@ -1,0 +1,99 @@
+"""BPE educativo sobre bytes, sin dependencias externas.
+
+Recalcula todos los conteos tras cada fusión: prioriza claridad sobre velocidad.
+La pretokenización separa bloques de espacios de bloques de otros caracteres.
+Es una decisión de esta referencia, no la pretokenización definitiva del experimento.
+"""
+
+from collections import Counter
+from dataclasses import dataclass
+import re
+from typing import Iterable
+
+Pair = tuple[int, int]
+
+
+def pretokenize(text: str) -> list[bytes]:
+    """Conservar todos los bytes UTF-8 y evitar fusiones entre bloques."""
+    return [part.encode("utf-8") for part in re.findall(r"\s+|\S+", text)]
+
+
+def _merge(tokens: tuple[int, ...], pair: Pair, new_id: int) -> tuple[int, ...]:
+    result = []
+    position = 0
+    while position < len(tokens):
+        if tokens[position:position + 2] == pair:
+            result.append(new_id)
+            position += 2
+        else:
+            result.append(tokens[position])
+            position += 1
+    return tuple(result)
+
+
+@dataclass(frozen=True)
+class MergeStep:
+    pair: Pair
+    token_id: int
+    occurrences: int
+    tokens_saved: int
+    tokens_before: int
+    tokens_after: int
+
+
+@dataclass(frozen=True)
+class BPE:
+    vocabulary: tuple[bytes, ...]
+    steps: tuple[MergeStep, ...]
+
+    @classmethod
+    def train(cls, texts: Iterable[str], num_merges: int = 10) -> "BPE":
+        """Elegir por frecuencia adyacente, incluyendo superposiciones.
+
+        Los tipos repetidos se ponderan por frecuencia. Empates: menor par de
+        IDs en orden lexicográfico. Nunca se cruzan bloques ni documentos.
+        """
+        if num_merges < 0:
+            raise ValueError("num_merges debe ser no negativo")
+        if isinstance(texts, str):
+            raise TypeError("Pasar una colección de textos, por ejemplo [texto]")
+        corpus = Counter(tuple(part) for text in texts for part in pretokenize(text))
+        vocabulary = [bytes([value]) for value in range(256)]
+        steps = []
+        for _ in range(num_merges):
+            counts: Counter[Pair] = Counter()
+            for tokens, weight in corpus.items():
+                for pair in zip(tokens, tokens[1:]):
+                    counts[pair] += weight
+            if not counts:
+                break
+            pair = min(counts, key=lambda candidate: (-counts[candidate], candidate))
+            new_id = len(vocabulary)
+            before = sum(len(tokens) * weight for tokens, weight in corpus.items())
+            updated: Counter[tuple[int, ...]] = Counter()
+            for tokens, weight in corpus.items():
+                updated[_merge(tokens, pair, new_id)] += weight
+            after = sum(len(tokens) * weight for tokens, weight in updated.items())
+            vocabulary.append(vocabulary[pair[0]] + vocabulary[pair[1]])
+            steps.append(MergeStep(pair, new_id, counts[pair], before - after, before, after))
+            corpus = updated
+        return cls(tuple(vocabulary), tuple(steps))
+
+    def encode(self, text: str) -> list[int]:
+        """Aplicar las fusiones aprendidas en su orden de entrenamiento."""
+        encoded = []
+        for part in pretokenize(text):
+            tokens = tuple(part)
+            for step in self.steps:
+                tokens = _merge(tokens, step.pair, step.token_id)
+            encoded.extend(tokens)
+        return encoded
+
+    def decode(self, token_ids: Iterable[int]) -> str:
+        """Reconstruir el texto; las piezas individuales pueden no ser UTF-8."""
+        pieces = []
+        for token_id in token_ids:
+            if not 0 <= token_id < len(self.vocabulary):
+                raise ValueError(f"ID fuera del vocabulario: {token_id}")
+            pieces.append(self.vocabulary[token_id])
+        return b"".join(pieces).decode("utf-8")

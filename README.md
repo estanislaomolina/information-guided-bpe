@@ -2,9 +2,9 @@
 
 Proyecto de investigación sobre calidad predictiva y eficiencia computacional de modelos de lenguaje. La propuesta estudia si modificar la selección de fusiones de BPE para uniformar la información por token facilita el aprendizaje.
 
-**Estado:** propuesta definida; implementación y experimentos pendientes. No hay resultados experimentales todavía.
+**Estado:** propuesta definida y primera implementación educativa de BPE disponible. El método de información y los experimentos siguen pendientes. No hay resultados experimentales todavía.
 
-La referencia vigente es el [survey en formato ACL](docs/propuesta/Survey_NLP_formato_ACL.pdf). El [protocolo de trabajo](docs/propuesta/protocolo.md) resume sus decisiones y distingue los detalles todavía pendientes.
+La referencia vigente es el [survey en formato ACL](docs/propuesta/Survey_NLP_formato_ACL.pdf). Las explicaciones de implementación y exploración se mantienen en el código y los notebooks.
 
 ## Pregunta de investigación
 
@@ -16,10 +16,11 @@ El método conserva la pretokenización y la codificación de BPE. Entre pares c
 
 | Ruta | Contenido |
 | --- | --- |
-| `docs/propuesta/` | PDF vigente, protocolo y próximos pasos |
+| `docs/propuesta/` | PDF de la propuesta vigente |
 | `docs/bibliografia/` | Fichas de lectura anteriores al survey final |
 | `docs/archivo/` | Borradores históricos; no definen el experimento vigente |
-| `src/` | Código del proyecto, pendiente de implementar |
+| `src/` | Algoritmos y funciones reutilizables |
+| `notebooks/` | Ejemplos ejecutables, inspección de fusiones y análisis |
 | `scripts/` | Comandos reproducibles de preparación y ejecución, pendientes |
 | `configs/` | Configuraciones de datos, tokenizadores y experimentos |
 | `data/` | Datos locales y manifiestos; los corpus no se versionan |
@@ -27,12 +28,17 @@ El método conserva la pretokenización y la codificación de BPE. Entre pares c
 
 ## Por dónde empezar
 
-1. Resolver y registrar las decisiones del [piloto](docs/propuesta/proximos-pasos.md).
-2. Preparar una muestra reproducible de entrenamiento y desarrollo.
-3. Implementar y verificar BPE, BPE-A y el criterio de información sobre ejemplos pequeños.
-4. Ejecutar el piloto de tokenizadores antes de iniciar el entrenamiento de Transformers.
+Abrir [01_bpe_paso_a_paso.ipynb](notebooks/01_bpe_paso_a_paso.ipynb) en Jupyter o VS Code, seleccionar un kernel Python 3.10 o posterior y ejecutar las celdas en orden. El notebook importa las funciones de `src/`: contiene las llamadas, tablas y observaciones, sin duplicar el algoritmo.
 
-Las dependencias, el entorno y los comandos de ejecución se incorporarán con la primera implementación. No se fijan paquetes ni versiones sin haberlos probado.
+El entorno del kernel debe tener `ipykernel`; para usar la interfaz de Jupyter se necesita además JupyterLab o Notebook. Si esos paquetes ya están disponibles, no hace falta instalar nada más. El algoritmo en sí utiliza solo la biblioteca estándar de Python.
+
+Para reproducir el notebook, reiniciar el kernel y ejecutar todas las celdas. Hacer lo mismo después de modificar los módulos `.py`.
+
+Las comprobaciones básicas se ejecutan con `assert` dentro del notebook: reconstrucción exacta, conteo de solapamientos y respeto de las fronteras de pretokenización.
+
+Esta implementación está pensada para ejemplos pequeños. La pretokenización definitiva del experimento sigue pendiente. El notebook explica sus decisiones provisionales y el siguiente paso: incorporar BPE-A con la misma base.
+
+Las dependencias externas y la configuración del entorno se incorporarán cuando sean necesarias para las siguientes implementaciones.
 
 ## Versionado
 
