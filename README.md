@@ -2,7 +2,7 @@
 
 Proyecto de investigación sobre calidad predictiva y eficiencia computacional de modelos de lenguaje. La propuesta estudia si modificar la selección de fusiones de BPE para uniformar la información por token facilita el aprendizaje.
 
-**Estado:** propuesta definida y primera implementación educativa de BPE disponible. El método de información y los experimentos siguen pendientes. No hay resultados experimentales todavía.
+**Estado:** propuesta definida e implementaciones educativas de BPE y BPE-A disponibles. El método de información y los experimentos siguen pendientes. No hay resultados experimentales todavía.
 
 La referencia vigente es el [survey en formato ACL](docs/propuesta/Survey_NLP_formato_ACL.pdf). Las explicaciones de implementación y exploración se mantienen en el código y los notebooks.
 
@@ -30,13 +30,15 @@ El método conserva la pretokenización y la codificación de BPE. Entre pares c
 
 Abrir [01_bpe_paso_a_paso.ipynb](notebooks/01_bpe_paso_a_paso.ipynb) en Jupyter o VS Code, seleccionar un kernel Python 3.10 o posterior y ejecutar las celdas en orden. El notebook importa las funciones de `src/`: contiene las llamadas, tablas y observaciones, sin duplicar el algoritmo.
 
+Después, recorrer [02_bpe_a_paso_a_paso.ipynb](notebooks/02_bpe_a_paso_a_paso.ipynb) para entender la selección por ahorro efectivo. La comparación entre métodos se hará en un tercer notebook, todavía pendiente.
+
 El entorno del kernel debe tener `ipykernel`; para usar la interfaz de Jupyter se necesita además JupyterLab o Notebook. Si esos paquetes ya están disponibles, no hace falta instalar nada más. El algoritmo en sí utiliza solo la biblioteca estándar de Python.
 
 Para reproducir el notebook, reiniciar el kernel y ejecutar todas las celdas. Hacer lo mismo después de modificar los módulos `.py`.
 
 Las comprobaciones básicas se ejecutan con `assert` dentro del notebook: reconstrucción exacta, conteo de solapamientos y respeto de las fronteras de pretokenización.
 
-Esta implementación está pensada para ejemplos pequeños. La pretokenización definitiva del experimento sigue pendiente. El notebook explica sus decisiones provisionales y el siguiente paso: incorporar BPE-A con la misma base.
+Estas implementaciones están pensadas para ejemplos pequeños. La pretokenización definitiva del experimento sigue pendiente. Los notebooks explican sus decisiones provisionales.
 
 Las dependencias externas y la configuración del entorno se incorporarán cuando sean necesarias para las siguientes implementaciones.
 

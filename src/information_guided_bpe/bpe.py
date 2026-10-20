@@ -46,6 +46,11 @@ class BPE:
     vocabulary: tuple[bytes, ...]
     steps: tuple[MergeStep, ...]
 
+    @staticmethod
+    def _select_pair(counts: Counter[Pair], corpus: Counter[tuple[int, ...]]) -> Pair:
+        """Elegir por frecuencia; las variantes pueden cambiar solo esta regla."""
+        return min(counts, key=lambda candidate: (-counts[candidate], candidate))
+
     @classmethod
     def train(cls, texts: Iterable[str], num_merges: int = 10) -> "BPE":
         """Elegir por frecuencia adyacente, incluyendo superposiciones.
@@ -67,7 +72,7 @@ class BPE:
                     counts[pair] += weight
             if not counts:
                 break
-            pair = min(counts, key=lambda candidate: (-counts[candidate], candidate))
+            pair = cls._select_pair(counts, corpus)
             new_id = len(vocabulary)
             before = sum(len(tokens) * weight for tokens, weight in corpus.items())
             updated: Counter[tuple[int, ...]] = Counter()
