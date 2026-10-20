@@ -30,7 +30,7 @@ El método conserva la pretokenización y la codificación de BPE. Entre pares c
 
 Abrir [01_bpe_paso_a_paso.ipynb](notebooks/01_bpe_paso_a_paso.ipynb) en Jupyter o VS Code, seleccionar un kernel Python 3.10 o posterior y ejecutar las celdas en orden. El notebook importa las funciones de `src/`: contiene las llamadas, tablas y observaciones, sin duplicar el algoritmo.
 
-Después, recorrer [02_bpe_a_paso_a_paso.ipynb](notebooks/02_bpe_a_paso_a_paso.ipynb) para entender la selección por ahorro efectivo. La comparación entre métodos se hará en un tercer notebook, todavía pendiente.
+Después, recorrer [02_bpe_a_paso_a_paso.ipynb](notebooks/02_bpe_a_paso_a_paso.ipynb) para entender la selección por ahorro efectivo. Finalmente, [03_comparacion_bpe_bpe_a.ipynb](notebooks/03_comparacion_bpe_bpe_a.ipynb) compara ambos métodos con los mismos textos y presupuestos de fusiones, e inspecciona sus decisiones y las longitudes de las secuencias.
 
 El entorno del kernel debe tener `ipykernel`; para usar la interfaz de Jupyter se necesita además JupyterLab o Notebook. Si esos paquetes ya están disponibles, no hace falta instalar nada más. El algoritmo en sí utiliza solo la biblioteca estándar de Python.
 
