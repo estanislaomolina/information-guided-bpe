@@ -1,0 +1,42 @@
+# Entorno local y credenciales
+.env
+.env.*
+!.env.example
+.aws/
+.agents/
+.codex/
+.venv/
+venv/
+
+# Python y herramientas
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+build/
+dist/
+
+# Notebooks y editores
+.ipynb_checkpoints/
+.idea/
+.vscode/
+*~
+.DS_Store
+Thumbs.db
+
+# Datos y artefactos locales
+data/*
+!data/README.md
+outputs/*
+!outputs/README.md
+.cache/
+wandb/
+*.log
+*.ckpt
+*.pt
+*.pth
+*.safetensors
