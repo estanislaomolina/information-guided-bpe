@@ -7,6 +7,7 @@ Es una decisión de esta referencia, no la pretokenización definitiva del exper
 
 from collections import Counter
 from dataclasses import dataclass
+from functools import cached_property
 import re
 from typing import Iterable
 
@@ -84,14 +85,31 @@ class BPE:
             corpus = updated
         return cls(tuple(vocabulary), tuple(steps))
 
+    @cached_property
+    def _ranks(self) -> dict[Pair, int]:
+        return {step.pair: rank for rank, step in enumerate(self.steps)}
+
+    def encode_part(self, part: bytes) -> tuple[int, ...]:
+        """Codificar un bloque de pretokenización con las fusiones presentes.
+
+        Equivale a aplicar todas las fusiones en orden de entrenamiento, pero
+        solo visita las que aparecen: en cada vuelta aplica la de menor rango
+        entre los pares del bloque. Ninguna fusión puede crear un par de rango
+        menor, porque todo par que contiene el token nuevo se aprendió después.
+        """
+        tokens = tuple(part)
+        while len(tokens) > 1:
+            pair = min(zip(tokens, tokens[1:]), key=lambda p: self._ranks.get(p, len(self.steps)))
+            if pair not in self._ranks:
+                break
+            tokens = _merge(tokens, pair, self.steps[self._ranks[pair]].token_id)
+        return tokens
+
     def encode(self, text: str) -> list[int]:
         """Aplicar las fusiones aprendidas en su orden de entrenamiento."""
         encoded = []
         for part in pretokenize(text):
-            tokens = tuple(part)
-            for step in self.steps:
-                tokens = _merge(tokens, step.pair, step.token_id)
-            encoded.extend(tokens)
+            encoded.extend(self.encode_part(part))
         return encoded
 
     def decode(self, token_ids: Iterable[int]) -> str:
