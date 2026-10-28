@@ -64,6 +64,16 @@ class BPE:
         if isinstance(texts, str):
             raise TypeError("Pasar una colección de textos, por ejemplo [texto]")
         corpus = Counter(tuple(part) for text in texts for part in pretokenize(text))
+        return cls._train_corpus(corpus, num_merges)
+
+    @classmethod
+    def _train_corpus(cls, corpus, num_merges, selector=None):
+        """Motor común: las variantes cambian la selección, no las fusiones.
+
+        Un selector con señal externa recibe además el vocabulario actual.
+        Codificación, fronteras, conteos y aplicación sin solapamientos siguen
+        siendo los mismos que en la referencia por frecuencia.
+        """
         vocabulary = [bytes([value]) for value in range(256)]
         steps = []
         for _ in range(num_merges):
@@ -73,7 +83,7 @@ class BPE:
                     counts[pair] += weight
             if not counts:
                 break
-            pair = cls._select_pair(counts, corpus)
+            pair = cls._select_pair(counts, corpus) if selector is None else selector(counts, corpus, vocabulary)
             new_id = len(vocabulary)
             before = sum(len(tokens) * weight for tokens, weight in corpus.items())
             updated: Counter[tuple[int, ...]] = Counter()

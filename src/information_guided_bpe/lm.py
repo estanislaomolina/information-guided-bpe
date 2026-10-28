@@ -8,9 +8,9 @@ Decisiones provisionales de esta referencia, no del experimento principal:
 - Cada documento empieza con un BOS que queda fuera del vocabulario del
   tokenizador. El modelo nunca lo predice y no aporta bytes.
 - Los documentos se concatenan en un flujo; una ventana puede cortar uno.
-- El presupuesto y el calendario de la tasa de aprendizaje se miden en bytes,
-  no en pasos: con igual exposición a bytes, cada tokenizador recorre el mismo
-  texto aunque necesite otra cantidad de tokens.
+- El presupuesto y el calendario de la tasa de aprendizaje se miden en bytes.
+  Solo el recorrido secuencial de épocas completas garantiza además recorrer
+  el mismo texto entre tokenizadores; muestrear posiciones de token no lo hace.
 - El BPB divide la pérdida total, en bits, por los bytes UTF-8 predichos. No
   depende del vocabulario, por eso compara tokenizadores.
 
@@ -144,26 +144,26 @@ def evaluate(model: GPT, stream: np.ndarray, byte_lengths: np.ndarray,
              batch_size: int = 32, device: str = "cpu") -> dict:
     """BPB y pérdida por token sobre ventanas consecutivas sin superposición.
 
-    Cada token se predice una vez; el resto final, menor que una ventana, se
-    descarta. El primer token de cada ventana no ve contexto previo, por lo que
-    el valor solo es comparable entre corridas con el mismo contexto.
+    Incluye el resto final mediante padding enmascarado. Cada token posterior
+    al BOS inicial se predice una vez. El contexto se reinicia en cada ventana;
+    igual contexto en tokens puede cubrir distinta cantidad de bytes.
     """
     context = model.config.context
     bos = len(byte_lengths) - 1
-    windows = (len(stream) - 1) // context
-    inputs = torch.from_numpy(stream[:windows * context]).view(windows, context)
-    targets = torch.from_numpy(stream[1:windows * context + 1]).view(windows, context)
     was_training = model.training
     model.eval()
     losses = []
-    for start in range(0, windows, batch_size):
-        x = inputs[start:start + batch_size].to(device)
-        y = targets[start:start + batch_size].flatten().to(device)
+    predicted_bytes = 0
+    for x, targets in stream_batches(stream, context, batch_size, bos):
+        y = targets.flatten().to(device)
+        x = x.to(device)
         loss = F.cross_entropy(model(x).flatten(0, 1).float(), y, reduction="none")
         losses.append(loss[y != bos].cpu())
+        predicted_bytes += int(byte_lengths[targets.numpy()].sum())
     model.train(was_training)
+    if not losses or predicted_bytes == 0:
+        raise ValueError("La evaluación requiere texto con bytes predichos")
     losses = torch.cat(losses).double()
-    predicted_bytes = int(byte_lengths[targets.numpy()].sum())
     return {
         "bpb": losses.sum().item() / math.log(2) / predicted_bytes,
         "loss": losses.mean().item(),
@@ -172,6 +172,25 @@ def evaluate(model: GPT, stream: np.ndarray, byte_lengths: np.ndarray,
         "tokens": losses.numel(),
         "bytes": predicted_bytes,
     }
+
+
+def stream_batches(stream: np.ndarray, context: int, batch_size: int, bos: int):
+    """Ventanas consecutivas, sin omisiones ni objetivos repetidos.
+
+    La última ventana se rellena con BOS, que tiene cero bytes y se excluye
+    de la pérdida. La atención causal impide que el padding futuro afecte
+    objetivos reales. Se exige BOS inicial para contabilizar todo el texto.
+    """
+    if context < 1 or batch_size < 1 or len(stream) < 2 or stream[0] != bos:
+        raise ValueError("Se requiere contexto/batch positivos y un flujo con BOS y texto")
+    for start in range(0, len(stream) - 1, context * batch_size):
+        count = min(context * batch_size, len(stream) - 1 - start)
+        rows = (count + context - 1) // context
+        x = np.full(rows * context, bos, dtype=np.int64)
+        y = x.copy()
+        x[:count] = stream[start:start + count]
+        y[:count] = stream[start + 1:start + count + 1]
+        yield torch.from_numpy(x.reshape(rows, context)), torch.from_numpy(y.reshape(rows, context))
 
 
 @dataclass(frozen=True)
@@ -183,6 +202,8 @@ class TrainConfig:
     weight_decay: float = 0.1
     evaluations: int = 10
     seed: int = 0
+    sampling: str = "random"
+    comparison_flops: int | None = None
 
 
 def learning_rate(config: TrainConfig, fraction: float) -> float:
@@ -197,12 +218,23 @@ def train(model: GPT, train_stream: np.ndarray, validation_stream: np.ndarray,
           byte_lengths: np.ndarray, config: TrainConfig, device: str = "cpu") -> list[dict]:
     """Entrenar hasta exponer `byte_budget` bytes y registrar exposición y cómputo.
 
-    Las ventanas se muestrean al azar con una semilla propia. Los bytes vistos
-    suman las longitudes de los tokens objetivo, sin BOS; los FLOPs cuentan
-    todas las posiciones procesadas. Devuelve una fila por evaluación.
+    `random` conserva el muestreo exploratorio del notebook 04.
+    `sequential_epochs` exige un presupuesto de épocas completas y recorre
+    todos los objetivos en orden: permite igual texto entre tokenizadores.
+    Los FLOPs incluyen padding, BOS y todas las posiciones procesadas.
     """
     context = model.config.context
     bos = len(byte_lengths) - 1
+    if config.byte_budget <= 0 or config.evaluations <= 0 or config.batch_size <= 0:
+        raise ValueError("Presupuesto, evaluaciones y batch deben ser positivos")
+    if config.sampling not in {"random", "sequential_epochs"}:
+        raise ValueError("Muestreo desconocido")
+    if config.comparison_flops is not None and config.comparison_flops <= 0:
+        raise ValueError("El punto de comparación de FLOPs debe ser positivo")
+    sequential = config.sampling == "sequential_epochs"
+    epoch_bytes = int(byte_lengths[train_stream[1:]].sum())
+    if sequential and (epoch_bytes <= 0 or config.byte_budget % epoch_bytes):
+        raise ValueError("El recorrido secuencial requiere un presupuesto de épocas completas")
     data = torch.from_numpy(train_stream)
     lengths = torch.from_numpy(byte_lengths)
     offsets = torch.arange(context + 1)
@@ -216,28 +248,48 @@ def train(model: GPT, train_stream: np.ndarray, validation_stream: np.ndarray,
     )
     flops_per_position = model.train_flops_per_token()
     history = []
+    positions_seen = 0
+    batches = iter(stream_batches(train_stream, context, config.batch_size, bos)) if sequential else None
     step = tokens_seen = bytes_seen = 0
     recent_losses = []
     next_evaluation = 0.0
+    compute_evaluated = False
     started = time.perf_counter()
     model.train()
     while True:
-        if bytes_seen >= next_evaluation:
+        regular_due = bytes_seen >= next_evaluation
+        compute_due = (config.comparison_flops is not None and not compute_evaluated
+                       and positions_seen * flops_per_position >= config.comparison_flops)
+        if regular_due or compute_due:
             row = evaluate(model, validation_stream, byte_lengths, config.batch_size, device)
             train_loss = torch.stack(recent_losses).mean().item() if recent_losses else float("nan")
             history.append({
                 "step": step, "train_tokens": tokens_seen, "train_bytes": bytes_seen,
-                "train_flops": step * config.batch_size * context * flops_per_position,
+                "train_flops": positions_seen * flops_per_position,
                 "seconds": time.perf_counter() - started, "train_loss": train_loss,
+                # Primer paso que alcanza el presupuesto fijo. Registrar el
+                # exceso de un batch; no interpolar BPB ni llamarlo igualdad exacta.
+                "compute_comparison": compute_due,
                 **{f"val_{key}": value for key, value in row.items()},
             })
             recent_losses = []
-            next_evaluation += config.byte_budget / config.evaluations
+            if regular_due:
+                next_evaluation += config.byte_budget / config.evaluations
+            compute_evaluated = compute_evaluated or compute_due
             if bytes_seen >= config.byte_budget:
                 break
-        starts = torch.randint(len(data) - context, (config.batch_size,), generator=generator)
-        windows = data[starts[:, None] + offsets]
-        x, y = windows[:, :-1], windows[:, 1:]
+        if sequential:
+            try:
+                x, y = next(batches)
+            except StopIteration:
+                batches = iter(stream_batches(train_stream, context, config.batch_size, bos))
+                x, y = next(batches)
+        else:
+            starts = torch.randint(len(data) - context, (config.batch_size,), generator=generator)
+            windows = data[starts[:, None] + offsets]
+            x, y = windows[:, :-1], windows[:, 1:]
+        if not (y != bos).any():
+            continue
         for group in optimizer.param_groups:
             group["lr"] = learning_rate(config, bytes_seen / config.byte_budget)
         logits = model(x.to(device))
@@ -248,6 +300,7 @@ def train(model: GPT, train_stream: np.ndarray, validation_stream: np.ndarray,
         optimizer.step()
         recent_losses.append(loss.detach())
         step += 1
+        positions_seen += x.numel()
         tokens_seen += int((y != bos).sum())
         bytes_seen += int(lengths[y].sum())
     return history

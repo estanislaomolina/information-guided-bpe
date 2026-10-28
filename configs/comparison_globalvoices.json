@@ -1,0 +1,22 @@
+{
+  "experiment": "comparison_globalvoices_v1",
+  "corpus": "GlobalVoices",
+  "data": {
+    "name": "aligned_v1", "seed": 17, "validation_groups": 12,
+    "max_articles": 600, "links_per_fragment": 16,
+    "train_max_bytes": 262144, "validation_max_bytes": 32768
+  },
+  "languages": ["en", "es"],
+  "tokenizers": ["bpe", "information"],
+  "vocabulary_size": 512,
+  "information": {
+    "alpha": 0.9,
+    "ngram": {"order": 3, "mass": 16.0, "unigram_smoothing": 0.5, "seed": 17}
+  },
+  "model": {"context": 128, "layers": 2, "heads": 4, "width": 128},
+  "training": {
+    "epochs": 2, "batch_size": 16, "learning_rate": 0.001, "warmup_fraction": 0.02,
+    "weight_decay": 0.1, "evaluations": 4, "seeds": [0, 1, 2], "comparison_flops": 600000000000
+  },
+  "device": "cpu", "threads": 2
+}

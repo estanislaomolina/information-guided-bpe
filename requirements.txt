@@ -1,7 +1,8 @@
-# Versiones verificadas con Python 3.13 en macOS (Apple Silicon, MPS).
+# Mínimos compatibles con la ejecución CPU en Python 3.10 o posterior.
+# Las versiones y el dispositivo de cada corrida se registran en summary.json.
 # El paquete de tokenización usa solo la biblioteca estándar; estas
 # dependencias son para el modelo de lenguaje (lm.py) y los notebooks.
-torch>=2.14
-numpy>=2.5
-matplotlib>=3.11
-ipykernel>=7.2
+torch>=2.5
+numpy>=1.26
+matplotlib>=3.6
+ipykernel>=6.29
