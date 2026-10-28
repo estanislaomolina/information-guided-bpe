@@ -51,6 +51,12 @@ class InformationProperties(unittest.TestCase):
         corpus = Counter({tuple(b"aaaa"): 3, tuple(b"ababa"): 2})
         means = {b"aaaa": (1, 3, 2, 7), b"ababa": (2, 5, 1, 9, 4)}
         n, s1, s2, savings, products = candidate_statistics(corpus, vocabulary, means)
+        cache = {}
+        self.assertEqual((n, s1, s2, savings, products), candidate_statistics(corpus, vocabulary, means, cache))
+        # Cambiar frecuencias no debe reutilizar contribuciones ya ponderadas.
+        doubled = Counter({tokens: 2 * weight for tokens, weight in corpus.items()})
+        self.assertEqual(candidate_statistics(doubled, vocabulary, means),
+                         candidate_statistics(doubled, vocabulary, means, cache))
         for candidate in savings:
             direct_n = 0
             direct_s1 = direct_s2 = 0.0

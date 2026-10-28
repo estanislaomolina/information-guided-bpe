@@ -1,0 +1,32 @@
+{
+  "experiment": "iteration_v2",
+  "data": {
+    "seed": 17, "split_seed": 73, "links_per_fragment": 16,
+    "max_articles": 2400, "train_max_bytes": 1048576,
+    "signal_dev_max_bytes": 32768, "model_dev_max_bytes": 65536,
+    "confirmation_max_bytes": 65536,
+    "Books": {"confirmation_groups": 1, "signal_dev_groups": 1, "model_dev_groups": 1},
+    "GlobalVoices": {"confirmation_groups": 12, "signal_dev_groups": 12, "model_dev_groups": 12}
+  },
+  "corpora": ["Books", "GlobalVoices"], "languages": ["en", "es"],
+  "orders": [3, 5, 7], "alphas": [0.8, 0.9, 1.0],
+  "ngram": {"mass": 16.0, "unigram_smoothing": 0.5, "seed": 17},
+  "shortlist_size": 2, "tokens_per_byte_cap": 1.03,
+  "vocabulary_size": 512, "random_seed": 17,
+  "model": {"context": 128, "layers": 2, "heads": 4, "width": 128},
+  "training": {
+    "epochs": 3, "batch_size": 32, "learning_rate": 0.001,
+    "warmup_fraction": 0.02, "weight_decay": 0.1, "evaluations": 6,
+    "comparison_flops": 3000000000000
+  },
+  "selection_seed": 0, "confirmation_seeds": [0, 1, 2],
+  "device": "cpu", "threads": 2,
+  "selection_protocol": {
+    "signal": "menor BPB del n-grama en signal_dev; empate por orden menor",
+    "shortlist": "hasta dos alphas con menor CV por ocurrencia en signal_dev dentro del margen de tokens/byte; sin ese margen, fallar",
+    "winner": "menor BPB final del Transformer en model_dev, semilla 0; empate por mayor alpha",
+    "controls": "BPE, BPE-A y aleatoria con alpha ganador; aleatoria usa semilla fija 17",
+    "freeze": "congelar todas las elecciones antes de abrir confirmation; comparar allí solo BPE e información con tres semillas",
+    "confirmation": "una evaluación de la reserva; sin elegir checkpoints o parámetros con ella; no es el experimento confirmatorio del survey"
+  }
+}

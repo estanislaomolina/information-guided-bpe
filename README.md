@@ -2,7 +2,7 @@
 
 Proyecto de investigación sobre calidad predictiva y eficiencia computacional de modelos de lenguaje. La propuesta estudia si modificar la selección de fusiones de BPE para uniformar la información por token facilita el aprendizaje.
 
-**Estado:** implementaciones de referencia de BPE, BPE-A e información, señal cruzada de n-gramas de bytes y pipeline de modelo chico. La comparación exploratoria cruza BPE/información, inglés/español y dos dominios (OPUS Books y GlobalVoices), con tres semillas del modelo. Los análisis se mantienen en notebooks; estas corridas en validación no son una evaluación confirmatoria del survey.
+**Estado:** implementaciones de referencia de BPE, BPE-A, información y control aleatorio, señal cruzada de n-gramas y pipeline de modelo chico. La primera comparación exploratoria se analiza en el notebook 06. La iteración del 28 de octubre incorpora selección en desarrollo, controles y evaluación posterior en grupos nuevos (notebook 07), con 36 modelos completados. Los resultados son mixtos y no constituyen la evaluación confirmatoria completa del survey.
 
 La referencia vigente es el [survey en formato ACL](docs/propuesta/Survey_NLP_formato_ACL.pdf). Las explicaciones de implementación y exploración se mantienen en el código y los notebooks.
 
@@ -74,6 +74,26 @@ python3 scripts/run_baseline.py --config configs/comparison_globalvoices.json
 ```
 
 Cada configuración usa épocas completas, semillas 0/1/2 y una evaluación adicional al primer batch que alcanza 0,6 TFLOPs aproximados. Ese presupuesto se fijó por debajo del costo de los baselines anteriores, sin seleccionar por BPB. Se informa el exceso de un batch: es un control de cómputo cercano, no una igualdad exacta ni la comparación confirmatoria a FLOPs finales del survey. Ninguna corrida consulta test ni evalúa todavía BLiMP o reversión de cadenas. Los modelos grandes continúan como trabajo futuro.
+
+La iteración del 28 de octubre de 2026 está definida en [iteration_v2.json](configs/iteration_v2.json) y se analiza en [07_desarrollo_y_reserva.ipynb](notebooks/07_desarrollo_y_reserva.ipynb). Aumenta el corpus a aproximadamente 1 MB por idioma y el presupuesto a tres épocas, conservando el Transformer de 476.544 parámetros. Batch 32 y el resto de parámetros se comparten entre reglas; los resultados no constituyen una ablación aislada respecto de v1, porque también cambian datos, particiones y exposición.
+
+El protocolo se registra antes de calcular métricas. Primero se elige orden de n-grama entre 3/5/7 por BPB de bytes en `signal_dev`. Con ese orden se prueban α=0,8/0,9/1,0 y se preseleccionan hasta dos por CV de información bajo un margen de tokens/byte de 1,03. La elección final entre ellos usa BPB del Transformer en `model_dev`, semilla 0. Se entrenan también BPE-A y selección aleatoria dentro del filtro ganador, con semilla del tokenizador fija 17. Estos controles son diagnósticos de desarrollo de una semilla, no comparaciones confirmadas con tres repeticiones.
+
+Antes de entrenar se separan grupos para `train`, `signal_dev`, `model_dev` y `confirmation`. La reserva admite solo componentes cuyos grupos originales no aparecieron en los datos realmente usados por los modelos/tokenizadores de v1. La relación entre grupos conectados por copias se conserva también después del submuestreo, para usarla en el cross-fit. En libros queda un único autor nuevo (Poe): esa reserva es pequeña y no permite una conclusión general sobre literatura. En noticias se reservan meses no expuestos, manteniendo la limitación de eventos/autores que pueden cruzar meses.
+
+Todas las elecciones se guardan en `freeze.json` antes de abrir cualquier reserva. Solo BPE y la variante de información elegida se evalúan allí con semillas 0/1/2; no se seleccionan hiperparámetros ni checkpoints con esos resultados. Las corridas de desarrollo de semilla 0 se reutilizan sin reentrenar, y las semillas adicionales se entrenan después de congelar. Una evaluación ya completada se lee de caché, sin reabrir la reserva. Es una comprobación posterior del piloto, no la evaluación confirmatoria completa del survey.
+
+```bash
+python3 scripts/run_iteration.py --stage prepare
+python3 scripts/run_iteration.py --workers 2
+python3 scripts/analyze_iteration.py
+```
+
+También se puede ejecutar solo hasta congelar con `--stage development`. El runner verifica el protocolo al reanudar y reutiliza únicamente artefactos completos con firmas coincidentes. Datos y métricas quedan en `data/opus_*/iteration_v2/` y `outputs/iteration_v2/`. El cálculo de estadísticas de información conserva el orden de sumas de la referencia y usa una caché acotada de tipos que no cambiaron; las pruebas incluyen ahorro, oráculos directos, ponderación de frecuencias, bloqueo de reserva y reanudación integral.
+
+En la reserva, el cambio medio de BPB de información respecto de BPE es +2,61% en libros/inglés, −0,21% en libros/español, −2,12% en noticias/inglés y +0,36% en noticias/español. La mejora de noticias/inglés aparece en las tres semillas. Sin embargo, el control aleatorio fue mejor que información en desarrollo de ese caso, con una sola semilla; no se atribuye la ganancia específicamente a uniformidad de información. En libros/español, una auditoría de train/desarrollo encontró iguales piezas y fronteras pero distinta numeración de IDs: igualar pesos por ID numérico no iguala el vector inicial de una misma pieza. Esa mejora pequeña no demuestra mejor segmentación. El notebook documenta estos resultados y las limitaciones sin cambiar la selección después de observar la reserva.
+
+Las sumas de exposición/FLOPs/tiempo corresponden a corridas completas e incluyen candidatos descartados y controles. Se excluyen dos intentos incompletos repetidos al aumentar el paralelismo: sus pasos no se persistieron y el costo total real no se cuantifica exactamente. Las notas de ejecución registran esa limitación. Una comprobación adicional reprodujo bit a bit las ocho particiones al conservar la exposición de grupos eliminados por deduplicación; los datos de esta ejecución no cambiaron.
 
 El entorno del kernel debe tener `ipykernel`; para usar la interfaz de Jupyter se necesita además JupyterLab o Notebook. Los notebooks 01–03 y los tokenizadores usan solo la biblioteca estándar. El notebook 04 necesita PyTorch:
 

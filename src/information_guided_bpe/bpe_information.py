@@ -8,37 +8,53 @@ from .bpe import BPE, pretokenize
 from .information import crossfit_information
 
 
-def candidate_statistics(corpus, vocabulary, type_information):
+def candidate_statistics(corpus, vocabulary, type_information, cache=None):
     """Calcular n, S1, S2, A y P sobre ocurrencias fusionables independientes.
 
     Un mismo ID puede tener información distinta según tipo y posición.
     Cada candidato mantiene su propio límite de no superposición. P se pondera
-    por frecuencia del tipo, igual que A. Se recalcula todo por claridad.
+    por frecuencia del tipo, igual que A. Una caché opcional por estado de tipo
+    evita recalcular spans que no cambiaron. Debe pertenecer a un único
+    entrenamiento/señal; se eliminan estados antiguos para acotar memoria.
+    El orden de sumas y contribuciones se conserva respecto de la referencia.
     """
     savings = Counter()
     products = Counter()
     n = 0
     s1_terms, s2_terms = [], []
+    if cache is not None:
+        for tokens in list(cache):
+            if tokens not in corpus:
+                del cache[tokens]
     for tokens, weight in sorted(corpus.items()):
-        part = b"".join(vocabulary[token] for token in tokens)
-        values = type_information[part]
-        offset = 0
-        infos = []
-        for token in tokens:
-            size = len(vocabulary[token])
-            infos.append(math.fsum(values[offset:offset + size]))
-            offset += size
-        if len(values) != offset:
-            raise ValueError("Se requiere una sorpresa por byte del tipo")
+        cached = cache.get(tokens) if cache is not None else None
+        if cached is None:
+            part = b"".join(vocabulary[token] for token in tokens)
+            values = type_information[part]
+            offset = 0
+            infos = []
+            for token in tokens:
+                size = len(vocabulary[token])
+                infos.append(math.fsum(values[offset:offset + size]))
+                offset += size
+            if len(values) != offset:
+                raise ValueError("Se requiere una sorpresa por byte del tipo")
+            contributions = []
+            next_free = {}
+            for i, pair in enumerate(zip(tokens, tokens[1:])):
+                if i >= next_free.get(pair, 0):
+                    contributions.append((pair, infos[i] * infos[i + 1]))
+                    next_free[pair] = i + 2
+            cached = (math.fsum(infos), math.fsum(x * x for x in infos), contributions)
+            if cache is not None:
+                cache[tokens] = cached
+        local_s1, local_s2, contributions = cached
         n += len(tokens) * weight
-        s1_terms.append(math.fsum(infos) * weight)
-        s2_terms.append(math.fsum(x * x for x in infos) * weight)
-        next_free = {}
-        for i, pair in enumerate(zip(tokens, tokens[1:])):
-            if i >= next_free.get(pair, 0):
-                savings[pair] += weight
-                products[pair] += infos[i] * infos[i + 1] * weight
-                next_free[pair] = i + 2
+        s1_terms.append(local_s1 * weight)
+        s2_terms.append(local_s2 * weight)
+        for pair, product in contributions:
+            savings[pair] += weight
+            products[pair] += product * weight
     return n, math.fsum(s1_terms), math.fsum(s2_terms), savings, products
 
 
@@ -78,9 +94,10 @@ class BPEInformation(BPE):
             if len(values) != len(part) or any(not math.isfinite(v) or v < 0 for v in values):
                 raise ValueError("La señal debe contener valores finitos no negativos por byte")
         trace = []
+        statistics_cache = {}
 
         def selector(counts, current, vocabulary):
-            n, s1, s2, savings, products = candidate_statistics(current, vocabulary, means)
+            n, s1, s2, savings, products = candidate_statistics(current, vocabulary, means, statistics_cache)
             if s1 <= 0:
                 raise ValueError("La información total debe ser positiva")
             pair = choose_information_pair(n, s2, savings, products, alpha)
