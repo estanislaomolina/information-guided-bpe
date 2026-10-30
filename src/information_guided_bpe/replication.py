@@ -201,19 +201,30 @@ def run_replication(root: Path, settings: dict, *, stage="prepare", corpus=None,
     return collect_replication(root, settings)
 
 
-def collect_replication(root: Path, settings: dict):
+def collect_replication(root: Path, settings: dict, *, allow_code_changes=False):
     """Leer métricas disponibles y diferencias pareadas sin pseudorreplicación.
 
     Cada tokenizador aleatorio conserva su fila con media/desvío entre semillas
     de modelo. No se presentan sus nueve modelos como nueve réplicas léxicas.
     Los desvíos son descriptivos, no intervalos de confianza confirmatorios.
+    La lectura histórica puede admitir explícitamente código de análisis nuevo,
+    conservando el protocolo registrado y verificando datos/checkpoints. Esa
+    opción no habilita entrenamiento ni modifica las firmas históricas.
     """
     base = root / "outputs" / settings["experiment"]
     expected = len(settings["conditions"]) * (3 + len(settings["random_tokenizer_seeds"])) * len(settings["model_seeds"])
     if not (base / "protocol.json").exists():
         return {"status": "pendiente", "completed": 0, "expected": expected, "rows": [], "paired": [], "descriptive": [], "prepared": []}
-    config = resolve_protocol(root, settings)
-    if _read_json(base / "protocol.json")["config"] != config:
+    current = resolve_protocol(root, settings)
+    protocol = _read_json(base / "protocol.json")
+    config = protocol["config"]
+    if protocol["config_sha256"] != fingerprint(config):
+        raise ValueError("Cambió el protocolo registrado")
+    code_changes = sorted(name for name in set(current["implementation"]) | set(config["implementation"])
+                          if current["implementation"].get(name) != config["implementation"].get(name))
+    if ({k: v for k, v in config.items() if k != "implementation"}
+            != {k: v for k, v in current.items() if k != "implementation"}
+            or (code_changes and not allow_code_changes)):
         raise ValueError("Cambió el protocolo o sus entradas")
     rows, prepared, pending, incomplete = [], [], [], []
     for condition in config["conditions"]:
@@ -262,6 +273,7 @@ def collect_replication(root: Path, settings: dict):
                                     "sd_bpb_change_percent": statistics.stdev(values) if len(values) > 1 else None,
                                     "wins_against_bpe": sum(v < 0 for v in values)})
     return {"status": "completo" if len(rows) == expected else "parcial", "completed": len(rows), "expected": expected,
+            "code_changes_since_training": code_changes,
             "rows": rows, "paired": paired, "descriptive": descriptive, "prepared": prepared, "pending": pending,
             "incomplete_attempts": incomplete,
             "total_completed_train_bytes": sum(r["train_bytes"] for r in rows),

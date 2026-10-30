@@ -115,6 +115,8 @@ El [notebook 08](notebooks/08_control_inicializacion_y_replicas.ipynb) documenta
 
 La configuración es `configs/replication_v3.json`. Ejecutar `python3 scripts/run_replication.py --stage prepare` prepara los controles y `--stage train` entrena o reanuda la matriz; `--corpus GlobalVoices --language en` limita la condición. Requiere los artefactos locales de `iteration_v2`. El notebook inicia con entrenamiento desactivado y permite analizar resultados ya guardados.
 
+El [notebook 09](notebooks/09_diagnostico_fusiones_y_tipos.ipynb) ejecuta un diagnóstico de train en 48 estados de las trayectorias BPE/información, audita la aproximación por tipos en muestras fijas y conserva observaciones junto a cada salida. La configuración es `configs/merge_diagnostics_v1.json`; no entrena Transformers ni abre la reserva. Sus artefactos locales quedan en `outputs/merge_diagnostics_v1/`. La lectura histórica explícita de la réplica conserva sus firmas y enumera cambios de código; el entrenamiento sigue exigiendo coincidencia estricta.
+
 ## Versionado
 
 Se versionan código, configuraciones, documentación y reportes pequeños seleccionados. No se suben corpus, checkpoints, credenciales ni artefactos voluminosos. La licencia del código y las condiciones de redistribución de cada fuente de datos están pendientes de definir y verificar.

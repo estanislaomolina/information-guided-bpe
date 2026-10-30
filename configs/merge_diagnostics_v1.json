@@ -1,0 +1,7 @@
+{
+  "experiment": "merge_diagnostics_v1",
+  "replication_experiment": "replication_v3",
+  "checkpoints": [0, 31, 63, 127, 191, 255],
+  "sample_documents": 16,
+  "sample_seed": 17
+}
