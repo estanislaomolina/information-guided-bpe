@@ -24,7 +24,7 @@ from .corpora import sha256
 from .experiment import _provenance, _write_json
 from .information import ByteNGram, crossfit_information, token_information_metrics
 from .iteration_data import prepare_iteration, read_split
-from .lm import GPT, GPTConfig, TrainConfig, encode_documents, evaluate, token_byte_lengths, train
+from .lm import GPT, GPTConfig, TrainConfig, encode_documents, evaluate, piece_initialized_gpt, token_byte_lengths, train
 
 
 def fingerprint(value):
@@ -105,7 +105,15 @@ def _train_variant(root, config, corpus, language, name, seed, directory, manife
     torch.set_num_threads(config["threads"])
     torch.use_deterministic_algorithms(True)
     torch.manual_seed(seed)
-    model = GPT(GPTConfig(vocab_size=len(lengths), **config["model"])).to(config["device"])
+    model_config = GPTConfig(vocab_size=len(lengths), **config["model"])
+    initialization = config.get("initialization", "legacy_id")
+    if initialization == "piece_v1":
+        model = piece_initialized_gpt(model_config, tokenizer.vocabulary, seed)
+    elif initialization == "legacy_id":
+        model = GPT(model_config)
+    else:
+        raise ValueError("Inicialización desconocida")
+    model = model.to(config["device"])
     initial = hashlib.sha256(b"".join(p.detach().cpu().numpy().tobytes() for p in model.parameters())).hexdigest()
     settings = {k: v for k, v in config["training"].items() if k != "epochs"}
     train_config = TrainConfig(byte_budget=manifest["splits"]["train"]["bytes"][language] * config["training"]["epochs"],

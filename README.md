@@ -111,6 +111,10 @@ Las comprobaciones básicas se ejecutan con `assert` dentro del notebook: recons
 Estas implementaciones están pensadas para ejemplos pequeños. La pretokenización definitiva del experimento sigue pendiente. Los notebooks explican sus decisiones provisionales.
 
 
+El [notebook 08](notebooks/08_control_inicializacion_y_replicas.ipynb) documenta 72 modelos de desarrollo con inicialización por pieza y controles BPE-A/aleatorios repetidos. Reutiliza los parámetros elegidos y las particiones de v2, sin abrir la reserva. Los resultados son mixtos: información mejora BPB en noticias/inglés, pero los tres controles aleatorios tienen mejor promedio; las otras condiciones no muestran una mejora predictiva práctica frente a BPE. Las observaciones y limitaciones se mantienen junto a cada salida.
+
+La configuración es `configs/replication_v3.json`. Ejecutar `python3 scripts/run_replication.py --stage prepare` prepara los controles y `--stage train` entrena o reanuda la matriz; `--corpus GlobalVoices --language en` limita la condición. Requiere los artefactos locales de `iteration_v2`. El notebook inicia con entrenamiento desactivado y permite analizar resultados ya guardados.
+
 ## Versionado
 
 Se versionan código, configuraciones, documentación y reportes pequeños seleccionados. No se suben corpus, checkpoints, credenciales ni artefactos voluminosos. La licencia del código y las condiciones de redistribución de cada fuente de datos están pendientes de definir y verificar.

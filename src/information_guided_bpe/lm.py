@@ -18,6 +18,7 @@ Requiere PyTorch y NumPy; el resto del paquete usa solo la biblioteca estándar.
 """
 
 from dataclasses import dataclass
+import hashlib
 import math
 import time
 from typing import Iterable
@@ -137,6 +138,37 @@ class GPT(nn.Module):
         c = self.config
         n = self.non_embedding_parameters() + c.vocab_size * c.width
         return 6 * n + 6 * c.layers * c.context * c.width
+
+
+def piece_initialized_gpt(config: GPTConfig, vocabulary: tuple[bytes, ...], seed: int) -> GPT:
+    """Inicialización v1 por identidad de pieza, independiente de su ID.
+
+    Decisión del piloto 08: cada matriz común usa un generador CPU propio,
+    identificado por nombre y semilla; cada fila léxica, por sus bytes. BOS
+    tiene una etiqueta separada. Se conserva N(0, 0.02), LayerNorm y pesos
+    atados de la referencia. No modifica el RNG global ni renumera fusiones.
+    Piezas de bytes duplicados no tienen una identidad inequívoca: se rechazan.
+    """
+    if config.vocab_size != len(vocabulary) + 1 or len(set(vocabulary)) != len(vocabulary):
+        raise ValueError("Se requiere vocabulario sin duplicados y una posición adicional para BOS")
+
+    def generator(tag):
+        digest = hashlib.sha256(str(seed).encode() + b"\0piece-init-v1\0" + tag).digest()
+        return torch.Generator(device="cpu").manual_seed(int.from_bytes(digest[:8], "big") % (2**63))
+
+    with torch.random.fork_rng(devices=[]):
+        # GPT se construye en CPU: no alterar los generadores CUDA del proceso.
+        torch.random.default_generator.manual_seed(seed)
+        model = GPT(config)
+    with torch.no_grad():
+        for name, parameter in model.named_parameters():
+            if name == "token_embedding.weight":
+                for index, piece in enumerate(vocabulary):
+                    parameter[index].normal_(std=0.02, generator=generator(b"piece\0" + piece))
+                parameter[-1].normal_(std=0.02, generator=generator(b"special\0BOS"))
+            elif parameter.ndim >= 2:
+                parameter.normal_(std=0.02, generator=generator(b"parameter\0" + name.encode()))
+    return model
 
 
 @torch.no_grad()

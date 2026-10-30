@@ -1,0 +1,14 @@
+{
+  "experiment": "replication_v3",
+  "source_experiment": "iteration_v2",
+  "conditions": [
+    {"corpus": "GlobalVoices", "language": "en"},
+    {"corpus": "GlobalVoices", "language": "es"},
+    {"corpus": "Books", "language": "en"},
+    {"corpus": "Books", "language": "es"}
+  ],
+  "model_seeds": [0, 1, 2],
+  "random_tokenizer_seeds": [17, 29, 43],
+  "device": "cpu",
+  "threads": 2
+}
