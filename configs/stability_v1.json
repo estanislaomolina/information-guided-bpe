@@ -1,0 +1,14 @@
+{
+  "experiment": "stability_v1",
+  "reference_experiment": "replication_v3",
+  "cohesion_experiment": "cohesion_v1",
+  "conditions": [
+    {"corpus": "GlobalVoices", "language": "en"},
+    {"corpus": "GlobalVoices", "language": "es"},
+    {"corpus": "Books", "language": "en"},
+    {"corpus": "Books", "language": "es"}
+  ],
+  "historical_seeds": [0, 1, 2],
+  "new_seeds": [3, 4, 5],
+  "evaluation_splits": ["model_dev", "signal_dev"]
+}
