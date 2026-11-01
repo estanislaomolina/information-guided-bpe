@@ -5,8 +5,31 @@
 - `docs/bibliografia/` contiene material de lectura previo, no resultados del proyecto.
 - Mantener documentación en español. Registrar decisiones operativas nuevas y su justificación; distinguirlas de lo que ya establece el survey.
 - Mantener algoritmos reutilizables en `src/information_guided_bpe/` y llamadas, exploraciones y análisis en `notebooks/`. Explicar la implementación en comentarios, docstrings y celdas Markdown; no agregar guías Markdown paralelas en `docs/propuesta/`.
+- Después de ejecutar o volver a ejecutar un notebook, leer y revisar los resultados de cada celda. Debajo de cada celda con resultados que requieran interpretación, agregar o actualizar una celda Markdown en español con comentarios y observaciones concretas sobre lo obtenido, su relación con lo esperado y las limitaciones o anomalías. Evitar comentarios de relleno en celdas sin resultados interpretables. Cerrar siempre el notebook con una observación general que sintetice los resultados efectivamente obtenidos, sus limitaciones y lo pendiente. Mantener estas observaciones coherentes con la ejecución más reciente; no anticipar resultados ni conservar conclusiones que las salidas ya no respalden.
 - No inventar resultados ni marcar tareas pendientes como realizadas. Incorporar dependencias y comandos verificables cuando exista implementación.
 - Conservar la pretokenización y codificación comunes al comparar las variantes de BPE. Controlar ahorro sin superposición, reversibilidad y determinismo.
 - No usar test para seleccionar hiperparámetros. Mantener documentos relacionados agrupados antes de dividir y registrar exposición a bytes y cómputo.
 - No versionar corpus, checkpoints, credenciales ni artefactos masivos. Usar `data/` y `outputs/` para contenido local.
-- Agregar verificaciones que cubran propiedades del método y posibles fallos; evitar tests que solo repliquen la implementación.
+- Mantener las comprobaciones esenciales de propiedades y posibles fallos en celdas de los notebooks correspondientes, con ejemplos pequeños y explicados. Por preferencia del proyecto, no crear una carpeta ni una suite separada de tests. Conservar las validaciones necesarias dentro del código reutilizable.
+
+## Colaboración y alcance
+
+- Revisar `git status` y las diferencias antes de editar. Si hay trabajo de otra persona o agente, conservarlo y limitar los cambios a la tarea propia. No usar `git add .`, restauraciones, limpieza o stashes globales que mezclen o retiren trabajo ajeno.
+- Mantener cambios pequeños y relacionados con la tarea. Evitar archivos de relleno, documentación duplicada y nuevas carpetas sin una necesidad concreta. `CLAUDE.md` importa este archivo; mantener aquí las reglas compartidas.
+- Registrar qué se modificó, qué se verificó y qué queda pendiente. Ejecutar las comprobaciones pertinentes sin lanzar entrenamientos costosos ni modificar resultados históricos por una tarea de organización.
+
+## Commits
+
+- Escribir mensajes profesionales y concretos en inglés con formato `type(scope): description`; el alcance es opcional. Tomar como referencia la estructura de los commits del 20 de octubre de 2026: asunto específico y cuerpo explicativo organizado en párrafos. La documentación del proyecto continúa en español. Usar `feat`, `fix`, `docs`, `refactor`, `perf`, `chore`, `build`, `ci` o `revert` según el cambio. Ejemplos: `feat(tokenization): add information-guided merge selection` y `docs: clarify the development protocol`.
+- Usar `WIP(alcance): descripción` solo para avances incompletos que sea necesario compartir. Antes de integrar a `main`, completar el trabajo y reemplazar o agrupar esos commits con un mensaje definitivo.
+- Redactar el asunto en modo imperativo (`add`, `implement`, `fix`, `document`). Dejar una línea en blanco antes del cuerpo y explicar el cambio y su propósito, las decisiones relevantes y las limitaciones. Describir la validación efectivamente realizada cuando corresponda; nunca inventarla. Ajustar el detalle al tamaño del cambio, siguiendo los ejemplos del 20 de octubre. Evitar mensajes como `cambios`, `update`, `notebook 04`, elogios, emojis o afirmaciones de resultados no comprobados.
+- Preparar el staging con rutas explícitas; revisar `git diff --cached` y `git diff --cached --check`. Cada commit debe contener únicamente los cambios de su tarea y conservar la autoría humana real.
+- Nunca agregar a Claude, Anthropic, Codex, OpenAI ni otro asistente como autor o coautor. No incluir trailers `Co-authored-by` ni firmas publicitarias atribuidas a herramientas de IA. No inventar identidades ni modificar la autoría humana de commits existentes.
+
+## Ramas, push y pull requests
+
+- Para cambios nuevos, usar una rama descriptiva como `feat/seleccion-informacion`, `fix/cobertura-bytes` o `docs/organizacion`. Antes de cambiar de rama o worktree, comprobar que no se arrastre trabajo ajeno ni se interrumpa a otro agente en el mismo checkout.
+- Cuando la tarea incluya publicar cambios, pushear la rama de trabajo y abrir un PR hacia `main`. No pushear directamente a `main`, fusionar PRs ni reescribir historial publicado salvo instrucción explícita. Para una reescritura autorizada, guardar una referencia de respaldo y usar `--force-with-lease` si se autoriza también actualizar el remoto; nunca `--force`.
+- Pushear código fuente, notebooks pertinentes, configuraciones reproducibles, dependencias y documentación. Revisar las salidas de notebooks antes de agregarlas: conservar resultados pequeños que sustentan el análisis y excluir textos de corpus, secretos, logs extensos y contenido masivo. Respetar `.gitignore`; no forzar la inclusión de datos, checkpoints, entornos ni cachés.
+- Mantener los PRs acotados. Usar un título con el mismo formato profesional de los commits y describir el problema, el cambio, las comprobaciones realizadas y las limitaciones o tareas pendientes. Abrir un PR en borrador si el trabajo está incompleto; no presentar resultados previstos como ejecutados.
+- Revisar el diff completo del PR y los controles disponibles antes de darlo por listo. Informar qué quedó solo local, qué se pusheó y el enlace del PR cuando exista.
