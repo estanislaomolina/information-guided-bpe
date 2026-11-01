@@ -21,6 +21,7 @@ Los notebooks contienen las explicaciones, las decisiones operativas, las compro
 | [09 · Diagnóstico de fusiones](notebooks/09_diagnostico_fusiones_y_tipos.ipynb) | Estados comunes de BPE/información y error por tipos; análisis de train sin nuevos modelos neuronales |
 | [10 · Cohesión predictiva](notebooks/10_cohesion_predictiva_piloto.ipynb) | Ablación de señal dentro de BPE; 12 modelos nuevos completados y resultados comentados |
 | [11 · Estabilidad](notebooks/11_estabilidad_semillas_y_grupos.ipynb) | Reglas fijas y seis semillas; 84 modelos nuevos y 168 evaluados, con resultados comentados |
+| [12 · Motor incremental](notebooks/12_motor_incremental_16k_32k.ipynb) | Mismas fusiones que la referencia, a escala 16K/32K; ensayo de bytes por token y CV de información sin modelos |
 
 Para entender el método, empezar por 01–03. Para revisar el avance experimental, leer 06–08. Los notebooks distinguen resultados ejecutados de tareas pendientes y conservan las limitaciones de cada etapa.
 
