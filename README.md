@@ -111,6 +111,16 @@ Las comprobaciones básicas se ejecutan con `assert` dentro del notebook: recons
 Estas implementaciones están pensadas para ejemplos pequeños. La pretokenización definitiva del experimento sigue pendiente. Los notebooks explican sus decisiones provisionales.
 
 
+El [notebook 08](notebooks/08_control_inicializacion_y_replicas.ipynb) documenta 72 modelos de desarrollo con inicialización por pieza y controles BPE-A/aleatorios repetidos. Reutiliza los parámetros elegidos y las particiones de v2, sin abrir la reserva. Los resultados son mixtos: información mejora BPB en noticias/inglés, pero los tres controles aleatorios tienen mejor promedio; las otras condiciones no muestran una mejora predictiva práctica frente a BPE. Las observaciones y limitaciones se mantienen junto a cada salida.
+
+La configuración es `configs/replication_v3.json`. Ejecutar `python3 scripts/run_replication.py --stage prepare` prepara los controles y `--stage train` entrena o reanuda la matriz; `--corpus GlobalVoices --language en` limita la condición. Requiere los artefactos locales de `iteration_v2`. El notebook inicia con entrenamiento desactivado y permite analizar resultados ya guardados.
+
+El [notebook 09](notebooks/09_diagnostico_fusiones_y_tipos.ipynb) ejecuta un diagnóstico de train en 48 estados de las trayectorias BPE/información, audita la aproximación por tipos en muestras fijas y conserva observaciones junto a cada salida. La configuración es `configs/merge_diagnostics_v1.json`; no entrena Transformers ni abre la reserva. Sus artefactos locales quedan en `outputs/merge_diagnostics_v1/`. La lectura histórica explícita de la réplica conserva sus firmas y enumera cambios de código; el entrenamiento sigue exigiendo coincidencia estricta.
+
+El [notebook 10](notebooks/10_cohesion_predictiva_piloto.ipynb) prepara una ablación de cohesión predictiva dentro del mismo filtro y motor BPE, conservando la regla información/CV como referencia. La configuración es `configs/cohesion_v1.json`; la preparación y los 12 modelos nuevos están completos, con resultados mixtos comentados en el notebook. Por defecto no se inicia ninguna ejecución real. El runner `scripts/run_cohesion.py` separa `--stage prepare` y `--stage train`, verifica los controles existentes y bloquea entrenamiento si falla el margen de tokens/byte.
+
+El [notebook 11](notebooks/11_estabilidad_semillas_y_grupos.ipynb) prepara una comprobación de estabilidad con tokenizadores fijos: reutiliza 84 modelos, añade semillas 3/4/5 (84 entrenamientos previstos) y evalúa hasta 168 modelos por grupo en model_dev y signal_dev. Este último es desarrollo ya usado para seleccionar la señal, no reserva independiente. `configs/stability_v1.json` y `scripts/run_stability.py` separan preparar, evaluar históricos, entrenar nuevos y evaluar disponibles. Las fases son explícitas; la ejecución documentada completó 84 entrenamientos nuevos y 168 evaluaciones, con observaciones en el notebook.
+
 ## Versionado
 
 Se versionan código, configuraciones, documentación y reportes pequeños seleccionados. No se suben corpus, checkpoints, credenciales ni artefactos voluminosos. La licencia del código y las condiciones de redistribución de cada fuente de datos están pendientes de definir y verificar.

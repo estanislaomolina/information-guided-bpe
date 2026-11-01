@@ -1,0 +1,11 @@
+{
+  "experiment": "cohesion_v1",
+  "control_experiment": "replication_v3",
+  "conditions": [
+    {"corpus": "GlobalVoices", "language": "en"},
+    {"corpus": "GlobalVoices", "language": "es"},
+    {"corpus": "Books", "language": "en"},
+    {"corpus": "Books", "language": "es"}
+  ],
+  "model_seeds": [0, 1, 2]
+}
