@@ -10,13 +10,13 @@ codificación no cambian: el resultado son las mismas clases de siempre.
 Reglas disponibles: BPE, BPE-A, información y aleatoria dentro del filtro. La
 ablación de cohesión no se incluye.
 
-La información se guarda en punto fijo, como enteros en unidades de 2^-52
-bits por byte. Así S1, S2 y P se actualizan sin error de redondeo y no dependen
-del orden de las sumas. Con 2^-32 el redondeo de bytes casi predecibles,
-multiplicado por tipos muy frecuentes, ya se notaba en P; 2^-52 conserva la
-precisión de los flotantes de entrada. La referencia usa flotantes: solo ante un empate a
-nivel de redondeo podrían elegir pares distintos. El notebook 12 verifica la
-equivalencia y mide la velocidad.
+La información se representa con enteros y una escala común, elegida a partir
+de los denominadores binarios exactos de los valores de entrada. Así ningún
+valor positivo se redondea a cero y S1, S2 y P se actualizan sin redondeo ni
+dependencia del orden de las sumas. La referencia calcula con flotantes:
+ante empates a nivel de redondeo podrían elegir pares distintos. El notebook
+12 comprueba la equivalencia en casos concretos; no es una garantía universal
+de igualdad con la aritmética flotante de la referencia.
 """
 
 from collections import Counter, defaultdict
@@ -30,7 +30,6 @@ from .bpe_a import BPEA
 from .bpe_information import BPEInformation
 from .bpe_random import BPERandom
 
-SCALE = 1 << 52
 RULES = ("bpe", "bpe_a", "information", "random")
 
 
@@ -117,7 +116,17 @@ def train_incremental(texts: Iterable[str], num_merges: int, rule: str = "bpe", 
             values = type_means[bytes(part)]
             if len(values) != len(part) or any(not math.isfinite(v) or v < 0 for v in values):
                 raise ValueError("La señal debe contener valores finitos no negativos por byte")
-            information.append([round(v * SCALE) for v in values])
+            information.append(values)
+        # Los denominadores de los floats son potencias de dos: el máximo
+        # es múltiplo de todos. La conversión conserva cada valor exactamente,
+        # incluso subnormales y señales con órdenes de magnitud diferentes.
+        scale = max((v.as_integer_ratio()[1] for values in information for v in values), default=1)
+        integer_information = []
+        for values in information:
+            ratios = (v.as_integer_ratio() for v in values)
+            integer_information.append([numerator * (scale // denominator)
+                                        for numerator, denominator in ratios])
+        information = integer_information
 
     frequency: dict[Pair, int] = {}
     savings: dict[Pair, int] = {}
@@ -175,9 +184,9 @@ def train_incremental(texts: Iterable[str], num_merges: int, rule: str = "bpe", 
                 pair = min(admissible, key=lambda c: ((s2 + 2 * products[c]) * (n - savings[c]), c))
                 n_after, s2_after = n - savings[pair], s2 + 2 * products[pair]
                 trace.append({
-                    "pair": pair, "s1": s1 / SCALE, "s2_before": s2 / SCALE ** 2,
-                    "s2_after": s2_after / SCALE ** 2, "n_before": n, "n_after": n_after,
-                    "a_max": maximum, "saved": savings[pair], "product": products[pair] / SCALE ** 2,
+                    "pair": pair, "s1": s1 / scale, "s2_before": s2 / scale ** 2,
+                    "s2_after": s2_after / scale ** 2, "n_before": n, "n_after": n_after,
+                    "a_max": maximum, "saved": savings[pair], "product": products[pair] / scale ** 2,
                     "admissible": len(admissible),
                     "cv_before": math.sqrt(max(0.0, (n * s2 - s1 * s1) / (s1 * s1))),
                     "cv_after": math.sqrt(max(0.0, (n_after * s2_after - s1 * s1) / (s1 * s1))),
