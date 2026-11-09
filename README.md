@@ -28,6 +28,7 @@ Los notebooks contienen las explicaciones, las decisiones operativas, las compro
 | [16 · Pipeline y registro](notebooks/16_pipeline_tidy_y_registro.ipynb) | Ingesta real de los 168 modelos, particiones usadas y plan de evidencia desde las tablas finales |
 | [17 · Intervalos y calibración](notebooks/17_bootstrap_intervalos_y_calibracion.ipynb) | Simulaciones, comprobaciones de agrupación y dispersión real entre semillas para orientar el diseño |
 | [18 · Escala](notebooks/18_barrido_de_escala.ipynb) | Plan y circuito simulado; corpus, costos y entrenamiento real pendientes |
+| [19 · Categorías, documentos y controles](notebooks/19_categorias_documentos_y_controles.ipynb) | Diagnóstico de seis semillas con BPE, BPE-A, información y tres controles aleatorios; protocolo y ejemplos reproducibles |
 
 Para entender el método, empezar por 01–03. Para revisar el avance experimental, leer 06–08. Los notebooks distinguen resultados ejecutados de tareas pendientes y conservan las limitaciones de cada etapa.
 
@@ -73,6 +74,8 @@ Antes de ejecutar entrenamientos, consultar el notebook de la etapa: documenta d
 Con los artefactos históricos locales, `python scripts/run_pipeline.py --stage all` ejecuta ingesta, registro de particiones, análisis y planificación según `configs/pipeline_v1.json`; no entrena. Escribe derivados en `outputs/` y `configs/partition_ledger.json`. El notebook 16 verifica completitud y separa resultados reales de simulados. El notebook 14 ejecuta el exportador de pérdidas por token con los checkpoints existentes y registra sus hashes y parámetros. Los datos y modelos no se distribuyen en Git: estos pasos requieren los artefactos identificados en cada notebook.
 
 La prioridad operativa registrada el 9 de noviembre en el notebook 16 es completar evidencia reproducible y analizar dónde cambia el comportamiento, aun si no mejora el BPB global. La elección de corpus/pretokenización y el piloto de tokenizadores preceden al barrido neuronal. Las intervenciones en embeddings son una propuesta por precisar; no forman parte del método confirmado ni se ejecutaron.
+
+El diagnóstico de categorías se ejecuta con `python scripts/run_category_diagnostics.py --stage all` y `configs/category_diagnostics_v1.json`. Usa únicamente checkpoints existentes y desarrollo, congela hashes de entradas/código/entorno y permite reanudar pérdidas ya verificadas. `--stage analyze` reconstruye contrastes y ejemplos desde esas pérdidas. Los NPZ y ejemplos con texto quedan solo en `outputs/category_diagnostics_v1_reviewed/`; el notebook 19 conserva resultados pequeños e interpretación sin textos del corpus. Requiere el mismo entorno registrado y los artefactos históricos locales.
 
 ## Criterio de mantenimiento
 
