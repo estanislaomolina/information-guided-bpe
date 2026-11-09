@@ -1,0 +1,20 @@
+{
+  "name": "pipeline_v1",
+  "sources": [
+    {"kind": "stability", "config": "configs/stability_v1.json", "vocab_size": 512,
+     "pretokenization": "whitespace", "model_size": "xs"},
+    {"kind": "pilot_tokenizers", "summary": "outputs/pilot_tokenizers/summary.json",
+     "experiment": "pilot_tokenizers", "corpus": "Books", "language": "en"},
+    {"kind": "scale_runs", "output_root": "outputs/scale_v1", "experiment": "scale_v1",
+     "corpus": "Dolma", "language": "en", "pretokenization": "gpt2"}
+  ],
+  "tidy": "outputs/tidy/results_tidy.csv",
+  "ledger": {"path": "configs/partition_ledger.json", "manifests": ["data/*/*/manifest.json"]},
+  "analysis": {
+    "baseline": "bpe",
+    "split": "model_dev",
+    "out_dir": "outputs/tidy/tables",
+    "bootstrap": {"replicates": 10000, "confidence": 0.95, "seed": 20261107, "min_clusters": 5}
+  },
+  "scale": {"config": "configs/scale_v1.json", "out_dir": "outputs/scale_plan"}
+}
