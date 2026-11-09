@@ -1,0 +1,25 @@
+{
+  "experiment": "category_diagnostics_v1",
+  "output_root": "outputs/category_diagnostics_v1_reviewed",
+  "data_experiment": "iteration_v2",
+  "reference_experiment": "replication_v3",
+  "stability_experiment": "stability_v1",
+  "conditions": [
+    {"corpus": "Books", "language": "en"},
+    {"corpus": "Books", "language": "es"},
+    {"corpus": "GlobalVoices", "language": "en"},
+    {"corpus": "GlobalVoices", "language": "es"}
+  ],
+  "variants": ["bpe", "bpe_a", "information", "random_s17", "random_s29", "random_s43"],
+  "model_seeds": [0, 1, 2, 3, 4, 5],
+  "historical_seeds": [0, 1, 2],
+  "split": "model_dev",
+  "pretokenization": "whitespace",
+  "rare_max_count": 1,
+  "device": "cpu",
+  "threads": 2,
+  "batch_size": 32,
+  "bootstrap": {"replicates": 2000, "confidence": 0.95, "seed": 20261109},
+  "examples": {"neutral_bpb": 0.001, "selection_seed": 17, "context_bytes": 100},
+  "_alcance": "Diagnóstico exploratorio posterior a resultados conocidos, solo desarrollo. No selecciona hiperparámetros ni consulta confirmation. Tipos raros no equivale a entidades. Los textos de ejemplos se guardan solo en outputs/."
+}
