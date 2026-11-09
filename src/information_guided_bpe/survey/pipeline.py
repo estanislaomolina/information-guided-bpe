@@ -136,7 +136,7 @@ def _label(row) -> str:
 
 
 def _conditions(rows):
-    keys = ("corpus", "language", "vocab_size", "model_size", "data_bytes", "pretokenization")
+    keys = ("experiment", "corpus", "language", "vocab_size", "model_size", "data_bytes", "pretokenization")
     return sorted({tuple(r[k] for k in keys) for r in rows if r["level"] == "model" and r["metric"] == "bpb"},
                   key=lambda t: tuple(str(x) for x in t)), keys
 
@@ -188,7 +188,7 @@ def analyze(rows: list[dict], config: dict, ledger: dict | None = None, out_dir:
             try:
                 parts = label.rsplit("_s", 1)
                 matrices = bootstrap.matrices_from_tidy(
-                    rows, variant=parts[0] if len(parts) == 2 and parts[1].isdigit() else label, baseline=baseline,
+                    subset, variant=parts[0] if len(parts) == 2 and parts[1].isdigit() else label, baseline=baseline,
                     corpus=where["corpus"], language=where["language"], split=split, vocab_size=where["vocab_size"],
                     tokenizer_seed=int(parts[1]) if len(parts) == 2 and parts[1].isdigit() else None)
                 if len(matrices["groups"]) >= 2:
@@ -198,7 +198,22 @@ def analyze(rows: list[dict], config: dict, ledger: dict | None = None, out_dir:
                     row.update(boot_lower=assessed["lower"], boot_upper=assessed["upper"],
                                cons_lower=assessed["conservative"]["lower"], cons_upper=assessed["conservative"]["upper"],
                                groups=len(matrices["groups"]), decision_interval=assessed["decision_interval"],
-                               supported=assessed["decision_supported"], warnings=" | ".join(assessed["warnings"]))
+                               supported=assessed["decision_supported"], decision_context="agregación por grupos",
+                               group_ratio=assessed["ratio"], group_t_lower=assessed["seed_t"]["lower"] if assessed["seed_t"] else None,
+                               group_t_upper=assessed["seed_t"]["upper"] if assessed["seed_t"] else None,
+                               warnings=" | ".join(assessed["warnings"]))
+                    # En stability cada grupo se reevaluó con sus propias ventanas.
+                    # Esas pérdidas no son una partición de las del flujo original;
+                    # el IC conservador une bootstrap e IC t de ESA agregación.
+                    group_bytes = matrices["bytes"].sum()
+                    differs = any(
+                        not math.isclose(float(bits[i].sum() / group_bytes), flows[(name, seed)], rel_tol=1e-9, abs_tol=1e-12)
+                        for name, bits in ((label, matrices["variant"]), (baseline, matrices["baseline"]))
+                        for i, seed in enumerate(matrices["seeds"]))
+                    if differs:
+                        row["warnings"] += (" | Las métricas por grupo no reproducen el flujo completo: "
+                                            "los intervalos por grupos describen otra evaluación/contexto; "
+                                            "no son el IC de ratio_mean ni de los BPB del flujo completo.")
                 else:
                     row["warnings"] = ("Un único grupo (p. ej. un autor): no hay IC entre grupos; la decisión usa el IC t entre "
                                        "semillas, que no incluye variación entre fragmentos ni entre autores y no generaliza a otros grupos.")
@@ -207,6 +222,7 @@ def analyze(rows: list[dict], config: dict, ledger: dict | None = None, out_dir:
             if "supported" not in row and len(ratios) >= 2:
                 row["supported"] = bool(row["t_upper"] < 1)
                 row["decision_interval"] = "t entre semillas"
+                row["decision_context"] = "flujo completo"
             result["t2_variants"].append(row)
             if row.get("ratio_sd") is not None:
                 result["design"].append({**where, "variant": label, "seeds_observed": len(seeds), "seed_ratio_sd": row["ratio_sd"],

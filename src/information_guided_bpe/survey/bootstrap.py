@@ -102,6 +102,8 @@ def hierarchical_bootstrap_ratio(bits_variant, bits_baseline, *, clusters=None, 
     `bits_*`: matrices (semillas x unidades) de bits totales por unidad, con las
     mismas semillas y unidades en ambas. Para una medida determinista (tokens por
     byte de un tokenizador) usar una sola fila.
+    `unit="grupo"` indica que cada columna ya es un grupo agregado: se remuestrean
+    esos grupos, sin inventar un nivel de documentos que no está disponible.
     """
     if scheme not in ("nested", "crossed"):
         raise ValueError("scheme debe ser 'nested' o 'crossed'")
@@ -112,7 +114,7 @@ def hierarchical_bootstrap_ratio(bits_variant, bits_baseline, *, clusters=None, 
     rng = np.random.default_rng(seed)
     if clusters is None:
         draws = _two_level(variant, baseline, rng, replicates, scheme, chunk_cells)
-        n_clusters = None
+        n_clusters = units if unit == "grupo" else None
     else:
         clusters = np.asarray(clusters)
         if clusters.shape != (units,):
@@ -126,7 +128,10 @@ def hierarchical_bootstrap_ratio(bits_variant, bits_baseline, *, clusters=None, 
     if 1 < seeds < 5:
         warnings.append(f"Solo {seeds} semillas: el remuestreo de semillas es burdo y el IC tiende a subestimar "
                         "la variabilidad entre semillas; contrastar con per_seed_ratio y seed_t_interval.")
-    if n_clusters is None or n_clusters == 1:
+    if n_clusters is None:
+        warnings.append("Sin etiquetas de grupos: el IC remuestrea unidades y semillas, "
+                        "pero no estima un nivel adicional entre autores o fuentes.")
+    elif n_clusters == 1:
         warnings.append("Un único grupo (p. ej. un autor): el IC refleja la variación entre fragmentos de ese grupo, "
                         "no entre autores o fuentes, y no generaliza a otros grupos.")
     elif n_clusters < min_clusters:
@@ -181,11 +186,13 @@ def assess_ratio(bits_variant, bits_baseline, **options) -> dict:  # scheme="cro
 
 
 def minimum_detectable_ratio(seed_ratio_sd: float, seeds: int) -> float:
-    """Razón verdadera para la que el límite superior del IC t entre semillas queda en 1 (50% de poder).
+    """Umbral orientativo: razón media que deja el límite superior del IC t en 1.
 
     `seed_ratio_sd` es la desviación estándar de la razón variante/base entre
     semillas emparejadas (se estima con las corridas existentes; con 2 o más
-    semillas). Con S semillas, mejoras menores que 1 − este valor no se pueden respaldar.
+    semillas). Se mantiene fija para calcular la semiamplitud t. No calcula poder
+    con la incertidumbre del desvío ni incluye variación entre grupos; no garantiza
+    50% de poder y no establece qué efectos quedan descartados por un resultado nulo.
     """
     if not 2 <= seeds <= 31 or seed_ratio_sd < 0:
         raise ValueError("Entre 2 y 31 semillas y desviación no negativa")
@@ -207,6 +214,8 @@ def matrices_from_tidy(rows, *, variant: str, baseline: str, corpus: str, langua
     Con grupos como unidades el IC solo puede reflejar variación entre grupos y
     semillas. Exige las mismas semillas, los mismos grupos y los mismos bytes en ambas.
     `tokenizer_seed` filtra solo la variante (los controles aleatorios tienen una por tokenizador).
+    Previamente filtrar una única condición (experimento, modelo, datos y
+    pretokenización); filas ambiguas se rechazan en lugar de sobreescribirse.
     """
     from . import tidy
 
@@ -219,7 +228,10 @@ def matrices_from_tidy(rows, *, variant: str, baseline: str, corpus: str, langua
                     continue
                 if seed_filter is not None and row["tokenizer_seed"] != seed_filter:
                     continue
-                found.setdefault((row["model_seed"], row["group"]), {})[metric] = row["value"]
+                values = found.setdefault((row["model_seed"], row["group"]), {})
+                if metric in values:
+                    raise ValueError("Comparación ambigua: filtrar experimento, modelo, datos y pretokenización antes de armar matrices")
+                values[metric] = row["value"]
         return {k: v for k, v in found.items() if len(v) == 2}
 
     a, b = collect(variant, tokenizer_seed), collect(baseline)
@@ -232,6 +244,9 @@ def matrices_from_tidy(rows, *, variant: str, baseline: str, corpus: str, langua
     for key in a:
         if a[key]["bytes"] != b[key]["bytes"]:
             raise ValueError(f"Distintos bytes entre variante y base en {key}")
+    for group in groups:
+        if len({a[(s, group)]["bytes"] for s in seeds}) != 1:
+            raise ValueError(f"Distintos bytes entre semillas para el grupo {group}")
     to_bits = lambda d: np.array([[d[(s, g)]["bpb"] * d[(s, g)]["bytes"] for g in groups] for s in seeds])
     return {"variant": to_bits(a), "baseline": to_bits(b), "seeds": seeds, "groups": groups,
             "bytes": np.array([a[(seeds[0], g)]["bytes"] for g in groups])}

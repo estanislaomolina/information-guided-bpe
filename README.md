@@ -22,6 +22,12 @@ Los notebooks contienen las explicaciones, las decisiones operativas, las compro
 | [10 · Cohesión predictiva](notebooks/10_cohesion_predictiva_piloto.ipynb) | Ablación de señal dentro de BPE; 12 modelos nuevos completados y resultados comentados |
 | [11 · Estabilidad](notebooks/11_estabilidad_semillas_y_grupos.ipynb) | Reglas fijas y seis semillas; 84 modelos nuevos y 168 evaluados, con resultados comentados |
 | [12 · Motor incremental](notebooks/12_motor_incremental_16k_32k.ipynb) | Mismas fusiones que la referencia, a escala 16K/32K; ensayo de bytes por token y CV de información sin modelos |
+| [13 · Pretokenización](notebooks/13_pretokenizacion.ipynb) | Diagnósticos y alternativa `gpt2`; decisión sobre corpus reales pendiente |
+| [14 · Pérdida por token](notebooks/14_perdida_por_token.ipynb) | Rangos de bytes, cuatro checkpoints reales verificados y diferencias descriptivas por categoría/documento |
+| [15 · Dispersión y cohesión incremental](notebooks/15_dispersion_y_cohesion_incremental.ipynb) | Equivalencia con referencias en ejemplos sintéticos; escala real pendiente |
+| [16 · Pipeline y registro](notebooks/16_pipeline_tidy_y_registro.ipynb) | Ingesta real de los 168 modelos, particiones usadas y plan de evidencia desde las tablas finales |
+| [17 · Intervalos y calibración](notebooks/17_bootstrap_intervalos_y_calibracion.ipynb) | Simulaciones, comprobaciones de agrupación y dispersión real entre semillas para orientar el diseño |
+| [18 · Escala](notebooks/18_barrido_de_escala.ipynb) | Plan y circuito simulado; corpus, costos y entrenamiento real pendientes |
 
 Para entender el método, empezar por 01–03. Para revisar el avance experimental, leer 06–08. Los notebooks distinguen resultados ejecutados de tareas pendientes y conservan las limitaciones de cada etapa.
 
@@ -63,6 +69,10 @@ Las configuraciones corresponden a estas etapas:
 El baseline admite `--prepare-only`. La iteración v2 admite `--stage prepare` y `--stage development`; su análisis se ejecuta con `.venv/bin/python scripts/analyze_iteration.py`. La réplica v3 requiere los artefactos locales de v2; `--stage train` inicia entrenamiento y `--corpus GlobalVoices --language en` limita la condición. Sus parámetros ya elegidos se reutilizan sin abrir la reserva.
 
 Antes de ejecutar entrenamientos, consultar el notebook de la etapa: documenta datos, exposición a bytes, cómputo, selección y condiciones de reanudación. Los resultados históricos del notebook 04 no reproducen exactamente la evaluación actual, que incluye el resto final.
+
+Con los artefactos históricos locales, `python scripts/run_pipeline.py --stage all` ejecuta ingesta, registro de particiones, análisis y planificación según `configs/pipeline_v1.json`; no entrena. Escribe derivados en `outputs/` y `configs/partition_ledger.json`. El notebook 16 verifica completitud y separa resultados reales de simulados. El notebook 14 ejecuta el exportador de pérdidas por token con los checkpoints existentes y registra sus hashes y parámetros. Los datos y modelos no se distribuyen en Git: estos pasos requieren los artefactos identificados en cada notebook.
+
+La prioridad operativa registrada el 9 de noviembre en el notebook 16 es completar evidencia reproducible y analizar dónde cambia el comportamiento, aun si no mejora el BPB global. La elección de corpus/pretokenización y el piloto de tokenizadores preceden al barrido neuronal. Las intervenciones en embeddings son una propuesta por precisar; no forman parte del método confirmado ni se ejecutaron.
 
 ## Criterio de mantenimiento
 
