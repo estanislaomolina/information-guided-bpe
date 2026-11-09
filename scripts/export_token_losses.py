@@ -17,6 +17,7 @@ Los tokenizadores del formato `survey` (esquema gpt2) se detectan solos.
 """
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 import sys
@@ -35,6 +36,7 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--device", default="cpu")
     parser.add_argument("--batch-size", type=int, default=32)
+    parser.add_argument("--threads", type=int, default=2, help="Hilos CPU de PyTorch para reproducir la evaluación")
     parser.add_argument("--no-verify", action="store_true", help="Omitir la comparación con lm.evaluate")
     for name in ("experiment", "corpus", "variant", "pretokenization", "model-size"):
         parser.add_argument(f"--{name}", help="Identidad para el archivo tidy (opcional)")
@@ -43,6 +45,10 @@ def main():
     args = parser.parse_args()
 
     import torch
+
+    if args.threads < 1:
+        parser.error("--threads debe ser positivo")
+    torch.set_num_threads(args.threads)
 
     from information_guided_bpe.iteration import load_tokenizer as load_reference_tokenizer
     from information_guided_bpe.iteration_data import read_split
@@ -67,7 +73,13 @@ def main():
         "vocab_size": args.vocab_size, "tokenizer_seed": args.tokenizer_seed, "pretokenization": args.pretokenization,
         "model_size": args.model_size}.items() if v is not None}
     token_losses.save_records(args.out, records, model=str(args.model), tokenizer=str(args.tokenizer),
-                              split=args.split, language=args.language, bpb=token_losses.bits_per_byte(records), **identity)
+                              split=args.split, language=args.language, bpb=token_losses.bits_per_byte(records),
+                              checkpoint_sha256=hashlib.sha256(args.model.read_bytes()).hexdigest(),
+                              tokenizer_sha256=hashlib.sha256(args.tokenizer.read_bytes()).hexdigest(),
+                              split_sha256=manifest["splits"][args.split]["sha256"],
+                              python_version=sys.version.split()[0], torch_version=str(torch.__version__),
+                              device=args.device, threads=args.threads, batch_size=args.batch_size,
+                              verified=not args.no_verify, **identity)
     print(f"{len(records['loss_bits'])} tokens, BPB {token_losses.bits_per_byte(records):.6f} -> {args.out}")
 
 
