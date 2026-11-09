@@ -36,6 +36,10 @@ def main():
     parser.add_argument("--device", default="cpu")
     parser.add_argument("--batch-size", type=int, default=32)
     parser.add_argument("--no-verify", action="store_true", help="Omitir la comparación con lm.evaluate")
+    for name in ("experiment", "corpus", "variant", "pretokenization", "model-size"):
+        parser.add_argument(f"--{name}", help="Identidad para el archivo tidy (opcional)")
+    for name in ("model-seed", "vocab-size", "tokenizer-seed"):
+        parser.add_argument(f"--{name}", type=int, help="Identidad para el archivo tidy (opcional)")
     args = parser.parse_args()
 
     import torch
@@ -58,8 +62,12 @@ def main():
     records = token_losses.evaluate_tokens(model, stream, lengths, args.batch_size, args.device, verify=not args.no_verify)
     token_losses.check_records(records, [len(d.encode("utf-8")) for d in documents])
     args.out.parent.mkdir(parents=True, exist_ok=True)
+    identity = {k: v for k, v in {
+        "experiment": args.experiment, "corpus": args.corpus, "variant": args.variant, "model_seed": args.model_seed,
+        "vocab_size": args.vocab_size, "tokenizer_seed": args.tokenizer_seed, "pretokenization": args.pretokenization,
+        "model_size": args.model_size}.items() if v is not None}
     token_losses.save_records(args.out, records, model=str(args.model), tokenizer=str(args.tokenizer),
-                              split=args.split, language=args.language, bpb=token_losses.bits_per_byte(records))
+                              split=args.split, language=args.language, bpb=token_losses.bits_per_byte(records), **identity)
     print(f"{len(records['loss_bits'])} tokens, BPB {token_losses.bits_per_byte(records):.6f} -> {args.out}")
 
 
