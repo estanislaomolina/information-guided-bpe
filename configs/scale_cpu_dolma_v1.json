@@ -1,0 +1,52 @@
+{
+  "name": "scale_cpu_dolma_v1",
+  "output_root": "outputs/scale_cpu_dolma_v1",
+  "train_path": "data/dolma_pilot_v1/train.jsonl",
+  "dev_path": "data/dolma_pilot_v1/model_dev.jsonl",
+  "language": "en",
+  "pretokenization": "gpt2",
+  "tokenizer_dir": "outputs/pilot_dolma_v1",
+  "base_train_bytes": 262144,
+  "dev_max_bytes": 65536,
+  "epochs": 1,
+  "tokens_per_param": 20,
+  "bytes_per_token": {
+    "512": 2.0575
+  },
+  "vocab_sizes_for_requirements": [
+    512
+  ],
+  "flops_per_second": null,
+  "device": "cpu",
+  "threads": 2,
+  "batch_size": 8,
+  "learning_rates": {
+    "xs": 0.001
+  },
+  "warmup_fraction": 0.02,
+  "weight_decay": 0.1,
+  "evaluations": 2,
+  "grids": [
+    {
+      "name": "smoke",
+      "vocab_sizes": [
+        512
+      ],
+      "models": [
+        "xs"
+      ],
+      "pair_vocab_with_model": false,
+      "data_multipliers": [
+        1
+      ],
+      "rules": [
+        "bpe",
+        "information"
+      ],
+      "seeds": [
+        0
+      ]
+    }
+  ],
+  "_alcance": "Calibración real y validación del backend CPU, no resultado de escala. Prefijos de documentos completos; registrar bytes reales. Los tokenizadores vieron 8.383.272 bytes de train; el modelo solo el prefijo aquí configurado."
+}

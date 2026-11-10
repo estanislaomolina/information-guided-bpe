@@ -1,0 +1,44 @@
+{
+  "name": "pipeline_dolma_v1",
+  "sources": [
+    {
+      "kind": "pilot_tokenizers",
+      "summary": "outputs/pilot_dolma_v1/summary.json",
+      "experiment": "pilot_dolma_v1",
+      "corpus": "Dolma",
+      "language": "en"
+    },
+    {
+      "kind": "scale_runs",
+      "output_root": "outputs/scale_dolma_gpu_v1",
+      "experiment": "scale_dolma_gpu_v1",
+      "corpus": "Dolma",
+      "language": "en",
+      "pretokenization": "gpt2"
+    }
+  ],
+  "tidy": "outputs/scale_dolma_gpu_v1_audit/results_tidy.csv",
+  "ledger": {
+    "path": "outputs/scale_dolma_gpu_v1_audit/partition_ledger.json",
+    "manifests": [
+      "data/dolma_pilot_v1/manifest.json",
+      "data/dolma_scale_pilot_v1/manifest.json"
+    ]
+  },
+  "analysis": {
+    "baseline": "bpe",
+    "split": "model_dev",
+    "out_dir": "outputs/scale_dolma_gpu_v1_audit/tables",
+    "bootstrap": {
+      "replicates": 10000,
+      "confidence": 0.95,
+      "seed": 20261109,
+      "min_clusters": 5
+    }
+  },
+  "scale": {
+    "config": "configs/scale_dolma_gpu_v1.json",
+    "out_dir": "outputs/scale_dolma_gpu_v1_audit/plan"
+  },
+  "_alcance": "Resultados exploratorios existentes. Usar etapas ingest, ledger y analyze después de auditar las 42 corridas (notebook 18). La calibración automática de plan no se validó para este barrido heterogéneo de GPU; no usar sus tiempos para lanzar modelos grandes. Ninguna etapa de resultados entrena ni abre test."
+}

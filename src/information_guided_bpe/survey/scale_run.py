@@ -25,6 +25,7 @@ import hashlib
 import json
 import math
 from pathlib import Path
+import platform
 import time
 
 import numpy as np
@@ -59,10 +60,10 @@ def take_bytes(documents: list[str], groups: list, limit: int):
     return documents[:chosen], groups[:chosen], used
 
 
-def _prepare(path: Path, cell: dict, config: dict):
+def _prepare(path: Path, cell: dict, config: dict, *, backend: str, provenance: dict):
     result = path / "result.json"
     run_config = {k: config[k] for k in sorted(config) if k not in ("output_root",)}
-    signature = fingerprint({"cell": cell, "config": run_config})
+    signature = fingerprint({"cell": cell, "config": run_config, "backend": backend, "provenance": provenance})
     if result.exists():
         saved = json.loads(result.read_text(encoding="utf-8"))
         if saved["signature"] != signature:
@@ -83,15 +84,27 @@ def run_cell(cell: dict, config: dict, root: Path, *, backend: str = "torch") ->
     if backend not in ("torch", "dry"):
         raise ValueError("backend debe ser 'torch' o 'dry'")
     root = Path(root)
+    if not config.get("train_path") or not config.get("dev_path"):
+        raise ValueError("Definir train_path y dev_path en la configuración de escala: el corpus todavía no está elegido")
+    input_paths = {"train": root / config["train_path"], "dev": root / config["dev_path"]}
+    if backend == "torch":
+        input_paths["tokenizer"] = root / config["tokenizer_dir"] / f"{cell['rule']}_{cell['vocab_size']}.json"
+    provenance = {"inputs": {name: hashlib.sha256(p.read_bytes()).hexdigest() for name,p in input_paths.items()},
+                  "code": {name: hashlib.sha256((Path(__file__).parent.parent / name).read_bytes()).hexdigest()
+                           for name in ("lm.py", "survey/scale_run.py", "survey/token_losses.py", "survey/tokenizers.py")},
+                  "python": platform.python_version(), "numpy": np.__version__}
+    if backend == "torch":
+        import torch
+        provenance["torch"] = str(torch.__version__)
     path = root / config["output_root"] / cell_id(cell)
-    todo, signature = _prepare(path, cell, config)
+    todo, signature = _prepare(path, cell, config, backend=backend, provenance=provenance)
     if todo is None:
         return json.loads((path / "result.json").read_text(encoding="utf-8"))
     model = MODEL_LADDER[cell["model"]]
-    if not config.get("train_path") or not config.get("dev_path"):
-        raise ValueError("Definir train_path y dev_path en la configuración de escala: el corpus todavía no está elegido")
     train_docs, train_groups = read_documents(root / config["train_path"], config.get("language"))
     dev_docs, dev_groups = read_documents(root / config["dev_path"], config.get("language"))
+    if config.get("dev_max_bytes"):
+        dev_docs, dev_groups, _ = take_bytes(dev_docs, dev_groups, config["dev_max_bytes"])
     docs, _, used = take_bytes(train_docs, train_groups, int(config["base_train_bytes"] * cell["data_multiplier"]))
     dev_sizes = np.array([len(t.encode("utf-8")) for t in dev_docs], dtype=np.int64)
     started = time.perf_counter()
@@ -101,7 +114,7 @@ def run_cell(cell: dict, config: dict, root: Path, *, backend: str = "torch") ->
         outcome = _torch(cell, config, root, path, docs, dev_docs, model)
     np.savez_compressed(path / "doc_bits.npz", bits=outcome["doc_bits"], bytes=dev_sizes,
                         group=np.array([str(g) for g in dev_groups]))
-    result = {"signature": signature, "synthetic": backend == "dry", "cell": cell, "model": model,
+    result = {"signature": signature, "provenance": provenance, "synthetic": backend == "dry", "cell": cell, "model": model,
               "train_bytes_actual": used, "dev_documents": len(dev_docs),
               "metrics": {"bpb": float(outcome["doc_bits"].sum() / dev_sizes.sum()), "bytes": int(dev_sizes.sum()),
                           "loss_cv": outcome["loss_cv"], "tokens": outcome["tokens"]},
@@ -135,10 +148,18 @@ def _torch(cell, config, root, path, docs, dev_docs, model) -> dict:
     tokenizer = tokenizers.load_tokenizer(root / config["tokenizer_dir"] / f"{cell['rule']}_{cell['vocab_size']}.json")
     if len(tokenizer.vocabulary) != cell["vocab_size"]:
         raise ValueError("El tokenizador cargado no tiene el vocabulario de la celda")
+    if config.get("pretokenization") and tokenizer.pretokenization != config["pretokenization"]:
+        raise ValueError("El esquema del tokenizador no coincide con el protocolo")
+    if tokenizer.rule != cell["rule"]:
+        raise ValueError("La regla del tokenizador no coincide con la celda")
     lengths = lm.token_byte_lengths(tokenizer)
     train_stream = tokenizers.encode_documents(tokenizer, docs)
     dev_stream = tokenizers.encode_documents(tokenizer, dev_docs)
     epoch_bytes = int(lengths[train_stream[1:]].sum())
+    if epoch_bytes != sum(len(t.encode('utf-8')) for t in docs):
+        raise AssertionError("La codificación no conserva los bytes de entrenamiento")
+    if str(config["device"]).startswith("cuda"):
+        torch.cuda.reset_peak_memory_stats()
     network_config = lm.GPTConfig(vocab_size=len(tokenizer.vocabulary) + 1, **model)
     network = lm.piece_initialized_gpt(network_config, tokenizer.vocabulary, cell["model_seed"]).to(config["device"])
     train_config = lm.TrainConfig(
@@ -153,8 +174,13 @@ def _torch(cell, config, root, path, docs, dev_docs, model) -> dict:
     torch.save({"config": dataclasses.asdict(network.config), "state_dict": network.state_dict()}, path / "model.pt")
     bits, _ = bootstrap.per_document_bits(records, len(dev_docs))
     last = history[-1]
+    if last["train_bytes"] != config["epochs"] * epoch_bytes:
+        raise AssertionError("La corrida no cumplió la exposición a bytes declarada")
     return {"doc_bits": bits, "loss_cv": token_losses.loss_cv(records), "tokens": int(len(records["loss_bits"])),
             "train": {"train_bytes": last["train_bytes"], "train_flops": last["train_flops"], "train_seconds": last["seconds"],
+                      "device": str(config["device"]), "torch": str(torch.__version__),
+                      "device_name": torch.cuda.get_device_name() if str(config["device"]).startswith("cuda") else platform.processor(),
+                      "peak_memory_bytes": int(torch.cuda.max_memory_allocated()) if str(config["device"]).startswith("cuda") else None,
                       "history": [{k: (None if isinstance(v, float) and not math.isfinite(v) else v) for k, v in row.items()}
                                   for row in history],
                       "checkpoint_sha256": hashlib.sha256((path / "model.pt").read_bytes()).hexdigest()}}

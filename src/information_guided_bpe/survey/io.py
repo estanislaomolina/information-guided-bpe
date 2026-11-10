@@ -23,10 +23,16 @@ def read_documents(path: Path, language: str | None = None, max_documents: int |
     elif path.suffix == ".jsonl":
         if language is None:
             raise ValueError("Con jsonl indicar --language")
-        for line in path.read_text(encoding="utf-8").splitlines():
-            row = json.loads(line)
-            documents.append(row["texts"][language])
-            groups.append(row["group"])
+        # JSON permite U+0085/U+2028 dentro de strings. str.splitlines() los
+        # interpretaría como separadores y rompería documentos válidos (Dolma).
+        # El iterador de archivo separa solo las líneas físicas del JSONL.
+        with path.open(encoding="utf-8") as handle:
+            for line in handle:
+                if not line.strip():
+                    continue
+                row = json.loads(line)
+                documents.append(row["texts"][language])
+                groups.append(row["group"])
     else:
         for index, block in enumerate(path.read_text(encoding="utf-8").split("\n---\n")):
             if block.strip():
