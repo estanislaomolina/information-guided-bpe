@@ -1,0 +1,23 @@
+{
+  "kind": "scale_existing",
+  "experiment": "scale_categories_dolma_v1",
+  "output_root": "outputs/scale_categories_dolma_v1_reviewed",
+  "scale_config": "configs/scale_dolma_gpu_v1.json",
+  "split": "model_dev",
+  "label_scheme": "gpt2",
+  "rare_train_path": "data/dolma_pilot_v1/train.jsonl",
+  "rare_train_max_bytes": 8388608,
+  "rare_max_count": 1,
+  "bootstrap": {
+    "replicates": 10000,
+    "confidence": 0.95,
+    "seed": 20261109
+  },
+  "examples": {
+    "neutral_bpb": 0.001,
+    "selection_seed": 17,
+    "context_bytes": 96,
+    "max_span_bytes": 128
+  },
+  "_alcance": "Diagnóstico exploratorio posterior a conocer resultados globales. Solo BPE/información, tres semillas, siete condiciones de desarrollo. Raros se fija según el prefijo común de train de los tokenizadores, no cambia con ×datos. Números tiene prioridad sobre tipos raros. No equivale a entidades ni detección de idioma. No se entrena, no se abre test y los textos de ejemplos quedan locales."
+}
