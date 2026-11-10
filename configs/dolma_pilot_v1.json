@@ -1,0 +1,51 @@
+{
+  "name": "dolma_pilot_v1",
+  "root": "data/dolma_pilot_v1",
+  "version": "dolma-v1_7",
+  "url_list": "https://huggingface.co/datasets/allenai/dolma/raw/main/urls/v1_7.txt",
+  "url_list_sha256": "9fa8c2f0eb57149ff7914b35ca2ffb8da221c02786d712bcba5f6c39d294b49e",
+  "sources": [
+    {
+      "name": "c4_0000",
+      "url": "https://olmo-data.org/dolma-v1_7/c4-filtered/c4-0000.json.gz"
+    },
+    {
+      "name": "c4_0001",
+      "url": "https://olmo-data.org/dolma-v1_7/c4-filtered/c4-0001.json.gz"
+    },
+    {
+      "name": "cc_0000",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_head/cc_en_head-0000.json.gz"
+    },
+    {
+      "name": "cc_0001",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_head/cc_en_head-0001.json.gz"
+    }
+  ],
+  "prefix_bytes": 4194304,
+  "max_decompressed_bytes_per_source": 134217728,
+  "min_document_bytes": 256,
+  "max_document_bytes": 65536,
+  "seed": 20261109,
+  "near_jaccard": 0.85,
+  "minhash_permutations": 16,
+  "minhash_bands": 4,
+  "max_shingles": 2048,
+  "split_bytes": {
+    "train": 16777216,
+    "signal_dev": 2097152,
+    "model_dev": 2097152
+  },
+  "split_percentages": {
+    "train": 70,
+    "signal_dev": 15,
+    "model_dev": 15
+  },
+  "reserved_sources": [
+    "wiki",
+    "pes2o",
+    "redpajama-stackexchange"
+  ],
+  "tokenizer_train_bytes": 8388608,
+  "_alcance": "Piloto de ingeniería en inglés. Prefijos acotados de cuatro shards oficiales, no una muestra representativa de Dolma completo. Se agrupan hosts y copias antes de dividir. No se descarga ni se abre test; fuentes excluidas solo son candidatas a reserva hasta auditar copias cruzadas."
+}

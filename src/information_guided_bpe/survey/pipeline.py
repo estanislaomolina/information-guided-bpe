@@ -106,6 +106,10 @@ def stage_ingest(root: Path, config: dict) -> dict:
                                       pretokenization=source.get("pretokenization", "whitespace"))
         elif kind == "token_losses":
             rows += ingest_token_loss_files(root, source["glob"], "synthetic" if (root / "SYNTHETIC.json").exists() else "real")
+        elif kind == "tidy":
+            # Incorporar derivados ya validados (p. ej. categorías) sin volver
+            # a leer pérdidas masivas ni cambiar la identidad del modelo.
+            rows += tidy.read_tidy(root / source["path"])
         else:
             raise ValueError(f"Fuente desconocida: {kind}")
     digest = tidy.write_tidy(root / config["tidy"], rows)

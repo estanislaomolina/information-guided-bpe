@@ -1,0 +1,144 @@
+{
+  "name": "scale_dolma_gpu_v1",
+  "output_root": "outputs/scale_dolma_gpu_v1",
+  "train_path": "data/dolma_scale_pilot_v1/train.jsonl",
+  "dev_path": "data/dolma_scale_pilot_v1/model_dev.jsonl",
+  "language": "en",
+  "pretokenization": "gpt2",
+  "tokenizer_dir": "outputs/pilot_dolma_v1",
+  "base_train_bytes": 8388608,
+  "epochs": 1,
+  "tokens_per_param": 20,
+  "bytes_per_token": {
+    "512": 2.0581025918361138,
+    "2048": 3.0638394866190146,
+    "8192": 3.9773374328781728,
+    "16384": 4.328895513390876,
+    "32768": 4.574377947740193
+  },
+  "vocab_sizes_for_requirements": [
+    512,
+    2048,
+    8192,
+    16384,
+    32768
+  ],
+  "flops_per_second": null,
+  "device": "cuda",
+  "threads": 4,
+  "batch_size": 8,
+  "learning_rates": {
+    "xs": 0.001,
+    "s": 0.001,
+    "m": 0.0006,
+    "l": 0.0004,
+    "xl": 0.0003
+  },
+  "warmup_fraction": 0.02,
+  "weight_decay": 0.1,
+  "evaluations": 2,
+  "grids": [
+    {
+      "name": "smoke",
+      "vocab_sizes": [
+        512
+      ],
+      "models": [
+        "xs"
+      ],
+      "pair_vocab_with_model": false,
+      "data_multipliers": [
+        1
+      ],
+      "rules": [
+        "bpe",
+        "information"
+      ],
+      "seeds": [
+        0
+      ]
+    },
+    {
+      "name": "vocab_sweep",
+      "vocab_sizes": [
+        512,
+        2048,
+        8192,
+        16384,
+        32768
+      ],
+      "models": [
+        "xs"
+      ],
+      "pair_vocab_with_model": false,
+      "data_multipliers": [
+        1
+      ],
+      "rules": [
+        "bpe",
+        "information"
+      ],
+      "seeds": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "name": "diagonal",
+      "vocab_sizes": [
+        512,
+        2048,
+        8192,
+        16384,
+        32768
+      ],
+      "models": [
+        "xs",
+        "s",
+        "m",
+        "l",
+        "xl"
+      ],
+      "pair_vocab_with_model": true,
+      "data_multipliers": [
+        1
+      ],
+      "rules": [
+        "bpe",
+        "information"
+      ],
+      "seeds": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "name": "data_x2_x4",
+      "vocab_sizes": [
+        8192
+      ],
+      "models": [
+        "xs"
+      ],
+      "pair_vocab_with_model": false,
+      "data_multipliers": [
+        1,
+        2,
+        4
+      ],
+      "rules": [
+        "bpe",
+        "information"
+      ],
+      "seeds": [
+        0,
+        1,
+        2
+      ]
+    }
+  ],
+  "_alcance": "Piloto exploratorio, no confirmación. Comenzar con smoke (2 modelos), medir recursos y revisar antes del resto. El vocab_sweep conserva el Transformer xs. La diagonal grande tiene datos insuficientes bajo la heurística y no debe lanzarse como experimento principal. Los bytes/token se midieron con BPE en 16 MiB de train; son una aproximación para planificar los tokenizadores de 8 MiB.",
+  "_tokenizer_exposure": "Tokenizadores construidos sobre 8.383.272 bytes de train de dolma_pilot_v1; los 2822 documentos están contenidos en el train ampliado y ninguno en sus desarrollos. La exposición del tokenizador se registra por separado de la del Transformer."
+}
