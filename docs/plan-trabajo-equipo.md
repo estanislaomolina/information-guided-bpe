@@ -1,0 +1,145 @@
+# Plan de trabajo del equipo
+
+## Continuidad del proyecto y próxima etapa experimental
+
+**Versión:** 12 de noviembre de 2026. **Estado:** plan operativo propuesto; preparación y experimentos nuevos pendientes. Responsables nominales, fechas y presupuesto aún por acordar.
+
+Este es el plan operativo vigente para compartir. La justificación técnica y el registro bibliográfico se mantienen en la sección 8 del [notebook 16](../notebooks/16_pipeline_tidy_y_registro.ipynb). La [propuesta vigente](propuesta/Survey_NLP_formato_ACL.pdf) conserva su papel de referencia. Los resultados existentes y las tareas futuras se distinguen en todo el documento.
+
+**Seguimiento compartido:** [coordinación #10](https://github.com/estanislaomolina/information-guided-bpe/issues/10), con tareas #11–#18 y sus dependencias. Cada agente debe seguir `AGENTS.md`: leer propuesta/plan/issue según el alcance, registrar lo que toma y dejar cambios, verificaciones, límites y siguiente paso. Las issues mantienen el estado; este documento mantiene el orden científico. Usar la plantilla de tarea del repositorio sin duplicar el seguimiento.
+
+## 1. Un solo argumento de investigación
+
+**Estudiamos cómo la selección de fusiones de BPE cambia el aprendizaje y la eficiencia.** Nuestra regla de información busca distribuir más uniformemente la información por token; hasta ahora sus resultados predictivos son heterogéneos. Ya investigamos varias explicaciones y ampliamos vocabulario y datos con modelos pequeños. Falta completar el salto de capacidad y datos previsto por el survey.
+
+La continuación une dos preguntas, en este orden de prioridad:
+
+1. **Pregunta principal — continuidad:** ¿la comparación información/BPE mantiene sus resultados mixtos en un régimen de mayor escala, con datos suficientes, costos registrados y evaluación independiente?
+2. **Pregunta secundaria — extensión:** ¿controlar el uso residual de las piezas y su concentración entre fuentes aporta algo diferente de uniformar información? Para investigarlo proponemos combinar Scaffold-BPE y regularización por fuentes de SA-BPE, comparando también cada componente separado.
+
+La primera pregunta sigue adelante aunque la combinación no funcione o se descarte. La segunda aprovecha el diagnóstico, el motor, los datos y la evaluación construidos; tiene un piloto acotado y una decisión propia antes de recibir cómputo grande. La escritura integra ambas como una investigación de mecanismos y límites. No se exige una mejora para cerrar el trabajo.
+
+**Secuencia de trabajo:** evidencia actual → medición e incertidumbres delimitadas → preparación de datos/cómputo → comparación original a mayor escala + piloto acotado de la extensión → evaluación final fijada previamente → conclusiones desde T1–T5.
+
+## 2. Qué aporta cada parte de los 20 notebooks
+
+- **01–03: fundamentos y propiedades.** Sostienen BPE/BPE-A, ahorro sin superposición y ejemplos de verificación. Se reutilizan como referencias de implementación.
+- **04–08: desarrollo del experimento.** Aportan el pipeline inicial, comparaciones bilingües, selección y control de inicialización por identidad de pieza. El 04 conserva resultados históricos con límites propios; no se mezcla silenciosamente con la evaluación actual.
+- **09–11: investigación del resultado mixto.** Aportan margen real de elección, error de aproximación por tipos, cohesión, controles y estabilidad. Los 168 modelos históricos justifican examinar mecanismos y variación, sin demostrar superioridad general ni transferir numéricamente sus efectos a Dolma.
+- **12–15: herramientas y ampliación de vocabulario.** Aportan motor incremental, decisión de pretokenización común `gpt2` para nuevos pilotos Dolma, pérdidas alineadas a bytes y 40 tokenizadores hasta 32K. La dispersión existente es cercana conceptualmente a SA-BPE, pero no implementa su mismo criterio.
+- **16–17: reproducibilidad e incertidumbre.** Aportan tablas T1–T5, registro de exposición y calibración de intervalos. No se reconstruye otra infraestructura equivalente.
+- **18–20: evidencia Dolma que conduce a esta etapa.** Aportan 42 modelos pequeños, barrido de vocabulario/datos y diagnóstico de categorías/documentos. Ninguno de los siete intervalos conservadores respalda una mejora global de información. Aumentar vocabulario/datos con `xs` no equivale a evaluar ~100M de parámetros. Los ejemplos del 20 tampoco identifican causas locales: 62/63 comparten piezas y 63/63 cambian posiciones de ventana.
+
+Los veinte notebooks siguen formando el recorrido del proyecto. Algunos sostienen resultados centrales y otros decisiones, controles o limitaciones; no necesitan convertirse en veinte secciones del paper ni reejecutarse todos.
+
+## 3. Primer hito: cerrar la preparación, sin entrenamientos grandes
+
+**Entrega inmediata del equipo: un protocolo de escala ejecutable y un diagnóstico acotado que ubique la extensión.** Este hito tiene tres tareas que pueden avanzar en paralelo.
+
+### Tarea A — Consolidar evidencia y fijar medición
+
+Usar los artefactos y tablas de 16–20 para identificar condiciones, parámetros, hashes y particiones. Mantener OPUS y Dolma separados. Reconstruir solo los derivados necesarios; no rehacer los veinte notebooks.
+
+Completar una sensibilidad a contexto con checkpoints existentes: definir rangos objetivo y contextos comparables en bytes, reglas de muestreo, exclusiones y límites por fronteras de token. Conservar la política histórica como referencia. El problema del contexto es una limitación de interpretación, no prueba de que el BPB original sea inválido ni de que un modelo mayor la resuelva.
+
+**Alcance inicial de contexto:** una condición existente, 32K/×1 por su relación con el vocabulario del survey, BPE/información y las tres semillas: seis checkpoints. Fijar antes de la nueva medición una muestra por hash de hasta 64 documentos de desarrollo; reportar selección y límites, sin presentar esa muestra como evaluación confirmatoria. No ampliar por defecto a todos los vocabularios.
+
+**Entregable A:** inventario de evidencia y faltantes; resultado del diagnóstico de contexto; política de evaluación definida antes de los nuevos modelos. Si no se puede igualar exactamente el contexto, declarar la aproximación y las dos políticas por separado.
+
+### Tarea B — Dejar listo el salto de escala de BPE/información
+
+Partir del notebook 18 y de `survey.scale`, `scale_run`, `scale_audit` y el pipeline existente. Elegir un único régimen principal, en lugar de lanzar toda la grilla diagonal: objetivo del survey, ~100M de parámetros y 32K de vocabulario.
+
+Preparar un subconjunto Dolma mayor, con documentos relacionados agrupados y deduplicación antes del split. Separar train, desarrollo y fuentes/grupos de evaluación final. Las fuentes reservadas actuales son candidatas que necesitan auditoría cruzada; no son automáticamente un test independiente certificado. Registrar exposición del tokenizador y del Transformer por separado.
+
+**Dimensionamiento verificable:** la implementación `xl` con 32K tiene 110.532.864 parámetros totales y 84.973.056 no embebidos. Con la heurística existente de 20 tokens únicos por parámetro no embebido y 4,574 bytes/token medidos para BPE en el piloto, se estiman 7.773.977.470 bytes únicos, unos 7,24 GiB. El train ampliado actual tiene 33.554.187 bytes. Esta cuenta dimensiona recursos; no es un umbral empírico obligatorio ni prueba de suficiencia estadística. Repetir épocas no agrega texto único. Si se adopta otro presupuesto, justificarlo explícitamente.
+
+Fijar la muestra de entrenamiento de tokenizadores y los parámetros de señal/α solo con train y desarrollo; orden 3 y α=0,9 del piloto no son una selección final ya concluida. Hacer calibración corta con la arquitectura y vocabulario objetivo: memoria, batch, velocidad, checkpoints y margen de disco/tiempo. Los tiempos de `xs` y los supuestos de `scale_v1.json` no son una medición válida del modelo grande.
+
+**Adecuaciones concretas del código antes de lanzar:** el runner actual codifica los flujos completos en memoria, guarda el checkpoint final y no pasa el presupuesto de comparación por FLOPs a `lm.train`, aunque el modelo de entrenamiento ya admite esa evaluación. Hay que medir RAM además de VRAM, decidir si hace falta lectura/codificación por bloques conservando orden y bytes, y conectar evaluación/guardado a igual cómputo. La auditoría actual está especializada en BPE/información del piloto: adaptar cobertura y controles al protocolo nuevo, con comprobaciones pequeñas en notebooks. Reutilizar la infraestructura no significa que el régimen principal ya sea ejecutable sin estos ajustes.
+
+**Entregable B:** manifiestos y auditoría de grupos, configuración nueva con rutas/valores reales, matriz de modelos, presupuesto y calibración. No crear una configuración aparentemente ejecutable con datos o tiempos inventados. Si ~100M no es viable, acordar un tamaño/presupuesto menor y documentar que cambia el alcance.
+
+### Tarea C — Comprobar pertinencia de Scaffold+SA
+
+Revisar antecedentes y especificar los componentes. En BPE/información existentes, medir frecuencia residual, uso del vocabulario, componentes intermedios y concentración entre grupos, usando train/desarrollo identificados. Contrastar intrínsecamente con la dispersión implementada cuando las entradas sean compatibles.
+
+Scaffold apunta a intermediarios poco usados y SA a fusiones específicas de pocas fuentes. No sabemos todavía si explican nuestros resultados; son mecanismos candidatos. Una pieza rara no demuestra un embedding mal entrenado y una asociación con pérdida no identifica una causa. El diagnóstico debe mostrar qué intervención medible tendría la combinación, sin exigir encontrar un BPB favorable.
+
+**Alcance inicial de vocabulario:** BPE, información y dispersión a 16K/32K ya construidos, sobre el mismo prefijo de train usado por sus tokenizadores y desarrollo identificado. Son seis tokenizadores existentes, sin otra búsqueda de parámetros ni modelos neuronales nuevos.
+
+**Entregable C:** decisión de implementar o descartar la extensión, especificación y búsqueda de antecedentes. La novedad no está confirmada: SA ya propone regularización con eliminación de intermediarios, y Scaffold+BPE-Dropout ya fue publicado. Scaffold cambia la codificación; registrar explícitamente esa ampliación respecto del survey y de la comparación con codificación común antes de implementarla. Si se descarta, A y B continúan.
+
+## 4. Segundo hito: ejecución principal y piloto secundario
+
+### Prioridad 1 — Comparación original a mayor escala
+
+Con A/B cerradas y recursos acordados, entrenar el régimen principal. El diseño del survey comprende **BPE e información con tres semillas cada uno, BPE-A y dispersión con una cada uno: ocho modelos grandes**. Las dos últimas reglas son controles exploratorios. ByteSpan se completa en el piloto de tokenizadores, como prevé el survey; no se convierte silenciosamente en otro brazo neuronal principal.
+
+Mantener entre reglas los mismos textos y exposición a bytes, arquitectura, vocabulario, pretokenización y codificación comunes al método original, inicialización controlada y protocolo de evaluación. Usar el presupuesto final fijado, sin seleccionar retrospectivamente el mejor checkpoint. Preparar checkpoints que permitan también comparar al alcanzar los FLOPs de BPE y documentar la aproximación de cómputo.
+
+El salto respecto del piloto puede cambiar capacidad y cantidad de datos. Por eso responde si el efecto persiste en un régimen mayor; sin controles adicionales no atribuye causalmente cualquier diferencia solo al tamaño del modelo. Evitar esa confusión en el paper.
+
+**Cierre principal de desarrollo:** ocho corridas completas y auditadas, o una interrupción documentada; T1–T5 actualizadas; interpretación global, por categoría/documento y por costo. Un resultado nulo se reporta y no dispara otra grilla automática. La definición del test se cierra antes de abrirlo.
+
+### Prioridad 2 — Piloto acotado de la extensión
+
+Si C justifica continuar, implementar referencias pequeñas y después versión eficiente: BPE, Scaffold, SA adaptado y Scaffold+SA, conservando información/CV como comparador. Comprobar determinismo, reversibilidad, ahorro, cobertura UTF-8, recuperación de componentes y vocabulario activo/nodos internos. Código en `src/`; ejemplos y comprobaciones en notebooks, sin suite separada de tests.
+
+Primero comparar tokenizadores a **16K piezas activas** sobre el mismo train, con presupuesto intrínseco fijado previamente. Si las propiedades y los recursos permiten pasar al piloto neuronal, analizar **cinco condiciones × tres semillas = quince modelos pequeños**: BPE, información, Scaffold, SA y combinación. Quince es la matriz de análisis; reutilizar modelos existentes solo tras verificar identidad completa del protocolo. Presupuestar las corridas realmente faltantes.
+
+Este piloto puede avanzar durante la preparación/ejecución principal si hay capacidad disponible; no consume la GPU ni el presupuesto reservados a los ocho modelos grandes. Comparar la combinación con BPE, ambos componentes y nuestra regla original, con costos registrados. Un resultado desfavorable o redundante es un resultado de la extensión, no motivo para descartar la historia del proyecto.
+
+**Cierre secundario:** una matriz acotada auditada y una decisión sobre si merece escala. No añadir otra búsqueda de α, órdenes o combinaciones hasta encontrar una ganadora.
+
+## 5. Tercer hito: integración y evaluación final
+
+Antes de abrir test, cerrar qué métodos, checkpoints, márgenes, capacidades e intervalos se reportarán. Mantener **información contra BPE como contraste confirmatorio principal único** mientras el survey siga vigente. Evaluar los requisitos pendientes de igual cómputo, BLiMP y reversión de cadenas, con sus controles y márgenes establecidos. Usar grupos nuevos, registrar la apertura y no ajustar nada con test.
+
+La extensión solo pasa a modelos grandes si su aporte es interpretable, está implementada correctamente y tiene recursos adicionales aprobados en el equipo. No basta con que una media sea favorable. Si se quieren tres semillas de Scaffold, SA y combinación, agregarlas requiere **nueve modelos grandes**, además de los ocho principales; BPE e información se comparten únicamente bajo identidad de protocolo. Este costo es opcional y todavía no está presupuestado. Con menos semillas, declarar el alcance exploratorio y la mayor incertidumbre.
+
+**Decisión cerrada antes del test:** incluir la extensión como análisis secundario fijado de antemano, o terminarla como estudio exploratorio de desarrollo. En el segundo caso su eventual validación futura necesitará otros grupos nuevos. No reabrir el test principal para elegir qué extensión conviene.
+
+Si no hay recursos para escalar la combinación, el trabajo conserva la comparación original a mayor escala y el estudio acotado de complementariedad. Si tampoco es viable la escala original, acordar con los profesores una reducción explícita del alcance antes de presentar el piloto como evaluación final.
+
+## 6. Un solo conjunto de tablas y una sola escritura
+
+- **T1 — Segmentación:** compresión, CV de información, uso del vocabulario, cobertura por fuentes y costo. Identificar qué hipótesis mide cada indicador.
+- **T2 — Desempeño:** comparación principal BPE/información y controles; extensión en un panel separado con condiciones compatibles. BPB menor significa mejor pérdida sobre los mismos bytes.
+- **T3 — Dónde cambia:** categorías, soporte, contribuciones al ΔBPB global, distribución documental y ejemplos favorables/desfavorables/neutros. Tipos raros no equivale a entidades raras; completar detectores validados si se evalúa H4 completa.
+- **T4 — Mecanismo:** relacionar información, segmentación, uso de piezas y fuentes con desempeño, separando asociación de causalidad y políticas de contexto.
+- **T5 — Costo y capacidades:** exposición, FLOPs, tiempos y capacidades efectivamente evaluadas. Separar construcción, búsqueda, entrenamiento y evaluación.
+
+Empezar ahora el borrador con método, evidencia existente y límites. Agregar resultados conforme se cierren hitos. OPUS, piloto Dolma, régimen mayor y extensión se identifican por separado; no se mezclan como réplicas equivalentes. Los intervalos que incluyen 1 no demuestran equivalencia.
+
+## 7. Reparto del equipo y próximas decisiones
+
+Asignar una responsable y una revisora a cada frente, con fecha y enlace a evidencia. No hay nombres ni fechas asignados todavía.
+
+- **Frente A — Evidencia y evaluación:** entrega A (#11), reconstrucción de T1–T5, contexto, intervalos y escritura; participa en protocolo (#15) y evaluación final (#18).
+- **Frente B — Datos y escala:** entrega B, corpus (#12), calibración/runner (#13) y ejecución principal (#17), con protocolo revisado en #15.
+- **Frente C — Literatura y extensión:** pertinencia/especificación (#14) y piloto secundario si corresponde (#16); revisa con A propiedades y evaluación.
+
+No son tres investigaciones independientes: trabajan sobre datos y medición acordados, entregan resultados al mismo pipeline y resuelven conjuntamente los cambios de alcance. Revisar semanalmente entregables y bloqueos; no usar cantidad de notebooks como indicador de avance.
+
+### Primera reunión
+
+- [ ] Asignar responsables, revisoras y fecha de las entregas A/B/C.
+- [ ] Confirmar prioridad y recursos para la comparación original a mayor escala.
+- [ ] Fijar el alcance finito del diagnóstico de contexto y del diagnóstico de vocabulario.
+- [ ] Asignar auditoría del nuevo corpus, disponibilidad de GPU y calibración.
+- [ ] Llevar al profesor el protocolo de escala y la extensión propuesta con sus diferencias de codificación.
+- [ ] Acordar presupuesto principal y secundario antes de cualquier entrenamiento.
+- [ ] Fijar un punto de decisión para continuar/descartar la extensión y otro antes de abrir test.
+
+**Próxima entrega conjunta:** protocolo de escala BPE/información con datos y presupuesto verificables, medición definida y decisión justificada sobre el piloto de la combinación. Esto organiza el salto pendiente del notebook 18 y la continuación del 20, mientras permite desarrollar la nueva propuesta sin desplazar el objetivo original.
+
+## Fuentes, registro y temas secundarios
+
+- [Scaffold-BPE: método y experimentos](https://arxiv.org/html/2404.17808v3), [repositorio consultado](https://github.com/Aaron-LHR/Scaffold-BPE).
+- [SA-BPE: publicación](https://aclanthology.org/2026.acl-long.1812/), [método completo](https://arxiv.org/html/2604.14053v1), [código oficial](https://github.com/pchizhov/sa-bpe).
+- Fuentes del proyecto: notebooks 01–20, configuraciones vigentes y artefactos identificados. La cuenta de escala usa `survey.scale.parameter_counts`, `MODEL_LADDER['xl']` y bytes/token de `configs/scale_dolma_gpu_v1.json`; es planificación, no un entrenamiento nuevo.
+
+Embeddings y aplicación quedan como posibilidades posteriores con pregunta y presupuesto propios; no bloquean estos hitos. Ya existe control de inicialización por pieza y el modelo comparte pesos de entrada/salida.
+
+Registrar configuración, hashes, versiones, semillas, exposición y costos. Corpus, checkpoints y ejemplos quedan locales. Revisar salidas e interpretaciones al ejecutar notebooks. No se ejecutaron entrenamientos nuevos; regenerar el PDF si cambia el plan.
