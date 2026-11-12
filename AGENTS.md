@@ -18,6 +18,22 @@
 - Mantener cambios pequeños y relacionados con la tarea. Evitar archivos de relleno, documentación duplicada y nuevas carpetas sin una necesidad concreta. `CLAUDE.md` importa este archivo; mantener aquí las reglas compartidas.
 - Registrar qué se modificó, qué se verificó y qué queda pendiente. Ejecutar las comprobaciones pertinentes sin lanzar entrenamientos costosos ni modificar resultados históricos por una tarea de organización.
 
+## Lectura inicial y continuidad de la investigación
+
+- Antes de una tarea científica, leer la propuesta vigente `docs/propuesta/Survey_NLP_formato_ACL.pdf`, el plan operativo `docs/plan-trabajo-equipo.md` y la sección 8 del notebook 16. Si ya se leyeron y siguen disponibles en el contexto, reutilizar esa lectura; no repetirla sin necesidad. Ante un PDF ilegible o una fuente faltante, registrar la limitación y no inferir sus requisitos de borradores históricos.
+- Leer la issue asignada, sus dependencias y las secciones relevantes de los notebooks que la sustentan. Al comenzar, resumir brevemente qué pregunta del survey se aborda, qué evidencia se reutiliza y qué entregable corresponde; no basta con mencionar rutas sin leerlas. No exigir la reejecución ni la lectura completa de los veinte notebooks para cada tarea.
+- Mantener como prioridad la preparación y comparación BPE/información a mayor escala. Scaffold+SA es una extensión secundaria con presupuesto separado; no sustituye ni bloquea automáticamente el principal. Un cambio de alcance debe quedar justificado y distinguido del survey en plan, notebook e issue.
+- Para trabajo de organización o infraestructura, leer estas reglas, el plan y la issue; consultar el survey y los notebooks pertinentes cuando la modificación afecte el protocolo científico.
+
+## Issues y traspaso entre agentes
+
+- El seguimiento del plan se mantiene en las issues de `estanislaomolina/information-guided-bpe`, empezando por la issue de coordinación enlazada en `docs/plan-trabajo-equipo.md`. Buscar antes de crear otra y reutilizar la existente; usar `.github/ISSUE_TEMPLATE/tarea_investigacion.md` para tareas nuevas. Las issues organizan el trabajo, no amplían el alcance autorizado de una sesión ni autorizan por sí solas entrenamientos costosos o apertura de test.
+- Antes de trabajar, revisar estado y dependencias y dejar constancia del alcance tomado, rama y archivos previstos, sin asignar identidades humanas ficticias. Si otra persona/agente ya trabaja sobre ese alcance, coordinar y evitar modificaciones concurrentes del mismo archivo.
+- Al finalizar o interrumpir una tarea, actualizar su seguimiento con: cambios y enlaces a archivos/commit/PR, comprobaciones ejecutadas y resultados, limitaciones o bloqueos, y próximo paso concreto con sus dependencias. Distinguir explícitamente planificado, implementado, ejecutado y verificado; marcar solo los criterios respaldados por evidencia.
+- No reemplazar descripciones ni borrar comentarios ajenos para registrar un avance. Agregar una actualización breve y modificar únicamente el estado/checklist que corresponda; no cerrar una issue solo por haber escrito el código o el plan. Cerrar como completada cuando se cumplan sus criterios y exista evidencia accesible, indicando qué requiere artefactos locales y dónde se documenta su reconstrucción.
+- Si aparece trabajo necesario fuera del alcance, crear o enlazar una issue de continuidad con pregunta, relación con el survey, prioridad, dependencias, entregable y criterios de cierre, sin ejecutarlo automáticamente. Mantener actualizados los enlaces/estados de la coordinación; no duplicar todos los cuerpos de issues en el plan.
+- Si no hay acceso a GitHub, conservar un traspaso pendiente en la sección pertinente del notebook o del plan y comunicar qué no se sincronizó. No afirmar que se actualizó una issue remota ni crear un sistema paralelo de seguimiento.
+
 ## Commits
 
 - Escribir mensajes profesionales y concretos en inglés con formato `type(scope): description`; el alcance es opcional. Tomar como referencia la estructura de los commits del 20 de octubre de 2026: asunto específico y cuerpo explicativo organizado en párrafos. La documentación del proyecto continúa en español. Usar `feat`, `fix`, `docs`, `refactor`, `perf`, `chore`, `build`, `ci` o `revert` según el cambio. Ejemplos: `feat(tokenization): add information-guided merge selection` y `docs: clarify the development protocol`.
