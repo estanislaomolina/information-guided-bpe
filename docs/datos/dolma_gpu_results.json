@@ -1,0 +1,4091 @@
+{
+  "descripcion": "Copia estructurada de los 42 result.json originales; cada clave es su ruta de reconstrucción. No contiene corpus ni pesos ni pérdidas por token.",
+  "results": {
+    "outputs/scale_dolma_gpu_v1/data_x2_x4__v8192__xs__x2__bpe__s0/result.json": {
+      "signature": "2e7f81fcdce522c700dd74817db26a841f48f3353cbcd2ca4d6cfbe938e94532",
+      "provenance": {
+        "inputs": {
+          "train": "6aff404e4e93905a625814768dcd7abaa185d902a2daa9f4dbb44ab52b9c8c90",
+          "dev": "1f1f8e8aad17374cf77421f715ca883dfab9274bb7f532c5f0e585a2df7c47c6",
+          "tokenizer": "fe7928c2001d859fd8fd8aabf102d2d18382bb5cc5182e92fe9b64d26f43888a"
+        },
+        "code": {
+          "lm.py": "db8e4d5120f996aab75d2d1c5de40843f2334281444f829f8d9458fca7196889",
+          "survey/scale_run.py": "00c4d8843c6857d15251632ad5cdc63891a22783fc9cfde55fcce28c62e1c46d",
+          "survey/token_losses.py": "58fc442e51081662f67bc0340437b5181a8cab46d7dd6480d03daeb2fa89f11f",
+          "survey/tokenizers.py": "7051d8f0e815fc35e19b94fb73bed47e562bec552747c3d545c5815407dfb281"
+        },
+        "python": "3.12.3",
+        "numpy": "1.26.4",
+        "torch": "2.5.1+cu124"
+      },
+      "synthetic": false,
+      "cell": {
+        "grid": "data_x2_x4",
+        "vocab_size": 8192,
+        "model": "xs",
+        "data_multiplier": 2,
+        "rule": "bpe",
+        "model_seed": 0
+      },
+      "model": {
+        "layers": 2,
+        "heads": 4,
+        "width": 128,
+        "context": 128
+      },
+      "train_bytes_actual": 16776152,
+      "dev_documents": 1382,
+      "metrics": {
+        "bpb": 2.1601821512607065,
+        "bytes": 4194251,
+        "loss_cv": 0.4805438147149731,
+        "tokens": 1083061
+      },
+      "train": {
+        "train_bytes": 16776152,
+        "train_flops": 37671048609792,
+        "train_seconds": 6.740813762000471,
+        "device": "cuda",
+        "torch": "2.5.1+cu124",
+        "device_name": "NVIDIA GeForce RTX 4090",
+        "peak_memory_bytes": 188679168,
+        "history": [
+          {
+            "step": 0,
+            "train_tokens": 0,
+            "train_bytes": 0,
+            "train_flops": 0,
+            "seconds": 0.5054188350040931,
+            "train_loss": null,
+            "compute_comparison": false,
+            "val_bpb": 3.36646429426614,
+            "val_loss": 9.0365149781684,
+            "val_loss_cv": 0.024868728396011838,
+            "val_tokens": 1083061,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 2088,
+            "train_tokens": 2135340,
+            "train_bytes": 8388176,
+            "train_flops": 18934709354496,
+            "seconds": 3.6680767340003513,
+            "train_loss": 6.361328125,
+            "compute_comparison": false,
+            "val_bpb": 2.239273722488934,
+            "val_loss": 6.010825829329423,
+            "val_loss_cv": 0.4564444370265041,
+            "val_tokens": 1083061,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 4155,
+            "train_tokens": 4248324,
+            "train_bytes": 16776152,
+            "train_flops": 37671048609792,
+            "seconds": 6.740813762000471,
+            "train_loss": 5.878939628601074,
+            "compute_comparison": false,
+            "val_bpb": 2.160182151260707,
+            "val_loss": 5.798522324650028,
+            "val_loss_cv": 0.48054381471497093,
+            "val_tokens": 1083061,
+            "val_bytes": 4194251
+          }
+        ],
+        "checkpoint_sha256": "ffc2e909aa483e267dcf0b5c4ca2e9a51c3a114f1bb26a17a1382880a983b553"
+      },
+      "wall_seconds": 11.384909587002767
+    },
+    "outputs/scale_dolma_gpu_v1/data_x2_x4__v8192__xs__x2__bpe__s1/result.json": {
+      "signature": "2deafca21f3c82a2a9812a8c08f6184886d82a877dbbca5c38da2bf1df8507c1",
+      "provenance": {
+        "inputs": {
+          "train": "6aff404e4e93905a625814768dcd7abaa185d902a2daa9f4dbb44ab52b9c8c90",
+          "dev": "1f1f8e8aad17374cf77421f715ca883dfab9274bb7f532c5f0e585a2df7c47c6",
+          "tokenizer": "fe7928c2001d859fd8fd8aabf102d2d18382bb5cc5182e92fe9b64d26f43888a"
+        },
+        "code": {
+          "lm.py": "db8e4d5120f996aab75d2d1c5de40843f2334281444f829f8d9458fca7196889",
+          "survey/scale_run.py": "00c4d8843c6857d15251632ad5cdc63891a22783fc9cfde55fcce28c62e1c46d",
+          "survey/token_losses.py": "58fc442e51081662f67bc0340437b5181a8cab46d7dd6480d03daeb2fa89f11f",
+          "survey/tokenizers.py": "7051d8f0e815fc35e19b94fb73bed47e562bec552747c3d545c5815407dfb281"
+        },
+        "python": "3.12.3",
+        "numpy": "1.26.4",
+        "torch": "2.5.1+cu124"
+      },
+      "synthetic": false,
+      "cell": {
+        "grid": "data_x2_x4",
+        "vocab_size": 8192,
+        "model": "xs",
+        "data_multiplier": 2,
+        "rule": "bpe",
+        "model_seed": 1
+      },
+      "model": {
+        "layers": 2,
+        "heads": 4,
+        "width": 128,
+        "context": 128
+      },
+      "train_bytes_actual": 16776152,
+      "dev_documents": 1382,
+      "metrics": {
+        "bpb": 2.1594556179115285,
+        "bytes": 4194251,
+        "loss_cv": 0.48072839576219567,
+        "tokens": 1083061
+      },
+      "train": {
+        "train_bytes": 16776152,
+        "train_flops": 37671048609792,
+        "train_seconds": 6.659646151994821,
+        "device": "cuda",
+        "torch": "2.5.1+cu124",
+        "device_name": "NVIDIA GeForce RTX 4090",
+        "peak_memory_bytes": 188679168,
+        "history": [
+          {
+            "step": 0,
+            "train_tokens": 0,
+            "train_bytes": 0,
+            "train_flops": 0,
+            "seconds": 0.3992575539959944,
+            "train_loss": null,
+            "compute_comparison": false,
+            "val_bpb": 3.3652779054331527,
+            "val_loss": 9.033330384623927,
+            "val_loss_cv": 0.02525489393320974,
+            "val_tokens": 1083061,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 2088,
+            "train_tokens": 2135340,
+            "train_bytes": 8388176,
+            "train_flops": 18934709354496,
+            "seconds": 3.5375596199955908,
+            "train_loss": 6.353139877319336,
+            "compute_comparison": false,
+            "val_bpb": 2.241420401245179,
+            "val_loss": 6.016588104832289,
+            "val_loss_cv": 0.45456513163326956,
+            "val_tokens": 1083061,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 4155,
+            "train_tokens": 4248324,
+            "train_bytes": 16776152,
+            "train_flops": 37671048609792,
+            "seconds": 6.659646151994821,
+            "train_loss": 5.873161792755127,
+            "compute_comparison": false,
+            "val_bpb": 2.159455617911528,
+            "val_loss": 5.796572109552493,
+            "val_loss_cv": 0.480728395762197,
+            "val_tokens": 1083061,
+            "val_bytes": 4194251
+          }
+        ],
+        "checkpoint_sha256": "fa5f703bd80b79d377117ada2c55b4abc5e7ac8739df1095e9e0adfde3fbf4c6"
+      },
+      "wall_seconds": 10.877189157996327
+    },
+    "outputs/scale_dolma_gpu_v1/data_x2_x4__v8192__xs__x2__bpe__s2/result.json": {
+      "signature": "515ff87b3f1234ec00ce9cfd1dcccc02cb0b0dd4c665a2fca8422d684b6fcc56",
+      "provenance": {
+        "inputs": {
+          "train": "6aff404e4e93905a625814768dcd7abaa185d902a2daa9f4dbb44ab52b9c8c90",
+          "dev": "1f1f8e8aad17374cf77421f715ca883dfab9274bb7f532c5f0e585a2df7c47c6",
+          "tokenizer": "fe7928c2001d859fd8fd8aabf102d2d18382bb5cc5182e92fe9b64d26f43888a"
+        },
+        "code": {
+          "lm.py": "db8e4d5120f996aab75d2d1c5de40843f2334281444f829f8d9458fca7196889",
+          "survey/scale_run.py": "00c4d8843c6857d15251632ad5cdc63891a22783fc9cfde55fcce28c62e1c46d",
+          "survey/token_losses.py": "58fc442e51081662f67bc0340437b5181a8cab46d7dd6480d03daeb2fa89f11f",
+          "survey/tokenizers.py": "7051d8f0e815fc35e19b94fb73bed47e562bec552747c3d545c5815407dfb281"
+        },
+        "python": "3.12.3",
+        "numpy": "1.26.4",
+        "torch": "2.5.1+cu124"
+      },
+      "synthetic": false,
+      "cell": {
+        "grid": "data_x2_x4",
+        "vocab_size": 8192,
+        "model": "xs",
+        "data_multiplier": 2,
+        "rule": "bpe",
+        "model_seed": 2
+      },
+      "model": {
+        "layers": 2,
+        "heads": 4,
+        "width": 128,
+        "context": 128
+      },
+      "train_bytes_actual": 16776152,
+      "dev_documents": 1382,
+      "metrics": {
+        "bpb": 2.160886739075277,
+        "bytes": 4194251,
+        "loss_cv": 0.4798230283265454,
+        "tokens": 1083061
+      },
+      "train": {
+        "train_bytes": 16776152,
+        "train_flops": 37671048609792,
+        "train_seconds": 6.788771387000452,
+        "device": "cuda",
+        "torch": "2.5.1+cu124",
+        "device_name": "NVIDIA GeForce RTX 4090",
+        "peak_memory_bytes": 188679168,
+        "history": [
+          {
+            "step": 0,
+            "train_tokens": 0,
+            "train_bytes": 0,
+            "train_flops": 0,
+            "seconds": 0.3973810170064098,
+            "train_loss": null,
+            "compute_comparison": false,
+            "val_bpb": 3.3679183054416684,
+            "val_loss": 9.040417943599659,
+            "val_loss_cv": 0.02522840860598983,
+            "val_tokens": 1083061,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 2088,
+            "train_tokens": 2135340,
+            "train_bytes": 8388176,
+            "train_flops": 18934709354496,
+            "seconds": 3.652200831005757,
+            "train_loss": 6.35745906829834,
+            "compute_comparison": false,
+            "val_bpb": 2.2430045003434746,
+            "val_loss": 6.020840261985133,
+            "val_loss_cv": 0.4559015653832645,
+            "val_tokens": 1083061,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 4155,
+            "train_tokens": 4248324,
+            "train_bytes": 16776152,
+            "train_flops": 37671048609792,
+            "seconds": 6.788771387000452,
+            "train_loss": 5.874844074249268,
+            "compute_comparison": false,
+            "val_bpb": 2.160886739075277,
+            "val_loss": 5.800413631903945,
+            "val_loss_cv": 0.47982302832654633,
+            "val_tokens": 1083061,
+            "val_bytes": 4194251
+          }
+        ],
+        "checkpoint_sha256": "d20f820aab4a3c0eb038f03aea8bee8827f07d1b0a6ce934c2c7cc948845dddc"
+      },
+      "wall_seconds": 10.969283473998075
+    },
+    "outputs/scale_dolma_gpu_v1/data_x2_x4__v8192__xs__x2__information__s0/result.json": {
+      "signature": "ec199327cf27c8ae576c4bc7727f650c4eca6e5d3f8ee69dd48c1c4b5f3cc729",
+      "provenance": {
+        "inputs": {
+          "train": "6aff404e4e93905a625814768dcd7abaa185d902a2daa9f4dbb44ab52b9c8c90",
+          "dev": "1f1f8e8aad17374cf77421f715ca883dfab9274bb7f532c5f0e585a2df7c47c6",
+          "tokenizer": "de725471b2c712aa8754deb7751d09147e93d0a815e42fd9b47f9ec6e1deda33"
+        },
+        "code": {
+          "lm.py": "db8e4d5120f996aab75d2d1c5de40843f2334281444f829f8d9458fca7196889",
+          "survey/scale_run.py": "00c4d8843c6857d15251632ad5cdc63891a22783fc9cfde55fcce28c62e1c46d",
+          "survey/token_losses.py": "58fc442e51081662f67bc0340437b5181a8cab46d7dd6480d03daeb2fa89f11f",
+          "survey/tokenizers.py": "7051d8f0e815fc35e19b94fb73bed47e562bec552747c3d545c5815407dfb281"
+        },
+        "python": "3.12.3",
+        "numpy": "1.26.4",
+        "torch": "2.5.1+cu124"
+      },
+      "synthetic": false,
+      "cell": {
+        "grid": "data_x2_x4",
+        "vocab_size": 8192,
+        "model": "xs",
+        "data_multiplier": 2,
+        "rule": "information",
+        "model_seed": 0
+      },
+      "model": {
+        "layers": 2,
+        "heads": 4,
+        "width": 128,
+        "context": 128
+      },
+      "train_bytes_actual": 16776152,
+      "dev_documents": 1382,
+      "metrics": {
+        "bpb": 2.162019401316585,
+        "bytes": 4194251,
+        "loss_cv": 0.4822455036770019,
+        "tokens": 1083720
+      },
+      "train": {
+        "train_bytes": 16776152,
+        "train_flops": 37697120108544,
+        "train_seconds": 6.749097830004757,
+        "device": "cuda",
+        "torch": "2.5.1+cu124",
+        "device_name": "NVIDIA GeForce RTX 4090",
+        "peak_memory_bytes": 188680192,
+        "history": [
+          {
+            "step": 0,
+            "train_tokens": 0,
+            "train_bytes": 0,
+            "train_flops": 0,
+            "seconds": 0.39818605100299465,
+            "train_loss": null,
+            "compute_comparison": false,
+            "val_bpb": 3.3686875322253327,
+            "val_loss": 9.03698411037838,
+            "val_loss_cv": 0.024853988076378754,
+            "val_tokens": 1083720,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 2090,
+            "train_tokens": 2137386,
+            "train_bytes": 8391169,
+            "train_flops": 18952846049280,
+            "seconds": 3.602171733000432,
+            "train_loss": 6.362680912017822,
+            "compute_comparison": false,
+            "val_bpb": 2.250004786888138,
+            "val_loss": 6.0359583110254755,
+            "val_loss_cv": 0.4617091766761039,
+            "val_tokens": 1083720,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 4157,
+            "train_tokens": 4251174,
+            "train_bytes": 16776152,
+            "train_flops": 37697120108544,
+            "seconds": 6.749097830004757,
+            "train_loss": 5.877377510070801,
+            "compute_comparison": false,
+            "val_bpb": 2.162019401316585,
+            "val_loss": 5.799924982392473,
+            "val_loss_cv": 0.48224550367700075,
+            "val_tokens": 1083720,
+            "val_bytes": 4194251
+          }
+        ],
+        "checkpoint_sha256": "de4c0b3e7e906c4f5649c8fd9380a9d1e32f7ccb327ff561ecdeb4c074a05c48"
+      },
+      "wall_seconds": 11.035892624000553
+    },
+    "outputs/scale_dolma_gpu_v1/data_x2_x4__v8192__xs__x2__information__s1/result.json": {
+      "signature": "47101cb022b8df34c1bad22d3feb939ffecb9132cbd93364d0f1840e36a572eb",
+      "provenance": {
+        "inputs": {
+          "train": "6aff404e4e93905a625814768dcd7abaa185d902a2daa9f4dbb44ab52b9c8c90",
+          "dev": "1f1f8e8aad17374cf77421f715ca883dfab9274bb7f532c5f0e585a2df7c47c6",
+          "tokenizer": "de725471b2c712aa8754deb7751d09147e93d0a815e42fd9b47f9ec6e1deda33"
+        },
+        "code": {
+          "lm.py": "db8e4d5120f996aab75d2d1c5de40843f2334281444f829f8d9458fca7196889",
+          "survey/scale_run.py": "00c4d8843c6857d15251632ad5cdc63891a22783fc9cfde55fcce28c62e1c46d",
+          "survey/token_losses.py": "58fc442e51081662f67bc0340437b5181a8cab46d7dd6480d03daeb2fa89f11f",
+          "survey/tokenizers.py": "7051d8f0e815fc35e19b94fb73bed47e562bec552747c3d545c5815407dfb281"
+        },
+        "python": "3.12.3",
+        "numpy": "1.26.4",
+        "torch": "2.5.1+cu124"
+      },
+      "synthetic": false,
+      "cell": {
+        "grid": "data_x2_x4",
+        "vocab_size": 8192,
+        "model": "xs",
+        "data_multiplier": 2,
+        "rule": "information",
+        "model_seed": 1
+      },
+      "model": {
+        "layers": 2,
+        "heads": 4,
+        "width": 128,
+        "context": 128
+      },
+      "train_bytes_actual": 16776152,
+      "dev_documents": 1382,
+      "metrics": {
+        "bpb": 2.159772163692693,
+        "bytes": 4194251,
+        "loss_cv": 0.48315408241272245,
+        "tokens": 1083720
+      },
+      "train": {
+        "train_bytes": 16776152,
+        "train_flops": 37697120108544,
+        "train_seconds": 6.946612703999563,
+        "device": "cuda",
+        "torch": "2.5.1+cu124",
+        "device_name": "NVIDIA GeForce RTX 4090",
+        "peak_memory_bytes": 188680192,
+        "history": [
+          {
+            "step": 0,
+            "train_tokens": 0,
+            "train_bytes": 0,
+            "train_flops": 0,
+            "seconds": 0.39859530799731147,
+            "train_loss": null,
+            "compute_comparison": false,
+            "val_bpb": 3.3674590512751092,
+            "val_loss": 9.033688535255763,
+            "val_loss_cv": 0.025278621327933258,
+            "val_tokens": 1083720,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 2090,
+            "train_tokens": 2137386,
+            "train_bytes": 8391169,
+            "train_flops": 18952846049280,
+            "seconds": 3.6934722480000346,
+            "train_loss": 6.350513458251953,
+            "compute_comparison": false,
+            "val_bpb": 2.236567725518547,
+            "val_loss": 5.999911480048857,
+            "val_loss_cv": 0.45965032591642935,
+            "val_tokens": 1083720,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 4157,
+            "train_tokens": 4251174,
+            "train_bytes": 16776152,
+            "train_flops": 37697120108544,
+            "seconds": 6.946612703999563,
+            "train_loss": 5.868422985076904,
+            "compute_comparison": false,
+            "val_bpb": 2.159772163692693,
+            "val_loss": 5.793896447390315,
+            "val_loss_cv": 0.4831540824127208,
+            "val_tokens": 1083720,
+            "val_bytes": 4194251
+          }
+        ],
+        "checkpoint_sha256": "f1515eb9eec02edf9b84b2b40fc78c8eb2b7f239923860112397fea64f581ec4"
+      },
+      "wall_seconds": 11.150804060001974
+    },
+    "outputs/scale_dolma_gpu_v1/data_x2_x4__v8192__xs__x2__information__s2/result.json": {
+      "signature": "d8d5c8d1ca62c9b1cc0c194559b24b24707eb2370765e9425ec5855bf7394bbf",
+      "provenance": {
+        "inputs": {
+          "train": "6aff404e4e93905a625814768dcd7abaa185d902a2daa9f4dbb44ab52b9c8c90",
+          "dev": "1f1f8e8aad17374cf77421f715ca883dfab9274bb7f532c5f0e585a2df7c47c6",
+          "tokenizer": "de725471b2c712aa8754deb7751d09147e93d0a815e42fd9b47f9ec6e1deda33"
+        },
+        "code": {
+          "lm.py": "db8e4d5120f996aab75d2d1c5de40843f2334281444f829f8d9458fca7196889",
+          "survey/scale_run.py": "00c4d8843c6857d15251632ad5cdc63891a22783fc9cfde55fcce28c62e1c46d",
+          "survey/token_losses.py": "58fc442e51081662f67bc0340437b5181a8cab46d7dd6480d03daeb2fa89f11f",
+          "survey/tokenizers.py": "7051d8f0e815fc35e19b94fb73bed47e562bec552747c3d545c5815407dfb281"
+        },
+        "python": "3.12.3",
+        "numpy": "1.26.4",
+        "torch": "2.5.1+cu124"
+      },
+      "synthetic": false,
+      "cell": {
+        "grid": "data_x2_x4",
+        "vocab_size": 8192,
+        "model": "xs",
+        "data_multiplier": 2,
+        "rule": "information",
+        "model_seed": 2
+      },
+      "model": {
+        "layers": 2,
+        "heads": 4,
+        "width": 128,
+        "context": 128
+      },
+      "train_bytes_actual": 16776152,
+      "dev_documents": 1382,
+      "metrics": {
+        "bpb": 2.163181143720903,
+        "bytes": 4194251,
+        "loss_cv": 0.4822816334776638,
+        "tokens": 1083720
+      },
+      "train": {
+        "train_bytes": 16776152,
+        "train_flops": 37697120108544,
+        "train_seconds": 6.890318362995458,
+        "device": "cuda",
+        "torch": "2.5.1+cu124",
+        "device_name": "NVIDIA GeForce RTX 4090",
+        "peak_memory_bytes": 188680192,
+        "history": [
+          {
+            "step": 0,
+            "train_tokens": 0,
+            "train_bytes": 0,
+            "train_flops": 0,
+            "seconds": 0.3993002150018583,
+            "train_loss": null,
+            "compute_comparison": false,
+            "val_bpb": 3.369949184877257,
+            "val_loss": 9.040368673315486,
+            "val_loss_cv": 0.025189451319668505,
+            "val_tokens": 1083720,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 2090,
+            "train_tokens": 2137386,
+            "train_bytes": 8391169,
+            "train_flops": 18952846049280,
+            "seconds": 3.719134116996429,
+            "train_loss": 6.356339454650879,
+            "compute_comparison": false,
+            "val_bpb": 2.239460618495061,
+            "val_loss": 6.007672077495694,
+            "val_loss_cv": 0.4611430497164003,
+            "val_tokens": 1083720,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 4157,
+            "train_tokens": 4251174,
+            "train_bytes": 16776152,
+            "train_flops": 37697120108544,
+            "seconds": 6.890318362995458,
+            "train_loss": 5.875657081604004,
+            "compute_comparison": false,
+            "val_bpb": 2.1631811437209034,
+            "val_loss": 5.803041521860068,
+            "val_loss_cv": 0.4822816334776619,
+            "val_tokens": 1083720,
+            "val_bytes": 4194251
+          }
+        ],
+        "checkpoint_sha256": "83ecb9f015c8a61e9c016b41bc37bc3af6b5b93be220dd558fda011bfed374b2"
+      },
+      "wall_seconds": 11.146888736002438
+    },
+    "outputs/scale_dolma_gpu_v1/data_x2_x4__v8192__xs__x4__bpe__s0/result.json": {
+      "signature": "ef9b762a1d999b95da183c6728db206e99b1255b9bccdc4a762426eab8cd0c4c",
+      "provenance": {
+        "inputs": {
+          "train": "6aff404e4e93905a625814768dcd7abaa185d902a2daa9f4dbb44ab52b9c8c90",
+          "dev": "1f1f8e8aad17374cf77421f715ca883dfab9274bb7f532c5f0e585a2df7c47c6",
+          "tokenizer": "fe7928c2001d859fd8fd8aabf102d2d18382bb5cc5182e92fe9b64d26f43888a"
+        },
+        "code": {
+          "lm.py": "db8e4d5120f996aab75d2d1c5de40843f2334281444f829f8d9458fca7196889",
+          "survey/scale_run.py": "00c4d8843c6857d15251632ad5cdc63891a22783fc9cfde55fcce28c62e1c46d",
+          "survey/token_losses.py": "58fc442e51081662f67bc0340437b5181a8cab46d7dd6480d03daeb2fa89f11f",
+          "survey/tokenizers.py": "7051d8f0e815fc35e19b94fb73bed47e562bec552747c3d545c5815407dfb281"
+        },
+        "python": "3.12.3",
+        "numpy": "1.26.4",
+        "torch": "2.5.1+cu124"
+      },
+      "synthetic": false,
+      "cell": {
+        "grid": "data_x2_x4",
+        "vocab_size": 8192,
+        "model": "xs",
+        "data_multiplier": 4,
+        "rule": "bpe",
+        "model_seed": 0
+      },
+      "model": {
+        "layers": 2,
+        "heads": 4,
+        "width": 128,
+        "context": 128
+      },
+      "train_bytes_actual": 33554187,
+      "dev_documents": 1382,
+      "metrics": {
+        "bpb": 2.06227048871249,
+        "bytes": 4194251,
+        "loss_cv": 0.5093466348440654,
+        "tokens": 1083061
+      },
+      "train": {
+        "train_bytes": 33554187,
+        "train_flops": 75661756465152,
+        "train_seconds": 12.591677755997807,
+        "device": "cuda",
+        "torch": "2.5.1+cu124",
+        "device_name": "NVIDIA GeForce RTX 4090",
+        "peak_memory_bytes": 189754368,
+        "history": [
+          {
+            "step": 0,
+            "train_tokens": 0,
+            "train_bytes": 0,
+            "train_flops": 0,
+            "seconds": 0.4001680240035057,
+            "train_loss": null,
+            "compute_comparison": false,
+            "val_bpb": 3.36646429426614,
+            "val_loss": 9.0365149781684,
+            "val_loss_cv": 0.024868728396011838,
+            "val_tokens": 1083061,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 4155,
+            "train_tokens": 4249220,
+            "train_bytes": 16779721,
+            "train_flops": 37678983413760,
+            "seconds": 6.3982905320008285,
+            "train_loss": 6.12217378616333,
+            "compute_comparison": false,
+            "val_bpb": 2.1409153779519983,
+            "val_loss": 5.74680501225148,
+            "val_loss_cv": 0.49127476442321566,
+            "val_tokens": 1083061,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 8344,
+            "train_tokens": 8532541,
+            "train_bytes": 33554187,
+            "train_flops": 75661756465152,
+            "seconds": 12.591677755997807,
+            "train_loss": 5.583127021789551,
+            "compute_comparison": false,
+            "val_bpb": 2.06227048871249,
+            "val_loss": 5.535700524739269,
+            "val_loss_cv": 0.5093466348440665,
+            "val_tokens": 1083061,
+            "val_bytes": 4194251
+          }
+        ],
+        "checkpoint_sha256": "d5ee1111bfd12db4753535899acbf038abe0118a81359682b3faa1408cb2bb09"
+      },
+      "wall_seconds": 18.114586064999457
+    },
+    "outputs/scale_dolma_gpu_v1/data_x2_x4__v8192__xs__x4__bpe__s1/result.json": {
+      "signature": "d2db6b6bf23ccf3884737c847e1ea102e30c9a2f07eebeec1a564d6c1caa595d",
+      "provenance": {
+        "inputs": {
+          "train": "6aff404e4e93905a625814768dcd7abaa185d902a2daa9f4dbb44ab52b9c8c90",
+          "dev": "1f1f8e8aad17374cf77421f715ca883dfab9274bb7f532c5f0e585a2df7c47c6",
+          "tokenizer": "fe7928c2001d859fd8fd8aabf102d2d18382bb5cc5182e92fe9b64d26f43888a"
+        },
+        "code": {
+          "lm.py": "db8e4d5120f996aab75d2d1c5de40843f2334281444f829f8d9458fca7196889",
+          "survey/scale_run.py": "00c4d8843c6857d15251632ad5cdc63891a22783fc9cfde55fcce28c62e1c46d",
+          "survey/token_losses.py": "58fc442e51081662f67bc0340437b5181a8cab46d7dd6480d03daeb2fa89f11f",
+          "survey/tokenizers.py": "7051d8f0e815fc35e19b94fb73bed47e562bec552747c3d545c5815407dfb281"
+        },
+        "python": "3.12.3",
+        "numpy": "1.26.4",
+        "torch": "2.5.1+cu124"
+      },
+      "synthetic": false,
+      "cell": {
+        "grid": "data_x2_x4",
+        "vocab_size": 8192,
+        "model": "xs",
+        "data_multiplier": 4,
+        "rule": "bpe",
+        "model_seed": 1
+      },
+      "model": {
+        "layers": 2,
+        "heads": 4,
+        "width": 128,
+        "context": 128
+      },
+      "train_bytes_actual": 33554187,
+      "dev_documents": 1382,
+      "metrics": {
+        "bpb": 2.0674212734211057,
+        "bytes": 4194251,
+        "loss_cv": 0.5096649544444855,
+        "tokens": 1083061
+      },
+      "train": {
+        "train_bytes": 33554187,
+        "train_flops": 75661756465152,
+        "train_seconds": 12.273284647002583,
+        "device": "cuda",
+        "torch": "2.5.1+cu124",
+        "device_name": "NVIDIA GeForce RTX 4090",
+        "peak_memory_bytes": 189754368,
+        "history": [
+          {
+            "step": 0,
+            "train_tokens": 0,
+            "train_bytes": 0,
+            "train_flops": 0,
+            "seconds": 0.39914378699904773,
+            "train_loss": null,
+            "compute_comparison": false,
+            "val_bpb": 3.3652779054331527,
+            "val_loss": 9.033330384623927,
+            "val_loss_cv": 0.02525489393320974,
+            "val_tokens": 1083061,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 4155,
+            "train_tokens": 4249220,
+            "train_bytes": 16779721,
+            "train_flops": 37678983413760,
+            "seconds": 6.241120480997779,
+            "train_loss": 6.123990535736084,
+            "compute_comparison": false,
+            "val_bpb": 2.1438738933364125,
+            "val_loss": 5.754746480286635,
+            "val_loss_cv": 0.4913289679630609,
+            "val_tokens": 1083061,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 8344,
+            "train_tokens": 8532541,
+            "train_bytes": 33554187,
+            "train_flops": 75661756465152,
+            "seconds": 12.273284647002583,
+            "train_loss": 5.586816787719727,
+            "compute_comparison": false,
+            "val_bpb": 2.0674212734211057,
+            "val_loss": 5.549526645886018,
+            "val_loss_cv": 0.5096649544444857,
+            "val_tokens": 1083061,
+            "val_bytes": 4194251
+          }
+        ],
+        "checkpoint_sha256": "835f4e8e232185726d853743f32f275ce5be12bede8f4920967f0d1fb474965c"
+      },
+      "wall_seconds": 17.852041776000988
+    },
+    "outputs/scale_dolma_gpu_v1/data_x2_x4__v8192__xs__x4__bpe__s2/result.json": {
+      "signature": "414387e372ca733cb4130525c60734c1722fbc26b2135285cc26927a61af7415",
+      "provenance": {
+        "inputs": {
+          "train": "6aff404e4e93905a625814768dcd7abaa185d902a2daa9f4dbb44ab52b9c8c90",
+          "dev": "1f1f8e8aad17374cf77421f715ca883dfab9274bb7f532c5f0e585a2df7c47c6",
+          "tokenizer": "fe7928c2001d859fd8fd8aabf102d2d18382bb5cc5182e92fe9b64d26f43888a"
+        },
+        "code": {
+          "lm.py": "db8e4d5120f996aab75d2d1c5de40843f2334281444f829f8d9458fca7196889",
+          "survey/scale_run.py": "00c4d8843c6857d15251632ad5cdc63891a22783fc9cfde55fcce28c62e1c46d",
+          "survey/token_losses.py": "58fc442e51081662f67bc0340437b5181a8cab46d7dd6480d03daeb2fa89f11f",
+          "survey/tokenizers.py": "7051d8f0e815fc35e19b94fb73bed47e562bec552747c3d545c5815407dfb281"
+        },
+        "python": "3.12.3",
+        "numpy": "1.26.4",
+        "torch": "2.5.1+cu124"
+      },
+      "synthetic": false,
+      "cell": {
+        "grid": "data_x2_x4",
+        "vocab_size": 8192,
+        "model": "xs",
+        "data_multiplier": 4,
+        "rule": "bpe",
+        "model_seed": 2
+      },
+      "model": {
+        "layers": 2,
+        "heads": 4,
+        "width": 128,
+        "context": 128
+      },
+      "train_bytes_actual": 33554187,
+      "dev_documents": 1382,
+      "metrics": {
+        "bpb": 2.0738724822175425,
+        "bytes": 4194251,
+        "loss_cv": 0.5049785839475092,
+        "tokens": 1083061
+      },
+      "train": {
+        "train_bytes": 33554187,
+        "train_flops": 75661756465152,
+        "train_seconds": 12.166049184001167,
+        "device": "cuda",
+        "torch": "2.5.1+cu124",
+        "device_name": "NVIDIA GeForce RTX 4090",
+        "peak_memory_bytes": 189754368,
+        "history": [
+          {
+            "step": 0,
+            "train_tokens": 0,
+            "train_bytes": 0,
+            "train_flops": 0,
+            "seconds": 0.3998283370019635,
+            "train_loss": null,
+            "compute_comparison": false,
+            "val_bpb": 3.3679183054416684,
+            "val_loss": 9.040417943599659,
+            "val_loss_cv": 0.02522840860598983,
+            "val_tokens": 1083061,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 4155,
+            "train_tokens": 4249220,
+            "train_bytes": 16779721,
+            "train_flops": 37678983413760,
+            "seconds": 6.27201359099854,
+            "train_loss": 6.130019664764404,
+            "compute_comparison": false,
+            "val_bpb": 2.148155985051582,
+            "val_loss": 5.766240790797495,
+            "val_loss_cv": 0.4956476912510888,
+            "val_tokens": 1083061,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 8344,
+            "train_tokens": 8532541,
+            "train_bytes": 33554187,
+            "train_flops": 75661756465152,
+            "seconds": 12.166049184001167,
+            "train_loss": 5.597415924072266,
+            "compute_comparison": false,
+            "val_bpb": 2.073872482217542,
+            "val_loss": 5.566843462528207,
+            "val_loss_cv": 0.504978583947509,
+            "val_tokens": 1083061,
+            "val_bytes": 4194251
+          }
+        ],
+        "checkpoint_sha256": "3192c8e0ef4b30467b41079033c3fb57a334f280febc0d9e6a760655707ab57c"
+      },
+      "wall_seconds": 17.64645573800226
+    },
+    "outputs/scale_dolma_gpu_v1/data_x2_x4__v8192__xs__x4__information__s0/result.json": {
+      "signature": "bb1b41f1d2894a473b2f75bf53e5731b61d011fac4e125d51ef93116b813315e",
+      "provenance": {
+        "inputs": {
+          "train": "6aff404e4e93905a625814768dcd7abaa185d902a2daa9f4dbb44ab52b9c8c90",
+          "dev": "1f1f8e8aad17374cf77421f715ca883dfab9274bb7f532c5f0e585a2df7c47c6",
+          "tokenizer": "de725471b2c712aa8754deb7751d09147e93d0a815e42fd9b47f9ec6e1deda33"
+        },
+        "code": {
+          "lm.py": "db8e4d5120f996aab75d2d1c5de40843f2334281444f829f8d9458fca7196889",
+          "survey/scale_run.py": "00c4d8843c6857d15251632ad5cdc63891a22783fc9cfde55fcce28c62e1c46d",
+          "survey/token_losses.py": "58fc442e51081662f67bc0340437b5181a8cab46d7dd6480d03daeb2fa89f11f",
+          "survey/tokenizers.py": "7051d8f0e815fc35e19b94fb73bed47e562bec552747c3d545c5815407dfb281"
+        },
+        "python": "3.12.3",
+        "numpy": "1.26.4",
+        "torch": "2.5.1+cu124"
+      },
+      "synthetic": false,
+      "cell": {
+        "grid": "data_x2_x4",
+        "vocab_size": 8192,
+        "model": "xs",
+        "data_multiplier": 4,
+        "rule": "information",
+        "model_seed": 0
+      },
+      "model": {
+        "layers": 2,
+        "heads": 4,
+        "width": 128,
+        "context": 128
+      },
+      "train_bytes_actual": 33554187,
+      "dev_documents": 1382,
+      "metrics": {
+        "bpb": 2.067110915009824,
+        "bytes": 4194251,
+        "loss_cv": 0.5046941863299336,
+        "tokens": 1083720
+      },
+      "train": {
+        "train_bytes": 33554187,
+        "train_flops": 75710498832384,
+        "train_seconds": 12.190497736999532,
+        "device": "cuda",
+        "torch": "2.5.1+cu124",
+        "device_name": "NVIDIA GeForce RTX 4090",
+        "peak_memory_bytes": 189755392,
+        "history": [
+          {
+            "step": 0,
+            "train_tokens": 0,
+            "train_bytes": 0,
+            "train_flops": 0,
+            "seconds": 0.398105887004931,
+            "train_loss": null,
+            "compute_comparison": false,
+            "val_bpb": 3.3686875322253327,
+            "val_loss": 9.03698411037838,
+            "val_loss_cv": 0.024853988076378754,
+            "val_tokens": 1083720,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 4158,
+            "train_tokens": 4252292,
+            "train_bytes": 16780574,
+            "train_flops": 37706188455936,
+            "seconds": 6.2411277780047385,
+            "train_loss": 6.125163555145264,
+            "compute_comparison": false,
+            "val_bpb": 2.1449193984674464,
+            "val_loss": 5.75405178918093,
+            "val_loss_cv": 0.4933270438224849,
+            "val_tokens": 1083720,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 8349,
+            "train_tokens": 8537965,
+            "train_bytes": 33554187,
+            "train_flops": 75710498832384,
+            "seconds": 12.190497736999532,
+            "train_loss": 5.586726665496826,
+            "compute_comparison": false,
+            "val_bpb": 2.0671109150098235,
+            "val_loss": 5.5453194499738325,
+            "val_loss_cv": 0.5046941863299341,
+            "val_tokens": 1083720,
+            "val_bytes": 4194251
+          }
+        ],
+        "checkpoint_sha256": "360b431061cd5798036a89481ee5b446435f1e27f40225648cfef4908d1c574b"
+      },
+      "wall_seconds": 17.770120200999372
+    },
+    "outputs/scale_dolma_gpu_v1/data_x2_x4__v8192__xs__x4__information__s1/result.json": {
+      "signature": "0f5749aebd940f7a1458e30ab5b662eb668f52dbba5c09192a42560af79b440f",
+      "provenance": {
+        "inputs": {
+          "train": "6aff404e4e93905a625814768dcd7abaa185d902a2daa9f4dbb44ab52b9c8c90",
+          "dev": "1f1f8e8aad17374cf77421f715ca883dfab9274bb7f532c5f0e585a2df7c47c6",
+          "tokenizer": "de725471b2c712aa8754deb7751d09147e93d0a815e42fd9b47f9ec6e1deda33"
+        },
+        "code": {
+          "lm.py": "db8e4d5120f996aab75d2d1c5de40843f2334281444f829f8d9458fca7196889",
+          "survey/scale_run.py": "00c4d8843c6857d15251632ad5cdc63891a22783fc9cfde55fcce28c62e1c46d",
+          "survey/token_losses.py": "58fc442e51081662f67bc0340437b5181a8cab46d7dd6480d03daeb2fa89f11f",
+          "survey/tokenizers.py": "7051d8f0e815fc35e19b94fb73bed47e562bec552747c3d545c5815407dfb281"
+        },
+        "python": "3.12.3",
+        "numpy": "1.26.4",
+        "torch": "2.5.1+cu124"
+      },
+      "synthetic": false,
+      "cell": {
+        "grid": "data_x2_x4",
+        "vocab_size": 8192,
+        "model": "xs",
+        "data_multiplier": 4,
+        "rule": "information",
+        "model_seed": 1
+      },
+      "model": {
+        "layers": 2,
+        "heads": 4,
+        "width": 128,
+        "context": 128
+      },
+      "train_bytes_actual": 33554187,
+      "dev_documents": 1382,
+      "metrics": {
+        "bpb": 2.0690479138018496,
+        "bytes": 4194251,
+        "loss_cv": 0.5068383385961921,
+        "tokens": 1083720
+      },
+      "train": {
+        "train_bytes": 33554187,
+        "train_flops": 75710498832384,
+        "train_seconds": 12.729550240001117,
+        "device": "cuda",
+        "torch": "2.5.1+cu124",
+        "device_name": "NVIDIA GeForce RTX 4090",
+        "peak_memory_bytes": 189755392,
+        "history": [
+          {
+            "step": 0,
+            "train_tokens": 0,
+            "train_bytes": 0,
+            "train_flops": 0,
+            "seconds": 0.39888024099491304,
+            "train_loss": null,
+            "compute_comparison": false,
+            "val_bpb": 3.3674590512751092,
+            "val_loss": 9.033688535255763,
+            "val_loss_cv": 0.025278621327933258,
+            "val_tokens": 1083720,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 4158,
+            "train_tokens": 4252292,
+            "train_bytes": 16780574,
+            "train_flops": 37706188455936,
+            "seconds": 6.532453640000313,
+            "train_loss": 6.123814582824707,
+            "compute_comparison": false,
+            "val_bpb": 2.1461341504409965,
+            "val_loss": 5.75731053436819,
+            "val_loss_cv": 0.4940182064696091,
+            "val_tokens": 1083720,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 8349,
+            "train_tokens": 8537965,
+            "train_bytes": 33554187,
+            "train_flops": 75710498832384,
+            "seconds": 12.729550240001117,
+            "train_loss": 5.592876434326172,
+            "compute_comparison": false,
+            "val_bpb": 2.0690479138018496,
+            "val_loss": 5.550515725121917,
+            "val_loss_cv": 0.5068383385961929,
+            "val_tokens": 1083720,
+            "val_bytes": 4194251
+          }
+        ],
+        "checkpoint_sha256": "8516b603e80baa307cd20938a3c666e277ef80ee07fc7c0f0203af2d87528c37"
+      },
+      "wall_seconds": 18.276039051001135
+    },
+    "outputs/scale_dolma_gpu_v1/data_x2_x4__v8192__xs__x4__information__s2/result.json": {
+      "signature": "2d4beb6a38d1b5355cd6a0de62698ea7f77c6b220443e1d25576c05376c18294",
+      "provenance": {
+        "inputs": {
+          "train": "6aff404e4e93905a625814768dcd7abaa185d902a2daa9f4dbb44ab52b9c8c90",
+          "dev": "1f1f8e8aad17374cf77421f715ca883dfab9274bb7f532c5f0e585a2df7c47c6",
+          "tokenizer": "de725471b2c712aa8754deb7751d09147e93d0a815e42fd9b47f9ec6e1deda33"
+        },
+        "code": {
+          "lm.py": "db8e4d5120f996aab75d2d1c5de40843f2334281444f829f8d9458fca7196889",
+          "survey/scale_run.py": "00c4d8843c6857d15251632ad5cdc63891a22783fc9cfde55fcce28c62e1c46d",
+          "survey/token_losses.py": "58fc442e51081662f67bc0340437b5181a8cab46d7dd6480d03daeb2fa89f11f",
+          "survey/tokenizers.py": "7051d8f0e815fc35e19b94fb73bed47e562bec552747c3d545c5815407dfb281"
+        },
+        "python": "3.12.3",
+        "numpy": "1.26.4",
+        "torch": "2.5.1+cu124"
+      },
+      "synthetic": false,
+      "cell": {
+        "grid": "data_x2_x4",
+        "vocab_size": 8192,
+        "model": "xs",
+        "data_multiplier": 4,
+        "rule": "information",
+        "model_seed": 2
+      },
+      "model": {
+        "layers": 2,
+        "heads": 4,
+        "width": 128,
+        "context": 128
+      },
+      "train_bytes_actual": 33554187,
+      "dev_documents": 1382,
+      "metrics": {
+        "bpb": 2.0617000530117897,
+        "bytes": 4194251,
+        "loss_cv": 0.5095770134095895,
+        "tokens": 1083720
+      },
+      "train": {
+        "train_bytes": 33554187,
+        "train_flops": 75710498832384,
+        "train_seconds": 12.208817377999367,
+        "device": "cuda",
+        "torch": "2.5.1+cu124",
+        "device_name": "NVIDIA GeForce RTX 4090",
+        "peak_memory_bytes": 189755392,
+        "history": [
+          {
+            "step": 0,
+            "train_tokens": 0,
+            "train_bytes": 0,
+            "train_flops": 0,
+            "seconds": 0.3968710769986501,
+            "train_loss": null,
+            "compute_comparison": false,
+            "val_bpb": 3.369949184877257,
+            "val_loss": 9.040368673315486,
+            "val_loss_cv": 0.025189451319668505,
+            "val_tokens": 1083720,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 4158,
+            "train_tokens": 4252292,
+            "train_bytes": 16780574,
+            "train_flops": 37706188455936,
+            "seconds": 6.252417673000309,
+            "train_loss": 6.125067234039307,
+            "compute_comparison": false,
+            "val_bpb": 2.1424254845151096,
+            "val_loss": 5.747361509793388,
+            "val_loss_cv": 0.49319384169016756,
+            "val_tokens": 1083720,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 8349,
+            "train_tokens": 8537965,
+            "train_bytes": 33554187,
+            "train_flops": 75710498832384,
+            "seconds": 12.208817377999367,
+            "train_loss": 5.582289218902588,
+            "compute_comparison": false,
+            "val_bpb": 2.0617000530117897,
+            "val_loss": 5.530804041990184,
+            "val_loss_cv": 0.5095770134095883,
+            "val_tokens": 1083720,
+            "val_bytes": 4194251
+          }
+        ],
+        "checkpoint_sha256": "bbd17de028bf9bf099089b83c873fa39bd937cf758df552285e67811e7cf531b"
+      },
+      "wall_seconds": 17.71635249699466
+    },
+    "outputs/scale_dolma_gpu_v1/smoke__v512__xs__x1__bpe__s0/result.json": {
+      "signature": "49b1bf2f395a4dc80d3c37486594bbe352d4702eeca5afdf6036e38ec31137d1",
+      "provenance": {
+        "inputs": {
+          "train": "6aff404e4e93905a625814768dcd7abaa185d902a2daa9f4dbb44ab52b9c8c90",
+          "dev": "1f1f8e8aad17374cf77421f715ca883dfab9274bb7f532c5f0e585a2df7c47c6",
+          "tokenizer": "f9707023c9df5ed032ec41f07c06cec0421a1f58267b747f36126934a89f13a5"
+        },
+        "code": {
+          "lm.py": "db8e4d5120f996aab75d2d1c5de40843f2334281444f829f8d9458fca7196889",
+          "survey/scale_run.py": "00c4d8843c6857d15251632ad5cdc63891a22783fc9cfde55fcce28c62e1c46d",
+          "survey/token_losses.py": "58fc442e51081662f67bc0340437b5181a8cab46d7dd6480d03daeb2fa89f11f",
+          "survey/tokenizers.py": "7051d8f0e815fc35e19b94fb73bed47e562bec552747c3d545c5815407dfb281"
+        },
+        "python": "3.12.3",
+        "numpy": "1.26.4",
+        "torch": "2.5.1+cu124"
+      },
+      "synthetic": false,
+      "cell": {
+        "grid": "smoke",
+        "vocab_size": 512,
+        "model": "xs",
+        "data_multiplier": 1,
+        "rule": "bpe",
+        "model_seed": 0,
+        "also_in": "diagonal,vocab_sweep"
+      },
+      "model": {
+        "layers": 2,
+        "heads": 4,
+        "width": 128,
+        "context": 128
+      },
+      "train_bytes_actual": 8384809,
+      "dev_documents": 1382,
+      "metrics": {
+        "bpb": 2.4948957304226407,
+        "bytes": 4194251,
+        "loss_cv": 0.5148002900427459,
+        "tokens": 2056803
+      },
+      "train": {
+        "train_bytes": 8384809,
+        "train_flops": 12151298260992,
+        "train_seconds": 6.845195114001399,
+        "device": "cuda",
+        "torch": "2.5.1+cu124",
+        "device_name": "NVIDIA GeForce RTX 4090",
+        "peak_memory_bytes": 50488320,
+        "history": [
+          {
+            "step": 0,
+            "train_tokens": 0,
+            "train_bytes": 0,
+            "train_flops": 0,
+            "seconds": 0.6952519519982161,
+            "train_loss": null,
+            "compute_comparison": false,
+            "val_bpb": 4.4308836258814885,
+            "val_loss": 6.262929520781215,
+            "val_loss_cv": 0.0365312536634139,
+            "val_tokens": 2056803,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 2006,
+            "train_tokens": 2052769,
+            "train_bytes": 4194554,
+            "train_flops": 6075270561792,
+            "seconds": 3.8132571960013593,
+            "train_loss": 4.169200897216797,
+            "compute_comparison": false,
+            "val_bpb": 2.7396452588151914,
+            "val_loss": 3.8724116037889553,
+            "val_loss_cv": 0.43319748919349893,
+            "val_tokens": 2056803,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 4013,
+            "train_tokens": 4105766,
+            "train_bytes": 8384809,
+            "train_flops": 12151298260992,
+            "seconds": 6.845195114001399,
+            "train_loss": 3.631439208984375,
+            "compute_comparison": false,
+            "val_bpb": 2.4948957304226407,
+            "val_loss": 3.5264650215737574,
+            "val_loss_cv": 0.5148002900427473,
+            "val_tokens": 2056803,
+            "val_bytes": 4194251
+          }
+        ],
+        "checkpoint_sha256": "a0d37046075309660acd6a590fbf81bc764b14e7d9b4107fa53017a6961ffe93"
+      },
+      "wall_seconds": 12.665222464995168
+    },
+    "outputs/scale_dolma_gpu_v1/smoke__v512__xs__x1__information__s0/result.json": {
+      "signature": "81789e2fd5d27e6b690d3ed96c7b65839fef15debb3ac71ad99c275922933f88",
+      "provenance": {
+        "inputs": {
+          "train": "6aff404e4e93905a625814768dcd7abaa185d902a2daa9f4dbb44ab52b9c8c90",
+          "dev": "1f1f8e8aad17374cf77421f715ca883dfab9274bb7f532c5f0e585a2df7c47c6",
+          "tokenizer": "a310d70d83876ece6b9ebb9a102f531d759a06fa4a6a55f442977f6539f3f0f5"
+        },
+        "code": {
+          "lm.py": "db8e4d5120f996aab75d2d1c5de40843f2334281444f829f8d9458fca7196889",
+          "survey/scale_run.py": "00c4d8843c6857d15251632ad5cdc63891a22783fc9cfde55fcce28c62e1c46d",
+          "survey/token_losses.py": "58fc442e51081662f67bc0340437b5181a8cab46d7dd6480d03daeb2fa89f11f",
+          "survey/tokenizers.py": "7051d8f0e815fc35e19b94fb73bed47e562bec552747c3d545c5815407dfb281"
+        },
+        "python": "3.12.3",
+        "numpy": "1.26.4",
+        "torch": "2.5.1+cu124"
+      },
+      "synthetic": false,
+      "cell": {
+        "grid": "smoke",
+        "vocab_size": 512,
+        "model": "xs",
+        "data_multiplier": 1,
+        "rule": "information",
+        "model_seed": 0,
+        "also_in": "diagonal,vocab_sweep"
+      },
+      "model": {
+        "layers": 2,
+        "heads": 4,
+        "width": 128,
+        "context": 128
+      },
+      "train_bytes_actual": 8384809,
+      "dev_documents": 1382,
+      "metrics": {
+        "bpb": 2.485123917139459,
+        "bytes": 4194251,
+        "loss_cv": 0.5169799625624772,
+        "tokens": 2058386
+      },
+      "train": {
+        "train_bytes": 8384809,
+        "train_flops": 12163412459520,
+        "train_seconds": 6.750078700999438,
+        "device": "cuda",
+        "torch": "2.5.1+cu124",
+        "device_name": "NVIDIA GeForce RTX 4090",
+        "peak_memory_bytes": 50489856,
+        "history": [
+          {
+            "step": 0,
+            "train_tokens": 0,
+            "train_bytes": 0,
+            "train_flops": 0,
+            "seconds": 0.5496720500013907,
+            "train_loss": null,
+            "compute_comparison": false,
+            "val_bpb": 4.433806552497898,
+            "val_loss": 6.262241317514369,
+            "val_loss_cv": 0.036586857128604294,
+            "val_tokens": 2058386,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 2007,
+            "train_tokens": 2053793,
+            "train_bytes": 4193108,
+            "train_flops": 6078299111424,
+            "seconds": 3.6465518359982525,
+            "train_loss": 4.161362171173096,
+            "compute_comparison": false,
+            "val_bpb": 2.741333943307427,
+            "val_loss": 3.8718186013805576,
+            "val_loss_cv": 0.4385779776313079,
+            "val_tokens": 2058386,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 4017,
+            "train_tokens": 4109853,
+            "train_bytes": 8384809,
+            "train_flops": 12163412459520,
+            "seconds": 6.750078700999438,
+            "train_loss": 3.614912271499634,
+            "compute_comparison": false,
+            "val_bpb": 2.4851239171394575,
+            "val_loss": 3.5099514353611947,
+            "val_loss_cv": 0.5169799625624749,
+            "val_tokens": 2058386,
+            "val_bytes": 4194251
+          }
+        ],
+        "checkpoint_sha256": "305ab19935977e42ad43fb74a63feb237efe7c96cea059b9189114cf66476724"
+      },
+      "wall_seconds": 10.94193329099653
+    },
+    "outputs/scale_dolma_gpu_v1/vocab_sweep__v16384__xs__x1__bpe__s0/result.json": {
+      "signature": "c92e76e279acdbcf1d45c4e48b8a15010afe39acff259810152af487762415a9",
+      "provenance": {
+        "inputs": {
+          "train": "6aff404e4e93905a625814768dcd7abaa185d902a2daa9f4dbb44ab52b9c8c90",
+          "dev": "1f1f8e8aad17374cf77421f715ca883dfab9274bb7f532c5f0e585a2df7c47c6",
+          "tokenizer": "286de621f1d43f841ee6a2fbca7d6ad6efe92510966030b2a2a41f60318a2aa8"
+        },
+        "code": {
+          "lm.py": "db8e4d5120f996aab75d2d1c5de40843f2334281444f829f8d9458fca7196889",
+          "survey/scale_run.py": "00c4d8843c6857d15251632ad5cdc63891a22783fc9cfde55fcce28c62e1c46d",
+          "survey/token_losses.py": "58fc442e51081662f67bc0340437b5181a8cab46d7dd6480d03daeb2fa89f11f",
+          "survey/tokenizers.py": "7051d8f0e815fc35e19b94fb73bed47e562bec552747c3d545c5815407dfb281"
+        },
+        "python": "3.12.3",
+        "numpy": "1.26.4",
+        "torch": "2.5.1+cu124"
+      },
+      "synthetic": false,
+      "cell": {
+        "grid": "vocab_sweep",
+        "vocab_size": 16384,
+        "model": "xs",
+        "data_multiplier": 1,
+        "rule": "bpe",
+        "model_seed": 0
+      },
+      "model": {
+        "layers": 2,
+        "heads": 4,
+        "width": 128,
+        "context": 128
+      },
+      "train_bytes_actual": 8384809,
+      "dev_documents": 1382,
+      "metrics": {
+        "bpb": 2.2065865630256427,
+        "bytes": 4194251,
+        "loss_cv": 0.47968708517912495,
+        "tokens": 996260
+      },
+      "train": {
+        "train_bytes": 8384809,
+        "train_flops": 29571337027584,
+        "train_seconds": 4.66500578999694,
+        "device": "cuda",
+        "torch": "2.5.1+cu124",
+        "device_name": "NVIDIA GeForce RTX 4090",
+        "peak_memory_bytes": 334771712,
+        "history": [
+          {
+            "step": 0,
+            "train_tokens": 0,
+            "train_bytes": 0,
+            "train_flops": 0,
+            "seconds": 0.5041558239972801,
+            "train_loss": null,
+            "compute_comparison": false,
+            "val_bpb": 3.3342564333357045,
+            "val_loss": 9.729850826484936,
+            "val_loss_cv": 0.023042538599368972,
+            "val_tokens": 996260,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 953,
+            "train_tokens": 974497,
+            "train_bytes": 4195572,
+            "train_flops": 14781790814208,
+            "seconds": 2.5834216639996157,
+            "train_loss": 6.952618598937988,
+            "compute_comparison": false,
+            "val_bpb": 2.256206589726938,
+            "val_loss": 6.583942774255464,
+            "val_loss_cv": 0.4771497113591853,
+            "val_tokens": 996260,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 1907,
+            "train_tokens": 1949369,
+            "train_bytes": 8384809,
+            "train_flops": 29571337027584,
+            "seconds": 4.66500578999694,
+            "train_loss": 6.456343173980713,
+            "compute_comparison": false,
+            "val_bpb": 2.206586563025643,
+            "val_loss": 6.439144235971835,
+            "val_loss_cv": 0.4796870851791216,
+            "val_tokens": 996260,
+            "val_bytes": 4194251
+          }
+        ],
+        "checkpoint_sha256": "6a58c46a70c7b2a8e16b34b78b91eb401f9e65a1f00fd074dbebcb981093ec35"
+      },
+      "wall_seconds": 8.414144818998466
+    },
+    "outputs/scale_dolma_gpu_v1/vocab_sweep__v16384__xs__x1__bpe__s1/result.json": {
+      "signature": "11b19b1a590f44df4213a9c63eee9e1b5cc276cd66b3a185c3b72a018c725bd9",
+      "provenance": {
+        "inputs": {
+          "train": "6aff404e4e93905a625814768dcd7abaa185d902a2daa9f4dbb44ab52b9c8c90",
+          "dev": "1f1f8e8aad17374cf77421f715ca883dfab9274bb7f532c5f0e585a2df7c47c6",
+          "tokenizer": "286de621f1d43f841ee6a2fbca7d6ad6efe92510966030b2a2a41f60318a2aa8"
+        },
+        "code": {
+          "lm.py": "db8e4d5120f996aab75d2d1c5de40843f2334281444f829f8d9458fca7196889",
+          "survey/scale_run.py": "00c4d8843c6857d15251632ad5cdc63891a22783fc9cfde55fcce28c62e1c46d",
+          "survey/token_losses.py": "58fc442e51081662f67bc0340437b5181a8cab46d7dd6480d03daeb2fa89f11f",
+          "survey/tokenizers.py": "7051d8f0e815fc35e19b94fb73bed47e562bec552747c3d545c5815407dfb281"
+        },
+        "python": "3.12.3",
+        "numpy": "1.26.4",
+        "torch": "2.5.1+cu124"
+      },
+      "synthetic": false,
+      "cell": {
+        "grid": "vocab_sweep",
+        "vocab_size": 16384,
+        "model": "xs",
+        "data_multiplier": 1,
+        "rule": "bpe",
+        "model_seed": 1
+      },
+      "model": {
+        "layers": 2,
+        "heads": 4,
+        "width": 128,
+        "context": 128
+      },
+      "train_bytes_actual": 8384809,
+      "dev_documents": 1382,
+      "metrics": {
+        "bpb": 2.206401561979821,
+        "bytes": 4194251,
+        "loss_cv": 0.4781607197734546,
+        "tokens": 996260
+      },
+      "train": {
+        "train_bytes": 8384809,
+        "train_flops": 29571337027584,
+        "train_seconds": 4.671124619002512,
+        "device": "cuda",
+        "torch": "2.5.1+cu124",
+        "device_name": "NVIDIA GeForce RTX 4090",
+        "peak_memory_bytes": 334771712,
+        "history": [
+          {
+            "step": 0,
+            "train_tokens": 0,
+            "train_bytes": 0,
+            "train_flops": 0,
+            "seconds": 0.5018904590033344,
+            "train_loss": null,
+            "compute_comparison": false,
+            "val_bpb": 3.3328631163396603,
+            "val_loss": 9.725784922498075,
+            "val_loss_cv": 0.023462970219799085,
+            "val_tokens": 996260,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 953,
+            "train_tokens": 974497,
+            "train_bytes": 4195572,
+            "train_flops": 14781790814208,
+            "seconds": 2.5557742870005313,
+            "train_loss": 6.959652900695801,
+            "compute_comparison": false,
+            "val_bpb": 2.2576487901919204,
+            "val_loss": 6.588151327396689,
+            "val_loss_cv": 0.47593940702842596,
+            "val_tokens": 996260,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 1907,
+            "train_tokens": 1949369,
+            "train_bytes": 8384809,
+            "train_flops": 29571337027584,
+            "seconds": 4.671124619002512,
+            "train_loss": 6.463135719299316,
+            "compute_comparison": false,
+            "val_bpb": 2.206401561979821,
+            "val_loss": 6.438604375701762,
+            "val_loss_cv": 0.4781607197734554,
+            "val_tokens": 996260,
+            "val_bytes": 4194251
+          }
+        ],
+        "checkpoint_sha256": "0b50fb565104c62d6e1279837b4f2dbaee2f4620d4609123866aef1776fd18ee"
+      },
+      "wall_seconds": 8.438507348997518
+    },
+    "outputs/scale_dolma_gpu_v1/vocab_sweep__v16384__xs__x1__bpe__s2/result.json": {
+      "signature": "acf5b5062e43db9fd5477550e39b6a60c67458b956bdab02d88272491b43cda3",
+      "provenance": {
+        "inputs": {
+          "train": "6aff404e4e93905a625814768dcd7abaa185d902a2daa9f4dbb44ab52b9c8c90",
+          "dev": "1f1f8e8aad17374cf77421f715ca883dfab9274bb7f532c5f0e585a2df7c47c6",
+          "tokenizer": "286de621f1d43f841ee6a2fbca7d6ad6efe92510966030b2a2a41f60318a2aa8"
+        },
+        "code": {
+          "lm.py": "db8e4d5120f996aab75d2d1c5de40843f2334281444f829f8d9458fca7196889",
+          "survey/scale_run.py": "00c4d8843c6857d15251632ad5cdc63891a22783fc9cfde55fcce28c62e1c46d",
+          "survey/token_losses.py": "58fc442e51081662f67bc0340437b5181a8cab46d7dd6480d03daeb2fa89f11f",
+          "survey/tokenizers.py": "7051d8f0e815fc35e19b94fb73bed47e562bec552747c3d545c5815407dfb281"
+        },
+        "python": "3.12.3",
+        "numpy": "1.26.4",
+        "torch": "2.5.1+cu124"
+      },
+      "synthetic": false,
+      "cell": {
+        "grid": "vocab_sweep",
+        "vocab_size": 16384,
+        "model": "xs",
+        "data_multiplier": 1,
+        "rule": "bpe",
+        "model_seed": 2
+      },
+      "model": {
+        "layers": 2,
+        "heads": 4,
+        "width": 128,
+        "context": 128
+      },
+      "train_bytes_actual": 8384809,
+      "dev_documents": 1382,
+      "metrics": {
+        "bpb": 2.2066927389407427,
+        "bytes": 4194251,
+        "loss_cv": 0.4808295524331353,
+        "tokens": 996260
+      },
+      "train": {
+        "train_bytes": 8384809,
+        "train_flops": 29571337027584,
+        "train_seconds": 4.697967567000887,
+        "device": "cuda",
+        "torch": "2.5.1+cu124",
+        "device_name": "NVIDIA GeForce RTX 4090",
+        "peak_memory_bytes": 334771712,
+        "history": [
+          {
+            "step": 0,
+            "train_tokens": 0,
+            "train_bytes": 0,
+            "train_flops": 0,
+            "seconds": 0.503668753997772,
+            "train_loss": null,
+            "compute_comparison": false,
+            "val_bpb": 3.3355465367300523,
+            "val_loss": 9.733615537996698,
+            "val_loss_cv": 0.02343764956410446,
+            "val_tokens": 996260,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 953,
+            "train_tokens": 974497,
+            "train_bytes": 4195572,
+            "train_flops": 14781790814208,
+            "seconds": 2.554247772000963,
+            "train_loss": 6.948873996734619,
+            "compute_comparison": false,
+            "val_bpb": 2.256580126881569,
+            "val_loss": 6.585032810629502,
+            "val_loss_cv": 0.4765628331154753,
+            "val_tokens": 996260,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 1907,
+            "train_tokens": 1949369,
+            "train_bytes": 8384809,
+            "train_flops": 29571337027584,
+            "seconds": 4.697967567000887,
+            "train_loss": 6.4572906494140625,
+            "compute_comparison": false,
+            "val_bpb": 2.2066927389407427,
+            "val_loss": 6.439454072913275,
+            "val_loss_cv": 0.48082955243313535,
+            "val_tokens": 996260,
+            "val_bytes": 4194251
+          }
+        ],
+        "checkpoint_sha256": "624415baf18e55e140b48a1703928fd02e4eb19993de0121a61f1a516fd976d9"
+      },
+      "wall_seconds": 8.440925855000387
+    },
+    "outputs/scale_dolma_gpu_v1/vocab_sweep__v16384__xs__x1__information__s0/result.json": {
+      "signature": "7a5a5809762ca59aa938e714db4f588cd81fb1bb92099ec5a31dcf1d673e95c0",
+      "provenance": {
+        "inputs": {
+          "train": "6aff404e4e93905a625814768dcd7abaa185d902a2daa9f4dbb44ab52b9c8c90",
+          "dev": "1f1f8e8aad17374cf77421f715ca883dfab9274bb7f532c5f0e585a2df7c47c6",
+          "tokenizer": "3a81187053ce94be86055f660e2065da1c455eb835133719df55dcadb2a90066"
+        },
+        "code": {
+          "lm.py": "db8e4d5120f996aab75d2d1c5de40843f2334281444f829f8d9458fca7196889",
+          "survey/scale_run.py": "00c4d8843c6857d15251632ad5cdc63891a22783fc9cfde55fcce28c62e1c46d",
+          "survey/token_losses.py": "58fc442e51081662f67bc0340437b5181a8cab46d7dd6480d03daeb2fa89f11f",
+          "survey/tokenizers.py": "7051d8f0e815fc35e19b94fb73bed47e562bec552747c3d545c5815407dfb281"
+        },
+        "python": "3.12.3",
+        "numpy": "1.26.4",
+        "torch": "2.5.1+cu124"
+      },
+      "synthetic": false,
+      "cell": {
+        "grid": "vocab_sweep",
+        "vocab_size": 16384,
+        "model": "xs",
+        "data_multiplier": 1,
+        "rule": "information",
+        "model_seed": 0
+      },
+      "model": {
+        "layers": 2,
+        "heads": 4,
+        "width": 128,
+        "context": 128
+      },
+      "train_bytes_actual": 8384809,
+      "dev_documents": 1382,
+      "metrics": {
+        "bpb": 2.2332503002227826,
+        "bytes": 4194251,
+        "loss_cv": 0.4714131906458132,
+        "tokens": 996451
+      },
+      "train": {
+        "train_bytes": 8384809,
+        "train_flops": 29582970126336,
+        "train_seconds": 4.651216112004477,
+        "device": "cuda",
+        "torch": "2.5.1+cu124",
+        "device_name": "NVIDIA GeForce RTX 4090",
+        "peak_memory_bytes": 334772224,
+        "history": [
+          {
+            "step": 0,
+            "train_tokens": 0,
+            "train_bytes": 0,
+            "train_flops": 0,
+            "seconds": 0.5021279920038069,
+            "train_loss": null,
+            "compute_comparison": false,
+            "val_bpb": 3.3350032742041753,
+            "val_loss": 9.730164779806586,
+            "val_loss_cv": 0.02305903512142668,
+            "val_tokens": 996451,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 953,
+            "train_tokens": 974497,
+            "train_bytes": 4194217,
+            "train_flops": 14781790814208,
+            "seconds": 2.5555388959983247,
+            "train_loss": 7.0298614501953125,
+            "compute_comparison": false,
+            "val_bpb": 2.2855355289854504,
+            "val_loss": 6.668250516916689,
+            "val_loss_cv": 0.46410120080200606,
+            "val_tokens": 996451,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 1908,
+            "train_tokens": 1950166,
+            "train_bytes": 8384809,
+            "train_flops": 29582970126336,
+            "seconds": 4.651216112004477,
+            "train_loss": 6.538867473602295,
+            "compute_comparison": false,
+            "val_bpb": 2.2332503002227826,
+            "val_loss": 6.515703772706359,
+            "val_loss_cv": 0.47141319064581544,
+            "val_tokens": 996451,
+            "val_bytes": 4194251
+          }
+        ],
+        "checkpoint_sha256": "92866f4e42206b1eb507b57eb87a1f01cdd8bd0eeb362955eb03457e60785a5f"
+      },
+      "wall_seconds": 8.491016995998507
+    },
+    "outputs/scale_dolma_gpu_v1/vocab_sweep__v16384__xs__x1__information__s1/result.json": {
+      "signature": "736443009b15eb0dd34dab048aa4ea99836f93eb26576d533b7682821cd584dd",
+      "provenance": {
+        "inputs": {
+          "train": "6aff404e4e93905a625814768dcd7abaa185d902a2daa9f4dbb44ab52b9c8c90",
+          "dev": "1f1f8e8aad17374cf77421f715ca883dfab9274bb7f532c5f0e585a2df7c47c6",
+          "tokenizer": "3a81187053ce94be86055f660e2065da1c455eb835133719df55dcadb2a90066"
+        },
+        "code": {
+          "lm.py": "db8e4d5120f996aab75d2d1c5de40843f2334281444f829f8d9458fca7196889",
+          "survey/scale_run.py": "00c4d8843c6857d15251632ad5cdc63891a22783fc9cfde55fcce28c62e1c46d",
+          "survey/token_losses.py": "58fc442e51081662f67bc0340437b5181a8cab46d7dd6480d03daeb2fa89f11f",
+          "survey/tokenizers.py": "7051d8f0e815fc35e19b94fb73bed47e562bec552747c3d545c5815407dfb281"
+        },
+        "python": "3.12.3",
+        "numpy": "1.26.4",
+        "torch": "2.5.1+cu124"
+      },
+      "synthetic": false,
+      "cell": {
+        "grid": "vocab_sweep",
+        "vocab_size": 16384,
+        "model": "xs",
+        "data_multiplier": 1,
+        "rule": "information",
+        "model_seed": 1
+      },
+      "model": {
+        "layers": 2,
+        "heads": 4,
+        "width": 128,
+        "context": 128
+      },
+      "train_bytes_actual": 8384809,
+      "dev_documents": 1382,
+      "metrics": {
+        "bpb": 2.2116652860059993,
+        "bytes": 4194251,
+        "loss_cv": 0.47967957120207666,
+        "tokens": 996451
+      },
+      "train": {
+        "train_bytes": 8384809,
+        "train_flops": 29582970126336,
+        "train_seconds": 4.622854332003044,
+        "device": "cuda",
+        "torch": "2.5.1+cu124",
+        "device_name": "NVIDIA GeForce RTX 4090",
+        "peak_memory_bytes": 334772224,
+        "history": [
+          {
+            "step": 0,
+            "train_tokens": 0,
+            "train_bytes": 0,
+            "train_flops": 0,
+            "seconds": 0.5054211150054471,
+            "train_loss": null,
+            "compute_comparison": false,
+            "val_bpb": 3.3334287866204817,
+            "val_loss": 9.725571074081737,
+            "val_loss_cv": 0.023510324959746948,
+            "val_tokens": 996451,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 953,
+            "train_tokens": 974497,
+            "train_bytes": 4194217,
+            "train_flops": 14781790814208,
+            "seconds": 2.5609586920036236,
+            "train_loss": 6.971804141998291,
+            "compute_comparison": false,
+            "val_bpb": 2.2646959878020403,
+            "val_loss": 6.607449326339586,
+            "val_loss_cv": 0.4804644845738047,
+            "val_tokens": 996451,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 1908,
+            "train_tokens": 1950166,
+            "train_bytes": 8384809,
+            "train_flops": 29582970126336,
+            "seconds": 4.622854332003044,
+            "train_loss": 6.473573684692383,
+            "compute_comparison": false,
+            "val_bpb": 2.211665286005999,
+            "val_loss": 6.452727599121074,
+            "val_loss_cv": 0.47967957120207677,
+            "val_tokens": 996451,
+            "val_bytes": 4194251
+          }
+        ],
+        "checkpoint_sha256": "912bbcf5ae51e2f09e3ae2c22d3882cae453a4a1198cb22740c09fb9a6ffbb39"
+      },
+      "wall_seconds": 8.447822740999982
+    },
+    "outputs/scale_dolma_gpu_v1/vocab_sweep__v16384__xs__x1__information__s2/result.json": {
+      "signature": "f18538614e2fa108d504fdc2d6d14a09f78cb211e6883cdaf239c5ba89731e68",
+      "provenance": {
+        "inputs": {
+          "train": "6aff404e4e93905a625814768dcd7abaa185d902a2daa9f4dbb44ab52b9c8c90",
+          "dev": "1f1f8e8aad17374cf77421f715ca883dfab9274bb7f532c5f0e585a2df7c47c6",
+          "tokenizer": "3a81187053ce94be86055f660e2065da1c455eb835133719df55dcadb2a90066"
+        },
+        "code": {
+          "lm.py": "db8e4d5120f996aab75d2d1c5de40843f2334281444f829f8d9458fca7196889",
+          "survey/scale_run.py": "00c4d8843c6857d15251632ad5cdc63891a22783fc9cfde55fcce28c62e1c46d",
+          "survey/token_losses.py": "58fc442e51081662f67bc0340437b5181a8cab46d7dd6480d03daeb2fa89f11f",
+          "survey/tokenizers.py": "7051d8f0e815fc35e19b94fb73bed47e562bec552747c3d545c5815407dfb281"
+        },
+        "python": "3.12.3",
+        "numpy": "1.26.4",
+        "torch": "2.5.1+cu124"
+      },
+      "synthetic": false,
+      "cell": {
+        "grid": "vocab_sweep",
+        "vocab_size": 16384,
+        "model": "xs",
+        "data_multiplier": 1,
+        "rule": "information",
+        "model_seed": 2
+      },
+      "model": {
+        "layers": 2,
+        "heads": 4,
+        "width": 128,
+        "context": 128
+      },
+      "train_bytes_actual": 8384809,
+      "dev_documents": 1382,
+      "metrics": {
+        "bpb": 2.20975014217212,
+        "bytes": 4194251,
+        "loss_cv": 0.4822146446278182,
+        "tokens": 996451
+      },
+      "train": {
+        "train_bytes": 8384809,
+        "train_flops": 29582970126336,
+        "train_seconds": 4.692622447000758,
+        "device": "cuda",
+        "torch": "2.5.1+cu124",
+        "device_name": "NVIDIA GeForce RTX 4090",
+        "peak_memory_bytes": 334772224,
+        "history": [
+          {
+            "step": 0,
+            "train_tokens": 0,
+            "train_bytes": 0,
+            "train_flops": 0,
+            "seconds": 0.5061230479986989,
+            "train_loss": null,
+            "compute_comparison": false,
+            "val_bpb": 3.336261020139606,
+            "val_loss": 9.733834363970873,
+            "val_loss_cv": 0.023415080870807917,
+            "val_tokens": 996451,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 953,
+            "train_tokens": 974497,
+            "train_bytes": 4194217,
+            "train_flops": 14781790814208,
+            "seconds": 2.6047556229968905,
+            "train_loss": 6.963983535766602,
+            "compute_comparison": false,
+            "val_bpb": 2.258096548242456,
+            "val_loss": 6.58819488216383,
+            "val_loss_cv": 0.4756663759855062,
+            "val_tokens": 996451,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 1908,
+            "train_tokens": 1950166,
+            "train_bytes": 8384809,
+            "train_flops": 29582970126336,
+            "seconds": 4.692622447000758,
+            "train_loss": 6.46476936340332,
+            "compute_comparison": false,
+            "val_bpb": 2.2097501421721204,
+            "val_loss": 6.447139998885474,
+            "val_loss_cv": 0.4822146446278181,
+            "val_tokens": 996451,
+            "val_bytes": 4194251
+          }
+        ],
+        "checkpoint_sha256": "f9115dcaff36bc082fb4441e5088923677f2b55275424700ed16be9c17eff6c0"
+      },
+      "wall_seconds": 8.499805075996846
+    },
+    "outputs/scale_dolma_gpu_v1/vocab_sweep__v2048__xs__x1__bpe__s0/result.json": {
+      "signature": "a96a1c0eb28808defd0d1d3fa6a4c09d81274adfb0318ba8ac511367bad1adbe",
+      "provenance": {
+        "inputs": {
+          "train": "6aff404e4e93905a625814768dcd7abaa185d902a2daa9f4dbb44ab52b9c8c90",
+          "dev": "1f1f8e8aad17374cf77421f715ca883dfab9274bb7f532c5f0e585a2df7c47c6",
+          "tokenizer": "2c67402c6299e4afa431086fa82fdb28c980bb180807f7e2420b8167b5f85531"
+        },
+        "code": {
+          "lm.py": "db8e4d5120f996aab75d2d1c5de40843f2334281444f829f8d9458fca7196889",
+          "survey/scale_run.py": "00c4d8843c6857d15251632ad5cdc63891a22783fc9cfde55fcce28c62e1c46d",
+          "survey/token_losses.py": "58fc442e51081662f67bc0340437b5181a8cab46d7dd6480d03daeb2fa89f11f",
+          "survey/tokenizers.py": "7051d8f0e815fc35e19b94fb73bed47e562bec552747c3d545c5815407dfb281"
+        },
+        "python": "3.12.3",
+        "numpy": "1.26.4",
+        "torch": "2.5.1+cu124"
+      },
+      "synthetic": false,
+      "cell": {
+        "grid": "vocab_sweep",
+        "vocab_size": 2048,
+        "model": "xs",
+        "data_multiplier": 1,
+        "rule": "bpe",
+        "model_seed": 0
+      },
+      "model": {
+        "layers": 2,
+        "heads": 4,
+        "width": 128,
+        "context": 128
+      },
+      "train_bytes_actual": 8384809,
+      "dev_documents": 1382,
+      "metrics": {
+        "bpb": 2.344315164985578,
+        "bytes": 4194251,
+        "loss_cv": 0.4583453954390051,
+        "tokens": 1395020
+      },
+      "train": {
+        "train_bytes": 8384809,
+        "train_flops": 11496297234432,
+        "train_seconds": 4.795574402996863,
+        "device": "cuda",
+        "torch": "2.5.1+cu124",
+        "device_name": "NVIDIA GeForce RTX 4090",
+        "peak_memory_bytes": 80169472,
+        "history": [
+          {
+            "step": 0,
+            "train_tokens": 0,
+            "train_bytes": 0,
+            "train_flops": 0,
+            "seconds": 0.406860973998846,
+            "train_loss": null,
+            "compute_comparison": false,
+            "val_bpb": 3.670593169770022,
+            "val_loss": 7.6495466226324895,
+            "val_loss_cv": 0.029632378418220383,
+            "val_tokens": 1395020,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 1356,
+            "train_tokens": 1387169,
+            "train_bytes": 4194726,
+            "train_flops": 5744706453504,
+            "seconds": 2.5586861229967326,
+            "train_loss": 5.54755973815918,
+            "compute_comparison": false,
+            "val_bpb": 2.4356054724072544,
+            "val_loss": 5.0758220139894865,
+            "val_loss_cv": 0.4318670365288887,
+            "val_tokens": 1395020,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 2714,
+            "train_tokens": 2775914,
+            "train_bytes": 8384809,
+            "train_flops": 11496297234432,
+            "seconds": 4.795574402996863,
+            "train_loss": 4.925835132598877,
+            "compute_comparison": false,
+            "val_bpb": 2.3443151649855776,
+            "val_loss": 4.885572255839273,
+            "val_loss_cv": 0.45834539543900527,
+            "val_tokens": 1395020,
+            "val_bytes": 4194251
+          }
+        ],
+        "checkpoint_sha256": "0d02df0fd0694a90f49683c520d35318915fad96f4a7884f80f60884a2671eda"
+      },
+      "wall_seconds": 8.371616516997165
+    },
+    "outputs/scale_dolma_gpu_v1/vocab_sweep__v2048__xs__x1__bpe__s1/result.json": {
+      "signature": "2bcc4af3aea12b98b272b2db590ee441abad9827ad0e628c28d5134648e52270",
+      "provenance": {
+        "inputs": {
+          "train": "6aff404e4e93905a625814768dcd7abaa185d902a2daa9f4dbb44ab52b9c8c90",
+          "dev": "1f1f8e8aad17374cf77421f715ca883dfab9274bb7f532c5f0e585a2df7c47c6",
+          "tokenizer": "2c67402c6299e4afa431086fa82fdb28c980bb180807f7e2420b8167b5f85531"
+        },
+        "code": {
+          "lm.py": "db8e4d5120f996aab75d2d1c5de40843f2334281444f829f8d9458fca7196889",
+          "survey/scale_run.py": "00c4d8843c6857d15251632ad5cdc63891a22783fc9cfde55fcce28c62e1c46d",
+          "survey/token_losses.py": "58fc442e51081662f67bc0340437b5181a8cab46d7dd6480d03daeb2fa89f11f",
+          "survey/tokenizers.py": "7051d8f0e815fc35e19b94fb73bed47e562bec552747c3d545c5815407dfb281"
+        },
+        "python": "3.12.3",
+        "numpy": "1.26.4",
+        "torch": "2.5.1+cu124"
+      },
+      "synthetic": false,
+      "cell": {
+        "grid": "vocab_sweep",
+        "vocab_size": 2048,
+        "model": "xs",
+        "data_multiplier": 1,
+        "rule": "bpe",
+        "model_seed": 1
+      },
+      "model": {
+        "layers": 2,
+        "heads": 4,
+        "width": 128,
+        "context": 128
+      },
+      "train_bytes_actual": 8384809,
+      "dev_documents": 1382,
+      "metrics": {
+        "bpb": 2.348855891891638,
+        "bytes": 4194251,
+        "loss_cv": 0.45691324545408163,
+        "tokens": 1395020
+      },
+      "train": {
+        "train_bytes": 8384809,
+        "train_flops": 11496297234432,
+        "train_seconds": 4.883861866001098,
+        "device": "cuda",
+        "torch": "2.5.1+cu124",
+        "device_name": "NVIDIA GeForce RTX 4090",
+        "peak_memory_bytes": 80169472,
+        "history": [
+          {
+            "step": 0,
+            "train_tokens": 0,
+            "train_bytes": 0,
+            "train_flops": 0,
+            "seconds": 0.40533138700266136,
+            "train_loss": null,
+            "compute_comparison": false,
+            "val_bpb": 3.670151860244332,
+            "val_loss": 7.648626929919176,
+            "val_loss_cv": 0.029972332790899055,
+            "val_tokens": 1395020,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 1356,
+            "train_tokens": 1387169,
+            "train_bytes": 4194726,
+            "train_flops": 5744706453504,
+            "seconds": 2.644771484003286,
+            "train_loss": 5.539845943450928,
+            "compute_comparison": false,
+            "val_bpb": 2.444924340056015,
+            "val_loss": 5.095242611493023,
+            "val_loss_cv": 0.4303517795242656,
+            "val_tokens": 1395020,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 2714,
+            "train_tokens": 2775914,
+            "train_bytes": 8384809,
+            "train_flops": 11496297234432,
+            "seconds": 4.883861866001098,
+            "train_loss": 4.932109355926514,
+            "compute_comparison": false,
+            "val_bpb": 2.3488558918916382,
+            "val_loss": 4.89503516838829,
+            "val_loss_cv": 0.4569132454540806,
+            "val_tokens": 1395020,
+            "val_bytes": 4194251
+          }
+        ],
+        "checkpoint_sha256": "616d9422c18d41576fc9472a6ebfb050d7f5f7a835766bdb7082f0996fc2c583"
+      },
+      "wall_seconds": 8.476101886000833
+    },
+    "outputs/scale_dolma_gpu_v1/vocab_sweep__v2048__xs__x1__bpe__s2/result.json": {
+      "signature": "31a389aa6512256c85407a4cb8521897b9d125433b26b1525a32a1f3a642bd84",
+      "provenance": {
+        "inputs": {
+          "train": "6aff404e4e93905a625814768dcd7abaa185d902a2daa9f4dbb44ab52b9c8c90",
+          "dev": "1f1f8e8aad17374cf77421f715ca883dfab9274bb7f532c5f0e585a2df7c47c6",
+          "tokenizer": "2c67402c6299e4afa431086fa82fdb28c980bb180807f7e2420b8167b5f85531"
+        },
+        "code": {
+          "lm.py": "db8e4d5120f996aab75d2d1c5de40843f2334281444f829f8d9458fca7196889",
+          "survey/scale_run.py": "00c4d8843c6857d15251632ad5cdc63891a22783fc9cfde55fcce28c62e1c46d",
+          "survey/token_losses.py": "58fc442e51081662f67bc0340437b5181a8cab46d7dd6480d03daeb2fa89f11f",
+          "survey/tokenizers.py": "7051d8f0e815fc35e19b94fb73bed47e562bec552747c3d545c5815407dfb281"
+        },
+        "python": "3.12.3",
+        "numpy": "1.26.4",
+        "torch": "2.5.1+cu124"
+      },
+      "synthetic": false,
+      "cell": {
+        "grid": "vocab_sweep",
+        "vocab_size": 2048,
+        "model": "xs",
+        "data_multiplier": 1,
+        "rule": "bpe",
+        "model_seed": 2
+      },
+      "model": {
+        "layers": 2,
+        "heads": 4,
+        "width": 128,
+        "context": 128
+      },
+      "train_bytes_actual": 8384809,
+      "dev_documents": 1382,
+      "metrics": {
+        "bpb": 2.3401799119025237,
+        "bytes": 4194251,
+        "loss_cv": 0.45650139608787227,
+        "tokens": 1395020
+      },
+      "train": {
+        "train_bytes": 8384809,
+        "train_flops": 11496297234432,
+        "train_seconds": 4.733454002001963,
+        "device": "cuda",
+        "torch": "2.5.1+cu124",
+        "device_name": "NVIDIA GeForce RTX 4090",
+        "peak_memory_bytes": 80169472,
+        "history": [
+          {
+            "step": 0,
+            "train_tokens": 0,
+            "train_bytes": 0,
+            "train_flops": 0,
+            "seconds": 0.4254231160011841,
+            "train_loss": null,
+            "compute_comparison": false,
+            "val_bpb": 3.672471601307484,
+            "val_loss": 7.65346128954289,
+            "val_loss_cv": 0.029928786602445114,
+            "val_tokens": 1395020,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 1356,
+            "train_tokens": 1387169,
+            "train_bytes": 4194726,
+            "train_flops": 5744706453504,
+            "seconds": 2.5751644519987167,
+            "train_loss": 5.522534370422363,
+            "compute_comparison": false,
+            "val_bpb": 2.433407824589414,
+            "val_loss": 5.071242097702073,
+            "val_loss_cv": 0.43350251651290345,
+            "val_tokens": 1395020,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 2714,
+            "train_tokens": 2775914,
+            "train_bytes": 8384809,
+            "train_flops": 11496297234432,
+            "seconds": 4.733454002001963,
+            "train_loss": 4.92277193069458,
+            "compute_comparison": false,
+            "val_bpb": 2.340179911902524,
+            "val_loss": 4.876954354101832,
+            "val_loss_cv": 0.4565013960878711,
+            "val_tokens": 1395020,
+            "val_bytes": 4194251
+          }
+        ],
+        "checkpoint_sha256": "260e9455abbd91b814b83ab24fc8ddbbfe257199e2d134d7832cf3a0c7c6f19f"
+      },
+      "wall_seconds": 8.322319482998864
+    },
+    "outputs/scale_dolma_gpu_v1/vocab_sweep__v2048__xs__x1__information__s0/result.json": {
+      "signature": "01fe193c9406a59c25a415805ff01228edf35af1719d59319e2c89dcc5937a94",
+      "provenance": {
+        "inputs": {
+          "train": "6aff404e4e93905a625814768dcd7abaa185d902a2daa9f4dbb44ab52b9c8c90",
+          "dev": "1f1f8e8aad17374cf77421f715ca883dfab9274bb7f532c5f0e585a2df7c47c6",
+          "tokenizer": "1ddc5e36040ffb09cf8a3f0dde0005d28be077935db6451b6a2d3e1820b795c5"
+        },
+        "code": {
+          "lm.py": "db8e4d5120f996aab75d2d1c5de40843f2334281444f829f8d9458fca7196889",
+          "survey/scale_run.py": "00c4d8843c6857d15251632ad5cdc63891a22783fc9cfde55fcce28c62e1c46d",
+          "survey/token_losses.py": "58fc442e51081662f67bc0340437b5181a8cab46d7dd6480d03daeb2fa89f11f",
+          "survey/tokenizers.py": "7051d8f0e815fc35e19b94fb73bed47e562bec552747c3d545c5815407dfb281"
+        },
+        "python": "3.12.3",
+        "numpy": "1.26.4",
+        "torch": "2.5.1+cu124"
+      },
+      "synthetic": false,
+      "cell": {
+        "grid": "vocab_sweep",
+        "vocab_size": 2048,
+        "model": "xs",
+        "data_multiplier": 1,
+        "rule": "information",
+        "model_seed": 0
+      },
+      "model": {
+        "layers": 2,
+        "heads": 4,
+        "width": 128,
+        "context": 128
+      },
+      "train_bytes_actual": 8384809,
+      "dev_documents": 1382,
+      "metrics": {
+        "bpb": 2.34656337323927,
+        "bytes": 4194251,
+        "loss_cv": 0.45468301542515016,
+        "tokens": 1396385
+      },
+      "train": {
+        "train_bytes": 8384809,
+        "train_flops": 11505299816448,
+        "train_seconds": 4.722285190000548,
+        "device": "cuda",
+        "torch": "2.5.1+cu124",
+        "device_name": "NVIDIA GeForce RTX 4090",
+        "peak_memory_bytes": 80169984,
+        "history": [
+          {
+            "step": 0,
+            "train_tokens": 0,
+            "train_bytes": 0,
+            "train_flops": 0,
+            "seconds": 0.4058496819998254,
+            "train_loss": null,
+            "compute_comparison": false,
+            "val_bpb": 3.674608100043872,
+            "val_loss": 7.650427975317886,
+            "val_loss_cv": 0.029601626941639352,
+            "val_tokens": 1396385,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 1357,
+            "train_tokens": 1388193,
+            "train_bytes": 4193968,
+            "train_flops": 5748942962688,
+            "seconds": 2.5622187039989512,
+            "train_loss": 5.568256855010986,
+            "compute_comparison": false,
+            "val_bpb": 2.445408748572018,
+            "val_loss": 5.091270413554878,
+            "val_loss_cv": 0.4272873211039642,
+            "val_tokens": 1396385,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 2716,
+            "train_tokens": 2778139,
+            "train_bytes": 8384809,
+            "train_flops": 11505299816448,
+            "seconds": 4.722285190000548,
+            "train_loss": 4.933537483215332,
+            "compute_comparison": false,
+            "val_bpb": 2.34656337323927,
+            "val_loss": 4.885477195859792,
+            "val_loss_cv": 0.4546830154251518,
+            "val_tokens": 1396385,
+            "val_bytes": 4194251
+          }
+        ],
+        "checkpoint_sha256": "7eab9c5b1b7fbf37e848b1769ff4e930e5cca2facc9d2d0d01dad8140e088017"
+      },
+      "wall_seconds": 8.301830714000971
+    },
+    "outputs/scale_dolma_gpu_v1/vocab_sweep__v2048__xs__x1__information__s1/result.json": {
+      "signature": "e8ad9f22d099b834ab94bd5482f9897e8b112152947309e49424c81594019a19",
+      "provenance": {
+        "inputs": {
+          "train": "6aff404e4e93905a625814768dcd7abaa185d902a2daa9f4dbb44ab52b9c8c90",
+          "dev": "1f1f8e8aad17374cf77421f715ca883dfab9274bb7f532c5f0e585a2df7c47c6",
+          "tokenizer": "1ddc5e36040ffb09cf8a3f0dde0005d28be077935db6451b6a2d3e1820b795c5"
+        },
+        "code": {
+          "lm.py": "db8e4d5120f996aab75d2d1c5de40843f2334281444f829f8d9458fca7196889",
+          "survey/scale_run.py": "00c4d8843c6857d15251632ad5cdc63891a22783fc9cfde55fcce28c62e1c46d",
+          "survey/token_losses.py": "58fc442e51081662f67bc0340437b5181a8cab46d7dd6480d03daeb2fa89f11f",
+          "survey/tokenizers.py": "7051d8f0e815fc35e19b94fb73bed47e562bec552747c3d545c5815407dfb281"
+        },
+        "python": "3.12.3",
+        "numpy": "1.26.4",
+        "torch": "2.5.1+cu124"
+      },
+      "synthetic": false,
+      "cell": {
+        "grid": "vocab_sweep",
+        "vocab_size": 2048,
+        "model": "xs",
+        "data_multiplier": 1,
+        "rule": "information",
+        "model_seed": 1
+      },
+      "model": {
+        "layers": 2,
+        "heads": 4,
+        "width": 128,
+        "context": 128
+      },
+      "train_bytes_actual": 8384809,
+      "dev_documents": 1382,
+      "metrics": {
+        "bpb": 2.3376984761333377,
+        "bytes": 4194251,
+        "loss_cv": 0.45702407093387554,
+        "tokens": 1396385
+      },
+      "train": {
+        "train_bytes": 8384809,
+        "train_flops": 11505299816448,
+        "train_seconds": 4.887754069997754,
+        "device": "cuda",
+        "torch": "2.5.1+cu124",
+        "device_name": "NVIDIA GeForce RTX 4090",
+        "peak_memory_bytes": 80169984,
+        "history": [
+          {
+            "step": 0,
+            "train_tokens": 0,
+            "train_bytes": 0,
+            "train_flops": 0,
+            "seconds": 0.4051412960034213,
+            "train_loss": null,
+            "compute_comparison": false,
+            "val_bpb": 3.6740953472404474,
+            "val_loss": 7.649360438784752,
+            "val_loss_cv": 0.029985483790266915,
+            "val_tokens": 1396385,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 1357,
+            "train_tokens": 1388193,
+            "train_bytes": 4193968,
+            "train_flops": 5748942962688,
+            "seconds": 2.6484238199991523,
+            "train_loss": 5.520572185516357,
+            "compute_comparison": false,
+            "val_bpb": 2.438179182771367,
+            "val_loss": 5.076218666281463,
+            "val_loss_cv": 0.43104634982868845,
+            "val_tokens": 1396385,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 2716,
+            "train_tokens": 2778139,
+            "train_bytes": 8384809,
+            "train_flops": 11505299816448,
+            "seconds": 4.887754069997754,
+            "train_loss": 4.918387413024902,
+            "compute_comparison": false,
+            "val_bpb": 2.3376984761333377,
+            "val_loss": 4.867020736022149,
+            "val_loss_cv": 0.4570240709338758,
+            "val_tokens": 1396385,
+            "val_bytes": 4194251
+          }
+        ],
+        "checkpoint_sha256": "870a4db495e7e6b2c56402fecd2a9e59602d577afe717ce892c8196f86c910f8"
+      },
+      "wall_seconds": 8.534477261004213
+    },
+    "outputs/scale_dolma_gpu_v1/vocab_sweep__v2048__xs__x1__information__s2/result.json": {
+      "signature": "bc11bf6f683567f5899e449b0fb3406c48ec2b4db8901b9c1da76212cd1926a3",
+      "provenance": {
+        "inputs": {
+          "train": "6aff404e4e93905a625814768dcd7abaa185d902a2daa9f4dbb44ab52b9c8c90",
+          "dev": "1f1f8e8aad17374cf77421f715ca883dfab9274bb7f532c5f0e585a2df7c47c6",
+          "tokenizer": "1ddc5e36040ffb09cf8a3f0dde0005d28be077935db6451b6a2d3e1820b795c5"
+        },
+        "code": {
+          "lm.py": "db8e4d5120f996aab75d2d1c5de40843f2334281444f829f8d9458fca7196889",
+          "survey/scale_run.py": "00c4d8843c6857d15251632ad5cdc63891a22783fc9cfde55fcce28c62e1c46d",
+          "survey/token_losses.py": "58fc442e51081662f67bc0340437b5181a8cab46d7dd6480d03daeb2fa89f11f",
+          "survey/tokenizers.py": "7051d8f0e815fc35e19b94fb73bed47e562bec552747c3d545c5815407dfb281"
+        },
+        "python": "3.12.3",
+        "numpy": "1.26.4",
+        "torch": "2.5.1+cu124"
+      },
+      "synthetic": false,
+      "cell": {
+        "grid": "vocab_sweep",
+        "vocab_size": 2048,
+        "model": "xs",
+        "data_multiplier": 1,
+        "rule": "information",
+        "model_seed": 2
+      },
+      "model": {
+        "layers": 2,
+        "heads": 4,
+        "width": 128,
+        "context": 128
+      },
+      "train_bytes_actual": 8384809,
+      "dev_documents": 1382,
+      "metrics": {
+        "bpb": 2.340028363888172,
+        "bytes": 4194251,
+        "loss_cv": 0.457853478709505,
+        "tokens": 1396385
+      },
+      "train": {
+        "train_bytes": 8384809,
+        "train_flops": 11505299816448,
+        "train_seconds": 4.885250868996081,
+        "device": "cuda",
+        "torch": "2.5.1+cu124",
+        "device_name": "NVIDIA GeForce RTX 4090",
+        "peak_memory_bytes": 80169984,
+        "history": [
+          {
+            "step": 0,
+            "train_tokens": 0,
+            "train_bytes": 0,
+            "train_flops": 0,
+            "seconds": 0.40654819199698977,
+            "train_loss": null,
+            "compute_comparison": false,
+            "val_bpb": 3.6759594044031054,
+            "val_loss": 7.653241351980535,
+            "val_loss_cv": 0.029869312602817177,
+            "val_tokens": 1396385,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 1357,
+            "train_tokens": 1388193,
+            "train_bytes": 4193968,
+            "train_flops": 5748942962688,
+            "seconds": 2.6446057020002627,
+            "train_loss": 5.5246734619140625,
+            "compute_comparison": false,
+            "val_bpb": 2.4360264001374903,
+            "val_loss": 5.071736634990346,
+            "val_loss_cv": 0.4318296861815219,
+            "val_tokens": 1396385,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 2716,
+            "train_tokens": 2778139,
+            "train_bytes": 8384809,
+            "train_flops": 11505299816448,
+            "seconds": 4.885250868996081,
+            "train_loss": 4.91886043548584,
+            "compute_comparison": false,
+            "val_bpb": 2.340028363888172,
+            "val_loss": 4.871871495061928,
+            "val_loss_cv": 0.4578534787095057,
+            "val_tokens": 1396385,
+            "val_bytes": 4194251
+          }
+        ],
+        "checkpoint_sha256": "b34f3cdfc02a4b33ea4b1a6203d9a7ccaf4dea4382d92325795a5114572e599d"
+      },
+      "wall_seconds": 8.462299894999887
+    },
+    "outputs/scale_dolma_gpu_v1/vocab_sweep__v32768__xs__x1__bpe__s0/result.json": {
+      "signature": "2bedad9982ceb41bb7e7c349bf5eabac0cd06507d71ad62ccbe83ddfb4136cbe",
+      "provenance": {
+        "inputs": {
+          "train": "6aff404e4e93905a625814768dcd7abaa185d902a2daa9f4dbb44ab52b9c8c90",
+          "dev": "1f1f8e8aad17374cf77421f715ca883dfab9274bb7f532c5f0e585a2df7c47c6",
+          "tokenizer": "fc806d0e199d361a629ca85d59a04a3191d6fb0090a78d36ac31c58946566ed5"
+        },
+        "code": {
+          "lm.py": "db8e4d5120f996aab75d2d1c5de40843f2334281444f829f8d9458fca7196889",
+          "survey/scale_run.py": "00c4d8843c6857d15251632ad5cdc63891a22783fc9cfde55fcce28c62e1c46d",
+          "survey/token_losses.py": "58fc442e51081662f67bc0340437b5181a8cab46d7dd6480d03daeb2fa89f11f",
+          "survey/tokenizers.py": "7051d8f0e815fc35e19b94fb73bed47e562bec552747c3d545c5815407dfb281"
+        },
+        "python": "3.12.3",
+        "numpy": "1.26.4",
+        "torch": "2.5.1+cu124"
+      },
+      "synthetic": false,
+      "cell": {
+        "grid": "vocab_sweep",
+        "vocab_size": 32768,
+        "model": "xs",
+        "data_multiplier": 1,
+        "rule": "bpe",
+        "model_seed": 0
+      },
+      "model": {
+        "layers": 2,
+        "heads": 4,
+        "width": 128,
+        "context": 128
+      },
+      "train_bytes_actual": 8384809,
+      "dev_documents": 1382,
+      "metrics": {
+        "bpb": 2.1501140704209503,
+        "bytes": 4194251,
+        "loss_cv": 0.5049025618172739,
+        "tokens": 942325
+      },
+      "train": {
+        "train_bytes": 8384809,
+        "train_flops": 50920589426688,
+        "train_seconds": 6.978111809003167,
+        "device": "cuda",
+        "torch": "2.5.1+cu124",
+        "device_name": "NVIDIA GeForce RTX 4090",
+        "peak_memory_bytes": 627935744,
+        "history": [
+          {
+            "step": 0,
+            "train_tokens": 0,
+            "train_bytes": 0,
+            "train_flops": 0,
+            "seconds": 0.7169416140022804,
+            "train_loss": null,
+            "compute_comparison": false,
+            "val_bpb": 3.378658332823459,
+            "val_loss": 10.423736888206518,
+            "val_loss_cv": 0.021493886187280407,
+            "val_tokens": 942325,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 897,
+            "train_tokens": 917152,
+            "train_bytes": 4195996,
+            "train_flops": 25470943100928,
+            "seconds": 3.847078478000185,
+            "train_loss": 7.148248195648193,
+            "compute_comparison": false,
+            "val_bpb": 2.192418266516699,
+            "val_loss": 6.763984075291233,
+            "val_loss_cv": 0.4979602611845665,
+            "val_tokens": 942325,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 1794,
+            "train_tokens": 1833425,
+            "train_bytes": 8384809,
+            "train_flops": 50920589426688,
+            "seconds": 6.978111809003167,
+            "train_loss": 6.647382736206055,
+            "compute_comparison": false,
+            "val_bpb": 2.1501140704209503,
+            "val_loss": 6.633468419095636,
+            "val_loss_cv": 0.5049025618172757,
+            "val_tokens": 942325,
+            "val_bytes": 4194251
+          }
+        ],
+        "checkpoint_sha256": "2a7c356de181f8e07f619d8487d0771887641c471a33d78122528fcfddb6b604"
+      },
+      "wall_seconds": 11.31849092599441
+    },
+    "outputs/scale_dolma_gpu_v1/vocab_sweep__v32768__xs__x1__bpe__s1/result.json": {
+      "signature": "c8713a0b3fd00b56d5407bdc005fb796002c1d4fbc19a04969c2f7beac986cb0",
+      "provenance": {
+        "inputs": {
+          "train": "6aff404e4e93905a625814768dcd7abaa185d902a2daa9f4dbb44ab52b9c8c90",
+          "dev": "1f1f8e8aad17374cf77421f715ca883dfab9274bb7f532c5f0e585a2df7c47c6",
+          "tokenizer": "fc806d0e199d361a629ca85d59a04a3191d6fb0090a78d36ac31c58946566ed5"
+        },
+        "code": {
+          "lm.py": "db8e4d5120f996aab75d2d1c5de40843f2334281444f829f8d9458fca7196889",
+          "survey/scale_run.py": "00c4d8843c6857d15251632ad5cdc63891a22783fc9cfde55fcce28c62e1c46d",
+          "survey/token_losses.py": "58fc442e51081662f67bc0340437b5181a8cab46d7dd6480d03daeb2fa89f11f",
+          "survey/tokenizers.py": "7051d8f0e815fc35e19b94fb73bed47e562bec552747c3d545c5815407dfb281"
+        },
+        "python": "3.12.3",
+        "numpy": "1.26.4",
+        "torch": "2.5.1+cu124"
+      },
+      "synthetic": false,
+      "cell": {
+        "grid": "vocab_sweep",
+        "vocab_size": 32768,
+        "model": "xs",
+        "data_multiplier": 1,
+        "rule": "bpe",
+        "model_seed": 1
+      },
+      "model": {
+        "layers": 2,
+        "heads": 4,
+        "width": 128,
+        "context": 128
+      },
+      "train_bytes_actual": 8384809,
+      "dev_documents": 1382,
+      "metrics": {
+        "bpb": 2.15330366982992,
+        "bytes": 4194251,
+        "loss_cv": 0.5054171726209011,
+        "tokens": 942325
+      },
+      "train": {
+        "train_bytes": 8384809,
+        "train_flops": 50920589426688,
+        "train_seconds": 6.972746528997959,
+        "device": "cuda",
+        "torch": "2.5.1+cu124",
+        "device_name": "NVIDIA GeForce RTX 4090",
+        "peak_memory_bytes": 627935744,
+        "history": [
+          {
+            "step": 0,
+            "train_tokens": 0,
+            "train_bytes": 0,
+            "train_flops": 0,
+            "seconds": 0.7176022639978328,
+            "train_loss": null,
+            "compute_comparison": false,
+            "val_bpb": 3.376877017626986,
+            "val_loss": 10.41824122717959,
+            "val_loss_cv": 0.02190029638619539,
+            "val_tokens": 942325,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 897,
+            "train_tokens": 917152,
+            "train_bytes": 4195996,
+            "train_flops": 25470943100928,
+            "seconds": 3.844981921996805,
+            "train_loss": 7.1504621505737305,
+            "compute_comparison": false,
+            "val_bpb": 2.1939640440668864,
+            "val_loss": 6.76875306252925,
+            "val_loss_cv": 0.498432451106181,
+            "val_tokens": 942325,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 1794,
+            "train_tokens": 1833425,
+            "train_bytes": 8384809,
+            "train_flops": 50920589426688,
+            "seconds": 6.972746528997959,
+            "train_loss": 6.655078887939453,
+            "compute_comparison": false,
+            "val_bpb": 2.1533036698299193,
+            "val_loss": 6.643308876976468,
+            "val_loss_cv": 0.5054171726209039,
+            "val_tokens": 942325,
+            "val_bytes": 4194251
+          }
+        ],
+        "checkpoint_sha256": "6ca961fd8afa29f72780828bb7448fd6d41c3b27491088f4fe2ffaccb93dd46f"
+      },
+      "wall_seconds": 11.320716556001571
+    },
+    "outputs/scale_dolma_gpu_v1/vocab_sweep__v32768__xs__x1__bpe__s2/result.json": {
+      "signature": "241002bda615b151075c72345c40e960ae8d3f6c350a563b8d1520b6a4df71af",
+      "provenance": {
+        "inputs": {
+          "train": "6aff404e4e93905a625814768dcd7abaa185d902a2daa9f4dbb44ab52b9c8c90",
+          "dev": "1f1f8e8aad17374cf77421f715ca883dfab9274bb7f532c5f0e585a2df7c47c6",
+          "tokenizer": "fc806d0e199d361a629ca85d59a04a3191d6fb0090a78d36ac31c58946566ed5"
+        },
+        "code": {
+          "lm.py": "db8e4d5120f996aab75d2d1c5de40843f2334281444f829f8d9458fca7196889",
+          "survey/scale_run.py": "00c4d8843c6857d15251632ad5cdc63891a22783fc9cfde55fcce28c62e1c46d",
+          "survey/token_losses.py": "58fc442e51081662f67bc0340437b5181a8cab46d7dd6480d03daeb2fa89f11f",
+          "survey/tokenizers.py": "7051d8f0e815fc35e19b94fb73bed47e562bec552747c3d545c5815407dfb281"
+        },
+        "python": "3.12.3",
+        "numpy": "1.26.4",
+        "torch": "2.5.1+cu124"
+      },
+      "synthetic": false,
+      "cell": {
+        "grid": "vocab_sweep",
+        "vocab_size": 32768,
+        "model": "xs",
+        "data_multiplier": 1,
+        "rule": "bpe",
+        "model_seed": 2
+      },
+      "model": {
+        "layers": 2,
+        "heads": 4,
+        "width": 128,
+        "context": 128
+      },
+      "train_bytes_actual": 8384809,
+      "dev_documents": 1382,
+      "metrics": {
+        "bpb": 2.1509912576368992,
+        "bytes": 4194251,
+        "loss_cv": 0.5049570587372779,
+        "tokens": 942325
+      },
+      "train": {
+        "train_bytes": 8384809,
+        "train_flops": 50920589426688,
+        "train_seconds": 6.972881424000661,
+        "device": "cuda",
+        "torch": "2.5.1+cu124",
+        "device_name": "NVIDIA GeForce RTX 4090",
+        "peak_memory_bytes": 627935744,
+        "history": [
+          {
+            "step": 0,
+            "train_tokens": 0,
+            "train_bytes": 0,
+            "train_flops": 0,
+            "seconds": 0.7173308060009731,
+            "train_loss": null,
+            "compute_comparison": false,
+            "val_bpb": 3.379634313488292,
+            "val_loss": 10.426747954924735,
+            "val_loss_cv": 0.021864526789481514,
+            "val_tokens": 942325,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 897,
+            "train_tokens": 917152,
+            "train_bytes": 4195996,
+            "train_flops": 25470943100928,
+            "seconds": 3.8410939120003604,
+            "train_loss": 7.1409735679626465,
+            "compute_comparison": false,
+            "val_bpb": 2.195055833461351,
+            "val_loss": 6.77212141891932,
+            "val_loss_cv": 0.4961462444415401,
+            "val_tokens": 942325,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 1794,
+            "train_tokens": 1833425,
+            "train_bytes": 8384809,
+            "train_flops": 50920589426688,
+            "seconds": 6.972881424000661,
+            "train_loss": 6.651092052459717,
+            "compute_comparison": false,
+            "val_bpb": 2.1509912576368992,
+            "val_loss": 6.636174691183559,
+            "val_loss_cv": 0.5049570587372796,
+            "val_tokens": 942325,
+            "val_bytes": 4194251
+          }
+        ],
+        "checkpoint_sha256": "1cc4aa95a34a486b5fb1d980cf44c91be738ed61b4e6857c23f10e2ee388769a"
+      },
+      "wall_seconds": 11.315706601999409
+    },
+    "outputs/scale_dolma_gpu_v1/vocab_sweep__v32768__xs__x1__information__s0/result.json": {
+      "signature": "3c5c9b1590dac78429924010375f86a75e3a737964800ae8d72d2a11f46186ee",
+      "provenance": {
+        "inputs": {
+          "train": "6aff404e4e93905a625814768dcd7abaa185d902a2daa9f4dbb44ab52b9c8c90",
+          "dev": "1f1f8e8aad17374cf77421f715ca883dfab9274bb7f532c5f0e585a2df7c47c6",
+          "tokenizer": "68afa6c7a183db63cc7108e1f46443099ac35742f8cfe5c48a6047ddc9bef9b5"
+        },
+        "code": {
+          "lm.py": "db8e4d5120f996aab75d2d1c5de40843f2334281444f829f8d9458fca7196889",
+          "survey/scale_run.py": "00c4d8843c6857d15251632ad5cdc63891a22783fc9cfde55fcce28c62e1c46d",
+          "survey/token_losses.py": "58fc442e51081662f67bc0340437b5181a8cab46d7dd6480d03daeb2fa89f11f",
+          "survey/tokenizers.py": "7051d8f0e815fc35e19b94fb73bed47e562bec552747c3d545c5815407dfb281"
+        },
+        "python": "3.12.3",
+        "numpy": "1.26.4",
+        "torch": "2.5.1+cu124"
+      },
+      "synthetic": false,
+      "cell": {
+        "grid": "vocab_sweep",
+        "vocab_size": 32768,
+        "model": "xs",
+        "data_multiplier": 1,
+        "rule": "information",
+        "model_seed": 0
+      },
+      "model": {
+        "layers": 2,
+        "heads": 4,
+        "width": 128,
+        "context": 128
+      },
+      "train_bytes_actual": 8384809,
+      "dev_documents": 1382,
+      "metrics": {
+        "bpb": 2.1521104913087896,
+        "bytes": 4194251,
+        "loss_cv": 0.5062369517461074,
+        "tokens": 942147
+      },
+      "train": {
+        "train_bytes": 8384809,
+        "train_flops": 50909941039104,
+        "train_seconds": 6.969421287998557,
+        "device": "cuda",
+        "torch": "2.5.1+cu124",
+        "device_name": "NVIDIA GeForce RTX 4090",
+        "peak_memory_bytes": 627935232,
+        "history": [
+          {
+            "step": 0,
+            "train_tokens": 0,
+            "train_bytes": 0,
+            "train_flops": 0,
+            "seconds": 0.7129847489995882,
+            "train_loss": null,
+            "compute_comparison": false,
+            "val_bpb": 3.378056506080641,
+            "val_loss": 10.42384915778388,
+            "val_loss_cv": 0.02147762171145767,
+            "val_tokens": 942147,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 896,
+            "train_tokens": 916130,
+            "train_bytes": 4192759,
+            "train_flops": 25442547400704,
+            "seconds": 3.8396935050041066,
+            "train_loss": 7.1538519859313965,
+            "compute_comparison": false,
+            "val_bpb": 2.1935855893506377,
+            "val_loss": 6.768864066341244,
+            "val_loss_cv": 0.4988726625537205,
+            "val_tokens": 942147,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 1793,
+            "train_tokens": 1833110,
+            "train_bytes": 8384809,
+            "train_flops": 50909941039104,
+            "seconds": 6.969421287998557,
+            "train_loss": 6.6507792472839355,
+            "compute_comparison": false,
+            "val_bpb": 2.1521104913087887,
+            "val_loss": 6.640882143891363,
+            "val_loss_cv": 0.5062369517461089,
+            "val_tokens": 942147,
+            "val_bytes": 4194251
+          }
+        ],
+        "checkpoint_sha256": "4d1f4ca3f23a0c6ed73e58f048225ab3a08b275fabce7a4148c863f4f7ad7973"
+      },
+      "wall_seconds": 11.42578573100036
+    },
+    "outputs/scale_dolma_gpu_v1/vocab_sweep__v32768__xs__x1__information__s1/result.json": {
+      "signature": "254ade66b397ba78106c92c10dbfc86b77976e04fd2acf715e8b9cfa315966f2",
+      "provenance": {
+        "inputs": {
+          "train": "6aff404e4e93905a625814768dcd7abaa185d902a2daa9f4dbb44ab52b9c8c90",
+          "dev": "1f1f8e8aad17374cf77421f715ca883dfab9274bb7f532c5f0e585a2df7c47c6",
+          "tokenizer": "68afa6c7a183db63cc7108e1f46443099ac35742f8cfe5c48a6047ddc9bef9b5"
+        },
+        "code": {
+          "lm.py": "db8e4d5120f996aab75d2d1c5de40843f2334281444f829f8d9458fca7196889",
+          "survey/scale_run.py": "00c4d8843c6857d15251632ad5cdc63891a22783fc9cfde55fcce28c62e1c46d",
+          "survey/token_losses.py": "58fc442e51081662f67bc0340437b5181a8cab46d7dd6480d03daeb2fa89f11f",
+          "survey/tokenizers.py": "7051d8f0e815fc35e19b94fb73bed47e562bec552747c3d545c5815407dfb281"
+        },
+        "python": "3.12.3",
+        "numpy": "1.26.4",
+        "torch": "2.5.1+cu124"
+      },
+      "synthetic": false,
+      "cell": {
+        "grid": "vocab_sweep",
+        "vocab_size": 32768,
+        "model": "xs",
+        "data_multiplier": 1,
+        "rule": "information",
+        "model_seed": 1
+      },
+      "model": {
+        "layers": 2,
+        "heads": 4,
+        "width": 128,
+        "context": 128
+      },
+      "train_bytes_actual": 8384809,
+      "dev_documents": 1382,
+      "metrics": {
+        "bpb": 2.1525367396123296,
+        "bytes": 4194251,
+        "loss_cv": 0.5075292039363841,
+        "tokens": 942147
+      },
+      "train": {
+        "train_bytes": 8384809,
+        "train_flops": 50909941039104,
+        "train_seconds": 6.971518023994577,
+        "device": "cuda",
+        "torch": "2.5.1+cu124",
+        "device_name": "NVIDIA GeForce RTX 4090",
+        "peak_memory_bytes": 627935232,
+        "history": [
+          {
+            "step": 0,
+            "train_tokens": 0,
+            "train_bytes": 0,
+            "train_flops": 0,
+            "seconds": 0.7160366849930142,
+            "train_loss": null,
+            "compute_comparison": false,
+            "val_bpb": 3.3761402239604,
+            "val_loss": 10.417935983824478,
+            "val_loss_cv": 0.02191837644172488,
+            "val_tokens": 942147,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 896,
+            "train_tokens": 916130,
+            "train_bytes": 4192759,
+            "train_flops": 25442547400704,
+            "seconds": 3.840192681993358,
+            "train_loss": 7.143087387084961,
+            "compute_comparison": false,
+            "val_bpb": 2.192647555956624,
+            "val_loss": 6.765969526659459,
+            "val_loss_cv": 0.5043085666147827,
+            "val_tokens": 942147,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 1793,
+            "train_tokens": 1833110,
+            "train_bytes": 8384809,
+            "train_flops": 50909941039104,
+            "seconds": 6.971518023994577,
+            "train_loss": 6.651124954223633,
+            "compute_comparison": false,
+            "val_bpb": 2.15253673961233,
+            "val_loss": 6.642197441019127,
+            "val_loss_cv": 0.5075292039363831,
+            "val_tokens": 942147,
+            "val_bytes": 4194251
+          }
+        ],
+        "checkpoint_sha256": "2799edb6e2971f8707ffcef5e7a2c5f534b713ace62310796bcbde3fa0f2e5df"
+      },
+      "wall_seconds": 11.451503497002705
+    },
+    "outputs/scale_dolma_gpu_v1/vocab_sweep__v32768__xs__x1__information__s2/result.json": {
+      "signature": "2414e6d580c83330d5503bde9966a1afb62bb1c1ff9574ba280a0c3105ddb1f5",
+      "provenance": {
+        "inputs": {
+          "train": "6aff404e4e93905a625814768dcd7abaa185d902a2daa9f4dbb44ab52b9c8c90",
+          "dev": "1f1f8e8aad17374cf77421f715ca883dfab9274bb7f532c5f0e585a2df7c47c6",
+          "tokenizer": "68afa6c7a183db63cc7108e1f46443099ac35742f8cfe5c48a6047ddc9bef9b5"
+        },
+        "code": {
+          "lm.py": "db8e4d5120f996aab75d2d1c5de40843f2334281444f829f8d9458fca7196889",
+          "survey/scale_run.py": "00c4d8843c6857d15251632ad5cdc63891a22783fc9cfde55fcce28c62e1c46d",
+          "survey/token_losses.py": "58fc442e51081662f67bc0340437b5181a8cab46d7dd6480d03daeb2fa89f11f",
+          "survey/tokenizers.py": "7051d8f0e815fc35e19b94fb73bed47e562bec552747c3d545c5815407dfb281"
+        },
+        "python": "3.12.3",
+        "numpy": "1.26.4",
+        "torch": "2.5.1+cu124"
+      },
+      "synthetic": false,
+      "cell": {
+        "grid": "vocab_sweep",
+        "vocab_size": 32768,
+        "model": "xs",
+        "data_multiplier": 1,
+        "rule": "information",
+        "model_seed": 2
+      },
+      "model": {
+        "layers": 2,
+        "heads": 4,
+        "width": 128,
+        "context": 128
+      },
+      "train_bytes_actual": 8384809,
+      "dev_documents": 1382,
+      "metrics": {
+        "bpb": 2.155280183885215,
+        "bytes": 4194251,
+        "loss_cv": 0.5049592090084469,
+        "tokens": 942147
+      },
+      "train": {
+        "train_bytes": 8384809,
+        "train_flops": 50909941039104,
+        "train_seconds": 6.972129459005373,
+        "device": "cuda",
+        "torch": "2.5.1+cu124",
+        "device_name": "NVIDIA GeForce RTX 4090",
+        "peak_memory_bytes": 627935232,
+        "history": [
+          {
+            "step": 0,
+            "train_tokens": 0,
+            "train_bytes": 0,
+            "train_flops": 0,
+            "seconds": 0.7180196570043336,
+            "train_loss": null,
+            "compute_comparison": false,
+            "val_bpb": 3.3790356013569554,
+            "val_loss": 10.42687040430626,
+            "val_loss_cv": 0.02184859436665025,
+            "val_tokens": 942147,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 896,
+            "train_tokens": 916130,
+            "train_bytes": 4192759,
+            "train_flops": 25442547400704,
+            "seconds": 3.8421671300020535,
+            "train_loss": 7.1577467918396,
+            "compute_comparison": false,
+            "val_bpb": 2.1983909899047083,
+            "val_loss": 6.783692347167275,
+            "val_loss_cv": 0.49941862916559293,
+            "val_tokens": 942147,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 1793,
+            "train_tokens": 1833110,
+            "train_bytes": 8384809,
+            "train_flops": 50909941039104,
+            "seconds": 6.972129459005373,
+            "train_loss": 6.6655802726745605,
+            "compute_comparison": false,
+            "val_bpb": 2.155280183885215,
+            "val_loss": 6.650663033356573,
+            "val_loss_cv": 0.5049592090084465,
+            "val_tokens": 942147,
+            "val_bytes": 4194251
+          }
+        ],
+        "checkpoint_sha256": "f1f413551016447cc234e5e09d848980ff4ebd9b21ada873ebefc8034b7ec90c"
+      },
+      "wall_seconds": 11.439151965001656
+    },
+    "outputs/scale_dolma_gpu_v1/vocab_sweep__v512__xs__x1__bpe__s1/result.json": {
+      "signature": "ebb18b96149e309f2ebd5e6d12317a634b7d1b73dc2a7e1c085ab07e1dbbd98a",
+      "provenance": {
+        "inputs": {
+          "train": "6aff404e4e93905a625814768dcd7abaa185d902a2daa9f4dbb44ab52b9c8c90",
+          "dev": "1f1f8e8aad17374cf77421f715ca883dfab9274bb7f532c5f0e585a2df7c47c6",
+          "tokenizer": "f9707023c9df5ed032ec41f07c06cec0421a1f58267b747f36126934a89f13a5"
+        },
+        "code": {
+          "lm.py": "db8e4d5120f996aab75d2d1c5de40843f2334281444f829f8d9458fca7196889",
+          "survey/scale_run.py": "00c4d8843c6857d15251632ad5cdc63891a22783fc9cfde55fcce28c62e1c46d",
+          "survey/token_losses.py": "58fc442e51081662f67bc0340437b5181a8cab46d7dd6480d03daeb2fa89f11f",
+          "survey/tokenizers.py": "7051d8f0e815fc35e19b94fb73bed47e562bec552747c3d545c5815407dfb281"
+        },
+        "python": "3.12.3",
+        "numpy": "1.26.4",
+        "torch": "2.5.1+cu124"
+      },
+      "synthetic": false,
+      "cell": {
+        "grid": "vocab_sweep",
+        "vocab_size": 512,
+        "model": "xs",
+        "data_multiplier": 1,
+        "rule": "bpe",
+        "model_seed": 1,
+        "also_in": "diagonal"
+      },
+      "model": {
+        "layers": 2,
+        "heads": 4,
+        "width": 128,
+        "context": 128
+      },
+      "train_bytes_actual": 8384809,
+      "dev_documents": 1382,
+      "metrics": {
+        "bpb": 2.493303566562043,
+        "bytes": 4194251,
+        "loss_cv": 0.5191556546915338,
+        "tokens": 2056803
+      },
+      "train": {
+        "train_bytes": 8384809,
+        "train_flops": 12151298260992,
+        "train_seconds": 6.791688794997754,
+        "device": "cuda",
+        "torch": "2.5.1+cu124",
+        "device_name": "NVIDIA GeForce RTX 4090",
+        "peak_memory_bytes": 50488320,
+        "history": [
+          {
+            "step": 0,
+            "train_tokens": 0,
+            "train_bytes": 0,
+            "train_flops": 0,
+            "seconds": 0.6574425739963772,
+            "train_loss": null,
+            "compute_comparison": false,
+            "val_bpb": 4.4323300800275165,
+            "val_loss": 6.2649740430789125,
+            "val_loss_cv": 0.03702556894716402,
+            "val_tokens": 2056803,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 2006,
+            "train_tokens": 2052769,
+            "train_bytes": 4194554,
+            "train_flops": 6075270561792,
+            "seconds": 3.748880539998936,
+            "train_loss": 4.169467449188232,
+            "compute_comparison": false,
+            "val_bpb": 2.746284725956139,
+            "val_loss": 3.881796304058763,
+            "val_loss_cv": 0.4325809007361215,
+            "val_tokens": 2056803,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 4013,
+            "train_tokens": 4105766,
+            "train_bytes": 8384809,
+            "train_flops": 12151298260992,
+            "seconds": 6.791688794997754,
+            "train_loss": 3.6283788681030273,
+            "compute_comparison": false,
+            "val_bpb": 2.493303566562044,
+            "val_loss": 3.5242145426881897,
+            "val_loss_cv": 0.519155654691536,
+            "val_tokens": 2056803,
+            "val_bytes": 4194251
+          }
+        ],
+        "checkpoint_sha256": "33e2dd427c47ea5e2724704e314741c94b863a53f2d4a54d296f4dc605e69daf"
+      },
+      "wall_seconds": 11.41716605500551
+    },
+    "outputs/scale_dolma_gpu_v1/vocab_sweep__v512__xs__x1__bpe__s2/result.json": {
+      "signature": "3ee21b09e2f5a0e1fa9a8984ba9e2a748699d3ca3a0b865fb3a05ac4a61a294d",
+      "provenance": {
+        "inputs": {
+          "train": "6aff404e4e93905a625814768dcd7abaa185d902a2daa9f4dbb44ab52b9c8c90",
+          "dev": "1f1f8e8aad17374cf77421f715ca883dfab9274bb7f532c5f0e585a2df7c47c6",
+          "tokenizer": "f9707023c9df5ed032ec41f07c06cec0421a1f58267b747f36126934a89f13a5"
+        },
+        "code": {
+          "lm.py": "db8e4d5120f996aab75d2d1c5de40843f2334281444f829f8d9458fca7196889",
+          "survey/scale_run.py": "00c4d8843c6857d15251632ad5cdc63891a22783fc9cfde55fcce28c62e1c46d",
+          "survey/token_losses.py": "58fc442e51081662f67bc0340437b5181a8cab46d7dd6480d03daeb2fa89f11f",
+          "survey/tokenizers.py": "7051d8f0e815fc35e19b94fb73bed47e562bec552747c3d545c5815407dfb281"
+        },
+        "python": "3.12.3",
+        "numpy": "1.26.4",
+        "torch": "2.5.1+cu124"
+      },
+      "synthetic": false,
+      "cell": {
+        "grid": "vocab_sweep",
+        "vocab_size": 512,
+        "model": "xs",
+        "data_multiplier": 1,
+        "rule": "bpe",
+        "model_seed": 2,
+        "also_in": "diagonal"
+      },
+      "model": {
+        "layers": 2,
+        "heads": 4,
+        "width": 128,
+        "context": 128
+      },
+      "train_bytes_actual": 8384809,
+      "dev_documents": 1382,
+      "metrics": {
+        "bpb": 2.495924666099527,
+        "bytes": 4194251,
+        "loss_cv": 0.5160796437279721,
+        "tokens": 2056803
+      },
+      "train": {
+        "train_bytes": 8384809,
+        "train_flops": 12151298260992,
+        "train_seconds": 6.785335896005563,
+        "device": "cuda",
+        "torch": "2.5.1+cu124",
+        "device_name": "NVIDIA GeForce RTX 4090",
+        "peak_memory_bytes": 50488320,
+        "history": [
+          {
+            "step": 0,
+            "train_tokens": 0,
+            "train_bytes": 0,
+            "train_flops": 0,
+            "seconds": 0.546582519004005,
+            "train_loss": null,
+            "compute_comparison": false,
+            "val_bpb": 4.436777042249617,
+            "val_loss": 6.271259699243727,
+            "val_loss_cv": 0.03648769710389635,
+            "val_tokens": 2056803,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 2006,
+            "train_tokens": 2052769,
+            "train_bytes": 4194554,
+            "train_flops": 6075270561792,
+            "seconds": 3.6580884350041742,
+            "train_loss": 4.166510105133057,
+            "compute_comparison": false,
+            "val_bpb": 2.7447074870373522,
+            "val_loss": 3.8795669211591326,
+            "val_loss_cv": 0.42862335463101775,
+            "val_tokens": 2056803,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 4013,
+            "train_tokens": 4105766,
+            "train_bytes": 8384809,
+            "train_flops": 12151298260992,
+            "seconds": 6.785335896005563,
+            "train_loss": 3.6341137886047363,
+            "compute_comparison": false,
+            "val_bpb": 2.495924666099527,
+            "val_loss": 3.527919393245384,
+            "val_loss_cv": 0.5160796437279698,
+            "val_tokens": 2056803,
+            "val_bytes": 4194251
+          }
+        ],
+        "checkpoint_sha256": "95cb5f8441a82c63be42852d2f019c1df816af657ff02aabb0342aa577bd5b1f"
+      },
+      "wall_seconds": 10.957143992003694
+    },
+    "outputs/scale_dolma_gpu_v1/vocab_sweep__v512__xs__x1__information__s1/result.json": {
+      "signature": "631f622f36c8492b51e398b6640d4528ec8c1a1664c8d02d03b07937d47c059b",
+      "provenance": {
+        "inputs": {
+          "train": "6aff404e4e93905a625814768dcd7abaa185d902a2daa9f4dbb44ab52b9c8c90",
+          "dev": "1f1f8e8aad17374cf77421f715ca883dfab9274bb7f532c5f0e585a2df7c47c6",
+          "tokenizer": "a310d70d83876ece6b9ebb9a102f531d759a06fa4a6a55f442977f6539f3f0f5"
+        },
+        "code": {
+          "lm.py": "db8e4d5120f996aab75d2d1c5de40843f2334281444f829f8d9458fca7196889",
+          "survey/scale_run.py": "00c4d8843c6857d15251632ad5cdc63891a22783fc9cfde55fcce28c62e1c46d",
+          "survey/token_losses.py": "58fc442e51081662f67bc0340437b5181a8cab46d7dd6480d03daeb2fa89f11f",
+          "survey/tokenizers.py": "7051d8f0e815fc35e19b94fb73bed47e562bec552747c3d545c5815407dfb281"
+        },
+        "python": "3.12.3",
+        "numpy": "1.26.4",
+        "torch": "2.5.1+cu124"
+      },
+      "synthetic": false,
+      "cell": {
+        "grid": "vocab_sweep",
+        "vocab_size": 512,
+        "model": "xs",
+        "data_multiplier": 1,
+        "rule": "information",
+        "model_seed": 1,
+        "also_in": "diagonal"
+      },
+      "model": {
+        "layers": 2,
+        "heads": 4,
+        "width": 128,
+        "context": 128
+      },
+      "train_bytes_actual": 8384809,
+      "dev_documents": 1382,
+      "metrics": {
+        "bpb": 2.4939952717171816,
+        "bytes": 4194251,
+        "loss_cv": 0.51496161866787,
+        "tokens": 2058386
+      },
+      "train": {
+        "train_bytes": 8384809,
+        "train_flops": 12163412459520,
+        "train_seconds": 6.743502928002272,
+        "device": "cuda",
+        "torch": "2.5.1+cu124",
+        "device_name": "NVIDIA GeForce RTX 4090",
+        "peak_memory_bytes": 50489856,
+        "history": [
+          {
+            "step": 0,
+            "train_tokens": 0,
+            "train_bytes": 0,
+            "train_flops": 0,
+            "seconds": 0.5479094830006943,
+            "train_loss": null,
+            "compute_comparison": false,
+            "val_bpb": 4.434057430016355,
+            "val_loss": 6.262595653127148,
+            "val_loss_cv": 0.037182435810605305,
+            "val_tokens": 2058386,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 2007,
+            "train_tokens": 2053793,
+            "train_bytes": 4193108,
+            "train_flops": 6078299111424,
+            "seconds": 3.633289641002193,
+            "train_loss": 4.166050910949707,
+            "compute_comparison": false,
+            "val_bpb": 2.7432653713571016,
+            "val_loss": 3.874546521146851,
+            "val_loss_cv": 0.4342557400585533,
+            "val_tokens": 2058386,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 4017,
+            "train_tokens": 4109853,
+            "train_bytes": 8384809,
+            "train_flops": 12163412459520,
+            "seconds": 6.743502928002272,
+            "train_loss": 3.624950408935547,
+            "compute_comparison": false,
+            "val_bpb": 2.4939952717171816,
+            "val_loss": 3.5224812023957184,
+            "val_loss_cv": 0.514961618667872,
+            "val_tokens": 2058386,
+            "val_bytes": 4194251
+          }
+        ],
+        "checkpoint_sha256": "bdd997c48b801fbb02e07d9c9b7c1bf355519c8ae96b4ea80e06f97efe68ee89"
+      },
+      "wall_seconds": 10.921033051999984
+    },
+    "outputs/scale_dolma_gpu_v1/vocab_sweep__v512__xs__x1__information__s2/result.json": {
+      "signature": "8a2d325fd701ce2b214853cf81551ede5b09f89e9f5e2dc991defc24187c97f2",
+      "provenance": {
+        "inputs": {
+          "train": "6aff404e4e93905a625814768dcd7abaa185d902a2daa9f4dbb44ab52b9c8c90",
+          "dev": "1f1f8e8aad17374cf77421f715ca883dfab9274bb7f532c5f0e585a2df7c47c6",
+          "tokenizer": "a310d70d83876ece6b9ebb9a102f531d759a06fa4a6a55f442977f6539f3f0f5"
+        },
+        "code": {
+          "lm.py": "db8e4d5120f996aab75d2d1c5de40843f2334281444f829f8d9458fca7196889",
+          "survey/scale_run.py": "00c4d8843c6857d15251632ad5cdc63891a22783fc9cfde55fcce28c62e1c46d",
+          "survey/token_losses.py": "58fc442e51081662f67bc0340437b5181a8cab46d7dd6480d03daeb2fa89f11f",
+          "survey/tokenizers.py": "7051d8f0e815fc35e19b94fb73bed47e562bec552747c3d545c5815407dfb281"
+        },
+        "python": "3.12.3",
+        "numpy": "1.26.4",
+        "torch": "2.5.1+cu124"
+      },
+      "synthetic": false,
+      "cell": {
+        "grid": "vocab_sweep",
+        "vocab_size": 512,
+        "model": "xs",
+        "data_multiplier": 1,
+        "rule": "information",
+        "model_seed": 2,
+        "also_in": "diagonal"
+      },
+      "model": {
+        "layers": 2,
+        "heads": 4,
+        "width": 128,
+        "context": 128
+      },
+      "train_bytes_actual": 8384809,
+      "dev_documents": 1382,
+      "metrics": {
+        "bpb": 2.5023742946534426,
+        "bytes": 4194251,
+        "loss_cv": 0.5125661767344052,
+        "tokens": 2058386
+      },
+      "train": {
+        "train_bytes": 8384809,
+        "train_flops": 12163412459520,
+        "train_seconds": 6.836027066005045,
+        "device": "cuda",
+        "torch": "2.5.1+cu124",
+        "device_name": "NVIDIA GeForce RTX 4090",
+        "peak_memory_bytes": 50489856,
+        "history": [
+          {
+            "step": 0,
+            "train_tokens": 0,
+            "train_bytes": 0,
+            "train_flops": 0,
+            "seconds": 0.5480857770016883,
+            "train_loss": null,
+            "compute_comparison": false,
+            "val_bpb": 4.439823758185959,
+            "val_loss": 6.270739927823501,
+            "val_loss_cv": 0.036445191353041036,
+            "val_tokens": 2058386,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 2007,
+            "train_tokens": 2053793,
+            "train_bytes": 4193108,
+            "train_flops": 6078299111424,
+            "seconds": 3.621125707999454,
+            "train_loss": 4.1662278175354,
+            "compute_comparison": false,
+            "val_bpb": 2.755467166986666,
+            "val_loss": 3.8917801527531455,
+            "val_loss_cv": 0.4275795798726716,
+            "val_tokens": 2058386,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 4017,
+            "train_tokens": 4109853,
+            "train_bytes": 8384809,
+            "train_flops": 12163412459520,
+            "seconds": 6.836027066005045,
+            "train_loss": 3.641204357147217,
+            "compute_comparison": false,
+            "val_bpb": 2.502374294653443,
+            "val_loss": 3.5343156076659024,
+            "val_loss_cv": 0.5125661767344023,
+            "val_tokens": 2058386,
+            "val_bytes": 4194251
+          }
+        ],
+        "checkpoint_sha256": "4597c56dca2ef263f3aff1fa016ecc90260cb82e39bb6024a8326c2efa47e349"
+      },
+      "wall_seconds": 11.021652350995282
+    },
+    "outputs/scale_dolma_gpu_v1/vocab_sweep__v8192__xs__x1__bpe__s0/result.json": {
+      "signature": "6f215f6bb1256d04794cdcfd6a1c49e070e3af2fdaaee601f389d324280b367a",
+      "provenance": {
+        "inputs": {
+          "train": "6aff404e4e93905a625814768dcd7abaa185d902a2daa9f4dbb44ab52b9c8c90",
+          "dev": "1f1f8e8aad17374cf77421f715ca883dfab9274bb7f532c5f0e585a2df7c47c6",
+          "tokenizer": "fe7928c2001d859fd8fd8aabf102d2d18382bb5cc5182e92fe9b64d26f43888a"
+        },
+        "code": {
+          "lm.py": "db8e4d5120f996aab75d2d1c5de40843f2334281444f829f8d9458fca7196889",
+          "survey/scale_run.py": "00c4d8843c6857d15251632ad5cdc63891a22783fc9cfde55fcce28c62e1c46d",
+          "survey/token_losses.py": "58fc442e51081662f67bc0340437b5181a8cab46d7dd6480d03daeb2fa89f11f",
+          "survey/tokenizers.py": "7051d8f0e815fc35e19b94fb73bed47e562bec552747c3d545c5815407dfb281"
+        },
+        "python": "3.12.3",
+        "numpy": "1.26.4",
+        "torch": "2.5.1+cu124"
+      },
+      "synthetic": false,
+      "cell": {
+        "grid": "vocab_sweep",
+        "vocab_size": 8192,
+        "model": "xs",
+        "data_multiplier": 1,
+        "rule": "bpe",
+        "model_seed": 0,
+        "also_in": "data_x2_x4"
+      },
+      "model": {
+        "layers": 2,
+        "heads": 4,
+        "width": 128,
+        "context": 128
+      },
+      "train_bytes_actual": 8384809,
+      "dev_documents": 1382,
+      "metrics": {
+        "bpb": 2.255995473608118,
+        "bytes": 4194251,
+        "loss_cv": 0.44950511851013175,
+        "tokens": 1083061
+      },
+      "train": {
+        "train_bytes": 8384809,
+        "train_flops": 18926774550528,
+        "train_seconds": 4.108660010002495,
+        "device": "cuda",
+        "torch": "2.5.1+cu124",
+        "device_name": "NVIDIA GeForce RTX 4090",
+        "peak_memory_bytes": 187625472,
+        "history": [
+          {
+            "step": 0,
+            "train_tokens": 0,
+            "train_bytes": 0,
+            "train_flops": 0,
+            "seconds": 0.3996376200011582,
+            "train_loss": null,
+            "compute_comparison": false,
+            "val_bpb": 3.36646429426614,
+            "val_loss": 9.0365149781684,
+            "val_loss_cv": 0.024868728396011838,
+            "val_tokens": 1083061,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 1042,
+            "train_tokens": 1065634,
+            "train_bytes": 4192494,
+            "train_flops": 9449217982464,
+            "seconds": 2.249927024997305,
+            "train_loss": 6.615261077880859,
+            "compute_comparison": false,
+            "val_bpb": 2.3173375807345526,
+            "val_loss": 6.220370670037121,
+            "val_loss_cv": 0.44022696956345436,
+            "val_tokens": 1083061,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 2088,
+            "train_tokens": 2134406,
+            "train_bytes": 8384809,
+            "train_flops": 18926774550528,
+            "seconds": 4.108660010002495,
+            "train_loss": 6.105934143066406,
+            "compute_comparison": false,
+            "val_bpb": 2.255995473608118,
+            "val_loss": 6.055711603019963,
+            "val_loss_cv": 0.44950511851013303,
+            "val_tokens": 1083061,
+            "val_bytes": 4194251
+          }
+        ],
+        "checkpoint_sha256": "ea4c2cd367e0a5924b083a301ab1574a40cc26773a05c95d92c01f3f734509ba"
+      },
+      "wall_seconds": 7.568551178999769
+    },
+    "outputs/scale_dolma_gpu_v1/vocab_sweep__v8192__xs__x1__bpe__s1/result.json": {
+      "signature": "2672fb065266ec0c6c805db7956e5ffffb005d24e0c21f484658b6e3055de72c",
+      "provenance": {
+        "inputs": {
+          "train": "6aff404e4e93905a625814768dcd7abaa185d902a2daa9f4dbb44ab52b9c8c90",
+          "dev": "1f1f8e8aad17374cf77421f715ca883dfab9274bb7f532c5f0e585a2df7c47c6",
+          "tokenizer": "fe7928c2001d859fd8fd8aabf102d2d18382bb5cc5182e92fe9b64d26f43888a"
+        },
+        "code": {
+          "lm.py": "db8e4d5120f996aab75d2d1c5de40843f2334281444f829f8d9458fca7196889",
+          "survey/scale_run.py": "00c4d8843c6857d15251632ad5cdc63891a22783fc9cfde55fcce28c62e1c46d",
+          "survey/token_losses.py": "58fc442e51081662f67bc0340437b5181a8cab46d7dd6480d03daeb2fa89f11f",
+          "survey/tokenizers.py": "7051d8f0e815fc35e19b94fb73bed47e562bec552747c3d545c5815407dfb281"
+        },
+        "python": "3.12.3",
+        "numpy": "1.26.4",
+        "torch": "2.5.1+cu124"
+      },
+      "synthetic": false,
+      "cell": {
+        "grid": "vocab_sweep",
+        "vocab_size": 8192,
+        "model": "xs",
+        "data_multiplier": 1,
+        "rule": "bpe",
+        "model_seed": 1,
+        "also_in": "data_x2_x4"
+      },
+      "model": {
+        "layers": 2,
+        "heads": 4,
+        "width": 128,
+        "context": 128
+      },
+      "train_bytes_actual": 8384809,
+      "dev_documents": 1382,
+      "metrics": {
+        "bpb": 2.2657236225687543,
+        "bytes": 4194251,
+        "loss_cv": 0.4514151492417656,
+        "tokens": 1083061
+      },
+      "train": {
+        "train_bytes": 8384809,
+        "train_flops": 18926774550528,
+        "train_seconds": 4.126298928000324,
+        "device": "cuda",
+        "torch": "2.5.1+cu124",
+        "device_name": "NVIDIA GeForce RTX 4090",
+        "peak_memory_bytes": 187625472,
+        "history": [
+          {
+            "step": 0,
+            "train_tokens": 0,
+            "train_bytes": 0,
+            "train_flops": 0,
+            "seconds": 0.3993006210002932,
+            "train_loss": null,
+            "compute_comparison": false,
+            "val_bpb": 3.3652779054331527,
+            "val_loss": 9.033330384623927,
+            "val_loss_cv": 0.02525489393320974,
+            "val_tokens": 1083061,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 1042,
+            "train_tokens": 1065634,
+            "train_bytes": 4192494,
+            "train_flops": 9449217982464,
+            "seconds": 2.2675792049994925,
+            "train_loss": 6.611116409301758,
+            "compute_comparison": false,
+            "val_bpb": 2.3187214405747274,
+            "val_loss": 6.224085330012788,
+            "val_loss_cv": 0.4422587838712623,
+            "val_tokens": 1083061,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 2088,
+            "train_tokens": 2134406,
+            "train_bytes": 8384809,
+            "train_flops": 18926774550528,
+            "seconds": 4.126298928000324,
+            "train_loss": 6.1082539558410645,
+            "compute_comparison": false,
+            "val_bpb": 2.265723622568754,
+            "val_loss": 6.081824627281758,
+            "val_loss_cv": 0.4514151492417653,
+            "val_tokens": 1083061,
+            "val_bytes": 4194251
+          }
+        ],
+        "checkpoint_sha256": "11b887885a854962424822e9f93794052e1665a9f6d8b43330c001b9280a024f"
+      },
+      "wall_seconds": 7.649994368999614
+    },
+    "outputs/scale_dolma_gpu_v1/vocab_sweep__v8192__xs__x1__bpe__s2/result.json": {
+      "signature": "5371bc0349be7c5c5376f952c2f25a2cdc9c06b1c5156bcadd2def95fef32abc",
+      "provenance": {
+        "inputs": {
+          "train": "6aff404e4e93905a625814768dcd7abaa185d902a2daa9f4dbb44ab52b9c8c90",
+          "dev": "1f1f8e8aad17374cf77421f715ca883dfab9274bb7f532c5f0e585a2df7c47c6",
+          "tokenizer": "fe7928c2001d859fd8fd8aabf102d2d18382bb5cc5182e92fe9b64d26f43888a"
+        },
+        "code": {
+          "lm.py": "db8e4d5120f996aab75d2d1c5de40843f2334281444f829f8d9458fca7196889",
+          "survey/scale_run.py": "00c4d8843c6857d15251632ad5cdc63891a22783fc9cfde55fcce28c62e1c46d",
+          "survey/token_losses.py": "58fc442e51081662f67bc0340437b5181a8cab46d7dd6480d03daeb2fa89f11f",
+          "survey/tokenizers.py": "7051d8f0e815fc35e19b94fb73bed47e562bec552747c3d545c5815407dfb281"
+        },
+        "python": "3.12.3",
+        "numpy": "1.26.4",
+        "torch": "2.5.1+cu124"
+      },
+      "synthetic": false,
+      "cell": {
+        "grid": "vocab_sweep",
+        "vocab_size": 8192,
+        "model": "xs",
+        "data_multiplier": 1,
+        "rule": "bpe",
+        "model_seed": 2,
+        "also_in": "data_x2_x4"
+      },
+      "model": {
+        "layers": 2,
+        "heads": 4,
+        "width": 128,
+        "context": 128
+      },
+      "train_bytes_actual": 8384809,
+      "dev_documents": 1382,
+      "metrics": {
+        "bpb": 2.2682356981091236,
+        "bytes": 4194251,
+        "loss_cv": 0.4499165613377243,
+        "tokens": 1083061
+      },
+      "train": {
+        "train_bytes": 8384809,
+        "train_flops": 18926774550528,
+        "train_seconds": 4.09782683999947,
+        "device": "cuda",
+        "torch": "2.5.1+cu124",
+        "device_name": "NVIDIA GeForce RTX 4090",
+        "peak_memory_bytes": 187625472,
+        "history": [
+          {
+            "step": 0,
+            "train_tokens": 0,
+            "train_bytes": 0,
+            "train_flops": 0,
+            "seconds": 0.39855412500037346,
+            "train_loss": null,
+            "compute_comparison": false,
+            "val_bpb": 3.3679183054416684,
+            "val_loss": 9.040417943599659,
+            "val_loss_cv": 0.02522840860598983,
+            "val_tokens": 1083061,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 1042,
+            "train_tokens": 1065634,
+            "train_bytes": 4192494,
+            "train_flops": 9449217982464,
+            "seconds": 2.2470960810023826,
+            "train_loss": 6.628249168395996,
+            "compute_comparison": false,
+            "val_bpb": 2.3254582942093327,
+            "val_loss": 6.242168895871047,
+            "val_loss_cv": 0.4423630463096634,
+            "val_tokens": 1083061,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 2088,
+            "train_tokens": 2134406,
+            "train_bytes": 8384809,
+            "train_flops": 18926774550528,
+            "seconds": 4.09782683999947,
+            "train_loss": 6.116093158721924,
+            "compute_comparison": false,
+            "val_bpb": 2.268235698109123,
+            "val_loss": 6.088567728132554,
+            "val_loss_cv": 0.4499165613377212,
+            "val_tokens": 1083061,
+            "val_bytes": 4194251
+          }
+        ],
+        "checkpoint_sha256": "632a923e5e19ba82944e6ddd90902ed2cb956748084d8f29cf6dbc3d96d05270"
+      },
+      "wall_seconds": 7.553375039002276
+    },
+    "outputs/scale_dolma_gpu_v1/vocab_sweep__v8192__xs__x1__information__s0/result.json": {
+      "signature": "624646d47ef675160c313fe8724f006cb3e158bfff55b95dfac0f457d44b6653",
+      "provenance": {
+        "inputs": {
+          "train": "6aff404e4e93905a625814768dcd7abaa185d902a2daa9f4dbb44ab52b9c8c90",
+          "dev": "1f1f8e8aad17374cf77421f715ca883dfab9274bb7f532c5f0e585a2df7c47c6",
+          "tokenizer": "de725471b2c712aa8754deb7751d09147e93d0a815e42fd9b47f9ec6e1deda33"
+        },
+        "code": {
+          "lm.py": "db8e4d5120f996aab75d2d1c5de40843f2334281444f829f8d9458fca7196889",
+          "survey/scale_run.py": "00c4d8843c6857d15251632ad5cdc63891a22783fc9cfde55fcce28c62e1c46d",
+          "survey/token_losses.py": "58fc442e51081662f67bc0340437b5181a8cab46d7dd6480d03daeb2fa89f11f",
+          "survey/tokenizers.py": "7051d8f0e815fc35e19b94fb73bed47e562bec552747c3d545c5815407dfb281"
+        },
+        "python": "3.12.3",
+        "numpy": "1.26.4",
+        "torch": "2.5.1+cu124"
+      },
+      "synthetic": false,
+      "cell": {
+        "grid": "vocab_sweep",
+        "vocab_size": 8192,
+        "model": "xs",
+        "data_multiplier": 1,
+        "rule": "information",
+        "model_seed": 0,
+        "also_in": "data_x2_x4"
+      },
+      "model": {
+        "layers": 2,
+        "heads": 4,
+        "width": 128,
+        "context": 128
+      },
+      "train_bytes_actual": 8384809,
+      "dev_documents": 1382,
+      "metrics": {
+        "bpb": 2.2605569388105877,
+        "bytes": 4194251,
+        "loss_cv": 0.4494234915233183,
+        "tokens": 1083720
+      },
+      "train": {
+        "train_bytes": 8384809,
+        "train_flops": 18938109984768,
+        "train_seconds": 4.075587343999359,
+        "device": "cuda",
+        "torch": "2.5.1+cu124",
+        "device_name": "NVIDIA GeForce RTX 4090",
+        "peak_memory_bytes": 187625472,
+        "history": [
+          {
+            "step": 0,
+            "train_tokens": 0,
+            "train_bytes": 0,
+            "train_flops": 0,
+            "seconds": 0.3988416229985887,
+            "train_loss": null,
+            "compute_comparison": false,
+            "val_bpb": 3.3686875322253327,
+            "val_loss": 9.03698411037838,
+            "val_loss_cv": 0.024853988076378754,
+            "val_tokens": 1083720,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 1043,
+            "train_tokens": 1066657,
+            "train_bytes": 4194432,
+            "train_flops": 9458286329856,
+            "seconds": 2.260609293996822,
+            "train_loss": 6.6240105628967285,
+            "compute_comparison": false,
+            "val_bpb": 2.3256316040826355,
+            "val_loss": 6.2388380197450575,
+            "val_loss_cv": 0.43372724315058436,
+            "val_tokens": 1083720,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 2089,
+            "train_tokens": 2135637,
+            "train_bytes": 8384809,
+            "train_flops": 18938109984768,
+            "seconds": 4.075587343999359,
+            "train_loss": 6.1124677658081055,
+            "compute_comparison": false,
+            "val_bpb": 2.260556938810588,
+            "val_loss": 6.0642659615099035,
+            "val_loss_cv": 0.449423491523321,
+            "val_tokens": 1083720,
+            "val_bytes": 4194251
+          }
+        ],
+        "checkpoint_sha256": "5797e1bd124b00399cf232fca16434245f616db769d5c102945f69b30928ccfe"
+      },
+      "wall_seconds": 7.605189891997725
+    },
+    "outputs/scale_dolma_gpu_v1/vocab_sweep__v8192__xs__x1__information__s1/result.json": {
+      "signature": "9ae8a0547a7ff91bf0175b16cb771edca0f3e38f899678da46ddf5f130e563c7",
+      "provenance": {
+        "inputs": {
+          "train": "6aff404e4e93905a625814768dcd7abaa185d902a2daa9f4dbb44ab52b9c8c90",
+          "dev": "1f1f8e8aad17374cf77421f715ca883dfab9274bb7f532c5f0e585a2df7c47c6",
+          "tokenizer": "de725471b2c712aa8754deb7751d09147e93d0a815e42fd9b47f9ec6e1deda33"
+        },
+        "code": {
+          "lm.py": "db8e4d5120f996aab75d2d1c5de40843f2334281444f829f8d9458fca7196889",
+          "survey/scale_run.py": "00c4d8843c6857d15251632ad5cdc63891a22783fc9cfde55fcce28c62e1c46d",
+          "survey/token_losses.py": "58fc442e51081662f67bc0340437b5181a8cab46d7dd6480d03daeb2fa89f11f",
+          "survey/tokenizers.py": "7051d8f0e815fc35e19b94fb73bed47e562bec552747c3d545c5815407dfb281"
+        },
+        "python": "3.12.3",
+        "numpy": "1.26.4",
+        "torch": "2.5.1+cu124"
+      },
+      "synthetic": false,
+      "cell": {
+        "grid": "vocab_sweep",
+        "vocab_size": 8192,
+        "model": "xs",
+        "data_multiplier": 1,
+        "rule": "information",
+        "model_seed": 1,
+        "also_in": "data_x2_x4"
+      },
+      "model": {
+        "layers": 2,
+        "heads": 4,
+        "width": 128,
+        "context": 128
+      },
+      "train_bytes_actual": 8384809,
+      "dev_documents": 1382,
+      "metrics": {
+        "bpb": 2.270528139712529,
+        "bytes": 4194251,
+        "loss_cv": 0.4503648414667729,
+        "tokens": 1083720
+      },
+      "train": {
+        "train_bytes": 8384809,
+        "train_flops": 18938109984768,
+        "train_seconds": 4.108565700000327,
+        "device": "cuda",
+        "torch": "2.5.1+cu124",
+        "device_name": "NVIDIA GeForce RTX 4090",
+        "peak_memory_bytes": 187625472,
+        "history": [
+          {
+            "step": 0,
+            "train_tokens": 0,
+            "train_bytes": 0,
+            "train_flops": 0,
+            "seconds": 0.3987600340042263,
+            "train_loss": null,
+            "compute_comparison": false,
+            "val_bpb": 3.3674590512751092,
+            "val_loss": 9.033688535255763,
+            "val_loss_cv": 0.025278621327933258,
+            "val_tokens": 1083720,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 1043,
+            "train_tokens": 1066657,
+            "train_bytes": 4194432,
+            "train_flops": 9458286329856,
+            "seconds": 2.2522658620000584,
+            "train_loss": 6.62406587600708,
+            "compute_comparison": false,
+            "val_bpb": 2.3346333974112383,
+            "val_loss": 6.262986612482527,
+            "val_loss_cv": 0.43837239747546697,
+            "val_tokens": 1083720,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 2089,
+            "train_tokens": 2135637,
+            "train_bytes": 8384809,
+            "train_flops": 18938109984768,
+            "seconds": 4.108565700000327,
+            "train_loss": 6.120717525482178,
+            "compute_comparison": false,
+            "val_bpb": 2.2705281397125296,
+            "val_loss": 6.09101512813644,
+            "val_loss_cv": 0.45036484146677547,
+            "val_tokens": 1083720,
+            "val_bytes": 4194251
+          }
+        ],
+        "checkpoint_sha256": "3b1aed40bebafe7d256a07b39eb639994a275920f9e064eafdef0270480fbec9"
+      },
+      "wall_seconds": 7.595926761001465
+    },
+    "outputs/scale_dolma_gpu_v1/vocab_sweep__v8192__xs__x1__information__s2/result.json": {
+      "signature": "51d2b2a28f14b6ba3beadc1442469aa50f3268022aa0f5a16caedb946443f49d",
+      "provenance": {
+        "inputs": {
+          "train": "6aff404e4e93905a625814768dcd7abaa185d902a2daa9f4dbb44ab52b9c8c90",
+          "dev": "1f1f8e8aad17374cf77421f715ca883dfab9274bb7f532c5f0e585a2df7c47c6",
+          "tokenizer": "de725471b2c712aa8754deb7751d09147e93d0a815e42fd9b47f9ec6e1deda33"
+        },
+        "code": {
+          "lm.py": "db8e4d5120f996aab75d2d1c5de40843f2334281444f829f8d9458fca7196889",
+          "survey/scale_run.py": "00c4d8843c6857d15251632ad5cdc63891a22783fc9cfde55fcce28c62e1c46d",
+          "survey/token_losses.py": "58fc442e51081662f67bc0340437b5181a8cab46d7dd6480d03daeb2fa89f11f",
+          "survey/tokenizers.py": "7051d8f0e815fc35e19b94fb73bed47e562bec552747c3d545c5815407dfb281"
+        },
+        "python": "3.12.3",
+        "numpy": "1.26.4",
+        "torch": "2.5.1+cu124"
+      },
+      "synthetic": false,
+      "cell": {
+        "grid": "vocab_sweep",
+        "vocab_size": 8192,
+        "model": "xs",
+        "data_multiplier": 1,
+        "rule": "information",
+        "model_seed": 2,
+        "also_in": "data_x2_x4"
+      },
+      "model": {
+        "layers": 2,
+        "heads": 4,
+        "width": 128,
+        "context": 128
+      },
+      "train_bytes_actual": 8384809,
+      "dev_documents": 1382,
+      "metrics": {
+        "bpb": 2.2673878769809073,
+        "bytes": 4194251,
+        "loss_cv": 0.4500033862644545,
+        "tokens": 1083720
+      },
+      "train": {
+        "train_bytes": 8384809,
+        "train_flops": 18938109984768,
+        "train_seconds": 3.985727034996671,
+        "device": "cuda",
+        "torch": "2.5.1+cu124",
+        "device_name": "NVIDIA GeForce RTX 4090",
+        "peak_memory_bytes": 187625472,
+        "history": [
+          {
+            "step": 0,
+            "train_tokens": 0,
+            "train_bytes": 0,
+            "train_flops": 0,
+            "seconds": 0.39715112800331553,
+            "train_loss": null,
+            "compute_comparison": false,
+            "val_bpb": 3.369949184877257,
+            "val_loss": 9.040368673315486,
+            "val_loss_cv": 0.025189451319668505,
+            "val_tokens": 1083720,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 1043,
+            "train_tokens": 1066657,
+            "train_bytes": 4194432,
+            "train_flops": 9458286329856,
+            "seconds": 2.186372645999654,
+            "train_loss": 6.6243791580200195,
+            "compute_comparison": false,
+            "val_bpb": 2.335254252469037,
+            "val_loss": 6.264652144604012,
+            "val_loss_cv": 0.44555406667039715,
+            "val_tokens": 1083720,
+            "val_bytes": 4194251
+          },
+          {
+            "step": 2089,
+            "train_tokens": 2135637,
+            "train_bytes": 8384809,
+            "train_flops": 18938109984768,
+            "seconds": 3.985727034996671,
+            "train_loss": 6.117001533508301,
+            "compute_comparison": false,
+            "val_bpb": 2.2673878769809064,
+            "val_loss": 6.082590926088426,
+            "val_loss_cv": 0.45000338626445385,
+            "val_tokens": 1083720,
+            "val_bytes": 4194251
+          }
+        ],
+        "checkpoint_sha256": "e9994fca046597602b101a46198cb5d964b63aac7429a6dae8e988dfefc639e9"
+      },
+      "wall_seconds": 7.512308899000345
+    }
+  }
+}
