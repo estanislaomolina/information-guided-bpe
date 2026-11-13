@@ -7,7 +7,6 @@ desarrollo, sin corrección por comparar varias condiciones.
 """
 from __future__ import annotations
 
-import hashlib
 import json
 from pathlib import Path
 
@@ -31,7 +30,7 @@ def audit(root: Path, config: dict, *, replicates: int = 10000) -> dict:
     def digest(path):
         path = Path(path)
         if path not in digest_cache:
-            digest_cache[path] = hashlib.sha256(path.read_bytes()).hexdigest()
+            digest_cache[path] = scale_run.file_sha256(path)
         return digest_cache[path]
 
     docs, groups = read_documents(root / config['dev_path'], config['language'])
@@ -49,8 +48,8 @@ def audit(root: Path, config: dict, *, replicates: int = 10000) -> dict:
         c, provenance = r['cell'], r['provenance']
         if r['synthetic'] or c != expected_by_id[path.parent.name]:
             raise ValueError(f'{path.parent.name}: celda sintética o identidad incompatible')
-        run_config = {k: config[k] for k in sorted(config) if k != 'output_root'}
-        signature = scale_run.fingerprint(dict(cell=c, config=run_config, backend='torch', provenance=provenance))
+        signature = scale_run.fingerprint(dict(cell=c, config=scale_run.run_config(config), backend='torch',
+                                                provenance=provenance))
         assert signature == r['signature'], 'Firma de configuración incompatible'
         for name, filename in [('train', config['train_path']), ('dev', config['dev_path']),
                                ('tokenizer', f"{config['tokenizer_dir']}/{c['rule']}_{c['vocab_size']}.json")]:

@@ -7,6 +7,12 @@ las 07:00 de los días hábiles para evitar el reinicio matutino del laboratorio
 No mata procesos ajenos ni abre reservas. Las celdas terminadas se reutilizan
 solo si las firmas de datos/código/configuración coinciden.
 
+Reanudación (#13): una celda que no termina dentro del presupuesto temporal
+guarda su estado completo y se detiene; la próxima ejecución con la misma firma
+continúa desde ese paso. Pendiente: el margen de las 07:00 quedó desactualizado
+(la GPU se usa todo el día salvo mantenimiento); se conserva hasta confirmar
+los horarios concretos de mantenimiento.
+
 Ejemplo: python scripts/run_udesa_scale.py --grid smoke --limit 2
 """
 from datetime import datetime
@@ -20,6 +26,7 @@ from zoneinfo import ZoneInfo
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'src'))
+from information_guided_bpe import lm
 from information_guided_bpe.survey import scale,scale_run
 
 
@@ -50,16 +57,20 @@ def main():
     cells=[c for c in scale.expand_grids(config) if c['grid']==args.grid][:args.limit]
     if not cells:parser.error('La grilla no tiene celdas nuevas (ver deduplicación entre grillas)')
     started=time.perf_counter();duration=[]
+    deadline=lambda step:time.perf_counter()-started>=budget
     print(json.dumps({'gpu':torch.cuda.get_device_name(),'grid':args.grid,'cells':len(cells),'budget_seconds':budget,
                       'started_local':now.isoformat()},ensure_ascii=False),flush=True)
     for cell in cells:
-        elapsed=time.perf_counter()-started
-        estimate=max(duration[-1]*1.5,60) if duration else 60
-        if elapsed+estimate>budget:
+        if time.perf_counter()-started>=budget-60:
             print('Presupuesto temporal agotado antes de iniciar otra celda; resultados completos conservados',flush=True)
             break
         tick=time.perf_counter()
-        result=scale_run.run_cell(cell,config,ROOT,backend='torch')
+        try:
+            result=scale_run.run_cell(cell,config,ROOT,backend='torch',should_stop=deadline)
+        except lm.TrainingInterrupted as stop:
+            print(json.dumps({'cell':cell,'interrupted':str(stop),'seconds_this_attempt':time.perf_counter()-tick},
+                             ensure_ascii=False),flush=True)
+            break
         duration.append(time.perf_counter()-tick)
         print(json.dumps({'cell':result['cell'],'metrics':result['metrics'],'train':{k:v for k,v in result['train'].items() if k!='history'},
                           'seconds_this_attempt':duration[-1]},ensure_ascii=False),flush=True)

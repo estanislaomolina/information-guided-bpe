@@ -43,3 +43,19 @@ def read_documents(path: Path, language: str | None = None, max_documents: int |
     if not documents:
         raise ValueError(f"No se encontraron documentos en {path}")
     return documents, groups
+
+
+def iter_documents(path: Path, language: str):
+    """Recorrer un `jsonl` preparado documento por documento, sin cargarlo entero.
+
+    Mismo orden, textos y separación de líneas que `read_documents`: el
+    iterador de archivo corta solo en líneas físicas (U+2028 queda dentro del
+    texto). Para el train del régimen grande (GiB), que no entra en una lista.
+    """
+    path = Path(path)
+    if path.suffix != ".jsonl":
+        raise ValueError("La lectura en streaming requiere un jsonl preparado")
+    with path.open(encoding="utf-8") as handle:
+        for line in handle:
+            if line.strip():
+                yield json.loads(line)["texts"][language]
