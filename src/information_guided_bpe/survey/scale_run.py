@@ -44,7 +44,7 @@ from .scale import MODEL_LADDER
 
 # Claves que cambian cómo se ejecuta una celda pero no su resultado: quedan fuera
 # de la firma para poder, por ejemplo, guardar estado más seguido al reanudar.
-OPERATIONAL_KEYS = ("output_root", "checkpoint_seconds", "encode_block_tokens")
+OPERATIONAL_KEYS = ("output_root", "checkpoint_seconds", "encode_block_tokens", "audit")
 STATE_FILE = "train_state.pt"
 
 
