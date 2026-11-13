@@ -1,0 +1,662 @@
+{
+  "descripcion": "Traspaso de artefactos originales del piloto Dolma para #11, #13 y #14; no constituye una ejecución nueva.",
+  "fecha": "2026-11-13",
+  "referencia_codigo": "7d20b7814f9caef509af8c74d81921df6848a46f",
+  "corpus": [
+    {
+      "path": "data/dolma_scale_pilot_v1/manifest.json",
+      "sha256": "05030272e7e919877272cc241687e10548315682314690ee8a9f79406475f1bc",
+      "file_bytes": 389974
+    },
+    {
+      "path": "data/dolma_scale_pilot_v1/train.jsonl",
+      "sha256": "6aff404e4e93905a625814768dcd7abaa185d902a2daa9f4dbb44ab52b9c8c90",
+      "file_bytes": 36364141
+    },
+    {
+      "path": "data/dolma_scale_pilot_v1/signal_dev.jsonl",
+      "sha256": "0ed1dde933bad06331c80069f54a0d4ecb3939f0a69ba77a79de5b152e7b421c",
+      "file_bytes": 4538891
+    },
+    {
+      "path": "data/dolma_scale_pilot_v1/model_dev.jsonl",
+      "sha256": "1f1f8e8aad17374cf77421f715ca883dfab9274bb7f532c5f0e585a2df7c47c6",
+      "file_bytes": 4541295
+    }
+  ],
+  "nota_bytes": "file_bytes mide el archivo JSONL completo; los bytes de texto UTF-8 son distintos y constan en el manifest original.",
+  "tokenizadores": [
+    {
+      "path": "outputs/pilot_dolma_v1/bpe_16384.json",
+      "sha256": "286de621f1d43f841ee6a2fbca7d6ad6efe92510966030b2a2a41f60318a2aa8",
+      "file_bytes": 3583040
+    },
+    {
+      "path": "outputs/pilot_dolma_v1/bpe_32768.json",
+      "sha256": "fc806d0e199d361a629ca85d59a04a3191d6fb0090a78d36ac31c58946566ed5",
+      "file_bytes": 7226731
+    },
+    {
+      "path": "outputs/pilot_dolma_v1/information_16384.json",
+      "sha256": "3a81187053ce94be86055f660e2065da1c455eb835133719df55dcadb2a90066",
+      "file_bytes": 10029080
+    },
+    {
+      "path": "outputs/pilot_dolma_v1/information_32768.json",
+      "sha256": "68afa6c7a183db63cc7108e1f46443099ac35742f8cfe5c48a6047ddc9bef9b5",
+      "file_bytes": 20213846
+    },
+    {
+      "path": "outputs/pilot_dolma_v1/dispersion_16384.json",
+      "sha256": "4933bb4a7f856025b4eaa0fd34ae83441c46f07ac58eab625a000cd36cf8d201",
+      "file_bytes": 7305203
+    },
+    {
+      "path": "outputs/pilot_dolma_v1/dispersion_32768.json",
+      "sha256": "6e6622361e65cb04f13aa5fcb5ec83a7ee964042b5d22ab1b07924ffab9c0280",
+      "file_bytes": 14711137
+    },
+    {
+      "path": "outputs/pilot_dolma_v1/summary.json",
+      "sha256": "228ba66cb317b1fda52e9a2577d58ec55bfa683e7618a1db8cfe16aa05af36be",
+      "file_bytes": 28591
+    }
+  ],
+  "resultados": [
+    {
+      "path": "outputs/scale_dolma_gpu_v1/data_x2_x4__v8192__xs__x2__bpe__s0/result.json",
+      "sha256": "bc357d369e10fc7885fbfef32ba8f75822d31e6869ca68500afa07028ba57c85",
+      "file_bytes": 2723
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/data_x2_x4__v8192__xs__x2__bpe__s1/result.json",
+      "sha256": "9d06a8e71257eeb40e96a90133f11b6208175e90bbd20f337e493e8977b0d2b5",
+      "file_bytes": 2732
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/data_x2_x4__v8192__xs__x2__bpe__s2/result.json",
+      "sha256": "1c25900c6eefe1610e24a4fbf7b075664d8ed725db0e9357a8ebdf9c7e410811",
+      "file_bytes": 2730
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/data_x2_x4__v8192__xs__x2__information__s0/result.json",
+      "sha256": "9b0d222daba88bc44406aee2530ae81a7056fe2499c3b3a284953e03c41e9172",
+      "file_bytes": 2740
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/data_x2_x4__v8192__xs__x2__information__s1/result.json",
+      "sha256": "aa3b54c7b6e154c8fab3bb7ccccd8d4310ac3e039bf8ede854d2133023b8bea6",
+      "file_bytes": 2742
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/data_x2_x4__v8192__xs__x2__information__s2/result.json",
+      "sha256": "ba12bd03654086072fc72f42a475f493d38e318d8fffa57a49f94d867d594f95",
+      "file_bytes": 2738
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/data_x2_x4__v8192__xs__x4__bpe__s0/result.json",
+      "sha256": "f72859aebc81a6081026a44c09aaa21687a443499cfa4a0eef35d083928b0243",
+      "file_bytes": 2728
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/data_x2_x4__v8192__xs__x4__bpe__s1/result.json",
+      "sha256": "89e1da9188e3d157ef1034f1a64aa342685e235583da98e0f9cf34f790a7373f",
+      "file_bytes": 2736
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/data_x2_x4__v8192__xs__x4__bpe__s2/result.json",
+      "sha256": "e0f6ed575dd9a4bcef768ce5cf76561ee3c033729d16dcaa40a282c372c0ab3c",
+      "file_bytes": 2730
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/data_x2_x4__v8192__xs__x4__information__s0/result.json",
+      "sha256": "a4f7e3cebb0cd265a26b76212b7798522979d3bdc3787b6de1413455f5adac37",
+      "file_bytes": 2742
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/data_x2_x4__v8192__xs__x4__information__s1/result.json",
+      "sha256": "c6c1c6940a31c28b7b28082a4839f38cadaa1f2e8993dd73d412904420e9babf",
+      "file_bytes": 2744
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/data_x2_x4__v8192__xs__x4__information__s2/result.json",
+      "sha256": "4b6adab36df4dc2e29f603061cb120b13b4811daddfde546126ffd4f5466fd0c",
+      "file_bytes": 2743
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/smoke__v512__xs__x1__bpe__s0/result.json",
+      "sha256": "0497a0b2a3a1045ed93f858bf767d716be854f86d1c62633b90620a12c70a59b",
+      "file_bytes": 2761
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/smoke__v512__xs__x1__information__s0/result.json",
+      "sha256": "bf698656b9e0be4b3fc8980a301429ef71b6c910e11302d157f891a3c4a6fe61",
+      "file_bytes": 2766
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/vocab_sweep__v16384__xs__x1__bpe__s0/result.json",
+      "sha256": "39f9673f62ed50d89846994cbc2f095d76fecd98a4437d63f038baa8f0690fcd",
+      "file_bytes": 2723
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/vocab_sweep__v16384__xs__x1__bpe__s1/result.json",
+      "sha256": "824ec669d781b9f4aed5bb4e4aeb24fb51021e926fa608660f5f2eecb40e8347",
+      "file_bytes": 2725
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/vocab_sweep__v16384__xs__x1__bpe__s2/result.json",
+      "sha256": "f8d3e2ec860587632ffcbe2170f3055eb2af448dac6d1cd74bdb6f4919d61e55",
+      "file_bytes": 2724
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/vocab_sweep__v16384__xs__x1__information__s0/result.json",
+      "sha256": "21aee3e329682a09bb32522439b517b646af4f02fd4f3bff2fd9f9893f4cee82",
+      "file_bytes": 2736
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/vocab_sweep__v16384__xs__x1__information__s1/result.json",
+      "sha256": "570b8feb8054b7c0b6b4979fe4082d37eadea18be7b0f27cfdaddf2dd09376a5",
+      "file_bytes": 2735
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/vocab_sweep__v16384__xs__x1__information__s2/result.json",
+      "sha256": "407b193d7c24294fc9a3d9aec62857bd7508f5854e6e3f480691c7f55172345c",
+      "file_bytes": 2728
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/vocab_sweep__v2048__xs__x1__bpe__s0/result.json",
+      "sha256": "544bab1cd4ccf3f4dfbbf164b8141d657ef4314d42fa99485bbe65558b09aa6b",
+      "file_bytes": 2728
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/vocab_sweep__v2048__xs__x1__bpe__s1/result.json",
+      "sha256": "fcc5868c194a472dc3c6cf9fa6ff236fd61c64829b3219f04d9fd31e6beb6549",
+      "file_bytes": 2726
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/vocab_sweep__v2048__xs__x1__bpe__s2/result.json",
+      "sha256": "1d2517e887f911179d4f9cf5c54627fe63e304e74e94fa5e11d2117cf738b617",
+      "file_bytes": 2726
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/vocab_sweep__v2048__xs__x1__information__s0/result.json",
+      "sha256": "e83efb6d66561b1daa60c3989cacbc54d7631bda9c56478e90d43e515bc9d912",
+      "file_bytes": 2732
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/vocab_sweep__v2048__xs__x1__information__s1/result.json",
+      "sha256": "0e7fd017e1490e94aa716f809d3cdfd8843921343a571594e0ee2cd144c425b3",
+      "file_bytes": 2738
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/vocab_sweep__v2048__xs__x1__information__s2/result.json",
+      "sha256": "1bbe1077f436534dcb81e48db810ede5b15969a38b4c686a52abf1087a3c238e",
+      "file_bytes": 2735
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/vocab_sweep__v32768__xs__x1__bpe__s0/result.json",
+      "sha256": "be1081e918309a5729d2bb28868dd604530f02cd25f65f3aea75d2a2832d1c0f",
+      "file_bytes": 2724
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/vocab_sweep__v32768__xs__x1__bpe__s1/result.json",
+      "sha256": "8adb001787aa48af3880521aa82d1eacf9cf5728f35267f8c358db5ee3f3e402",
+      "file_bytes": 2721
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/vocab_sweep__v32768__xs__x1__bpe__s2/result.json",
+      "sha256": "734f8d731ffc7818f9fd5bb48d4249e5fc504eaebc1c2f111ae6f492bb566b18",
+      "file_bytes": 2726
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/vocab_sweep__v32768__xs__x1__information__s0/result.json",
+      "sha256": "7df6d8c95989f8e8a0d30ba055318e4ee41f5d8aaf86400c257f04da78aa08d9",
+      "file_bytes": 2734
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/vocab_sweep__v32768__xs__x1__information__s1/result.json",
+      "sha256": "5845c37452b8dc284f012c248174c9caf10e143aaebdbdfbf722f4344934e244",
+      "file_bytes": 2728
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/vocab_sweep__v32768__xs__x1__information__s2/result.json",
+      "sha256": "bab1b7b4f53b6a2a441de330db6deefeae8ad31ef3175f054b18b667634c3a76",
+      "file_bytes": 2732
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/vocab_sweep__v512__xs__x1__bpe__s1/result.json",
+      "sha256": "2f489b92c0fc49bc75a5e677c19291dcf5c49477e641777d482bc5a475f47701",
+      "file_bytes": 2750
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/vocab_sweep__v512__xs__x1__bpe__s2/result.json",
+      "sha256": "81d98135eadfc297ba4e9e29ea31b29990ad263a129062d7c1e68721a8a4f0f3",
+      "file_bytes": 2752
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/vocab_sweep__v512__xs__x1__information__s1/result.json",
+      "sha256": "1288f7b4ca9b47ecab458fce2471fac8baff65f4a18c2a85b99b7b7383a2ad56",
+      "file_bytes": 2758
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/vocab_sweep__v512__xs__x1__information__s2/result.json",
+      "sha256": "98ae71c3e9c2c2fa9aee1e73d9c8b12a64c31f22bb4597dff890a84aa0b352c0",
+      "file_bytes": 2758
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/vocab_sweep__v8192__xs__x1__bpe__s0/result.json",
+      "sha256": "d89ee7601055d9b7fac1d5b40f25d5e31974ae5e6f3cad1dd58a5522255610a3",
+      "file_bytes": 2753
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/vocab_sweep__v8192__xs__x1__bpe__s1/result.json",
+      "sha256": "df683ea8454b9390fb7579f0b4dd604e75a8b316b27a5ac1a1f3909499d26913",
+      "file_bytes": 2756
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/vocab_sweep__v8192__xs__x1__bpe__s2/result.json",
+      "sha256": "a3669a6ee158153046953daaad6f493881111f0de25ddec29be613ef28369ad9",
+      "file_bytes": 2754
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/vocab_sweep__v8192__xs__x1__information__s0/result.json",
+      "sha256": "907f21cb9c2220ae24f95a2e583d6e9b2fb8e19efeae7579a6b1d6b49d3f2b2a",
+      "file_bytes": 2766
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/vocab_sweep__v8192__xs__x1__information__s1/result.json",
+      "sha256": "d2bc7ba95811f534cac2b73ce21f63fc4d2037b4af2c0d6020995223f31ff309",
+      "file_bytes": 2764
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/vocab_sweep__v8192__xs__x1__information__s2/result.json",
+      "sha256": "aec19dc6edaf7972a5547fd3fd74e130c868624afc7afa516dcc0ea64dd9693a",
+      "file_bytes": 2766
+    }
+  ],
+  "perdidas": [
+    {
+      "path": "outputs/scale_dolma_gpu_v1/data_x2_x4__v8192__xs__x2__bpe__s0/token_losses.npz",
+      "sha256": "73235d935516ef5a9dd14c5950eba84c53c560ec9ff770b99bda949fd6dde1ab",
+      "file_bytes": 13684278
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/data_x2_x4__v8192__xs__x2__bpe__s1/token_losses.npz",
+      "sha256": "5f8b92ea949c4e67155444462b9ac6ee30e2139743accf56bce7105bb358930a",
+      "file_bytes": 13683585
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/data_x2_x4__v8192__xs__x2__bpe__s2/token_losses.npz",
+      "sha256": "ca7e2d62ae5cd646ea51cdbfb5ccda1b7a28b76cacc67d431eeb19bfbb9ecc04",
+      "file_bytes": 13683438
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/data_x2_x4__v8192__xs__x2__information__s0/token_losses.npz",
+      "sha256": "026fc7b05b70fe8a178cee3192226a8b54edad2b9cd27f216e6390e0ca666129",
+      "file_bytes": 13694928
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/data_x2_x4__v8192__xs__x2__information__s1/token_losses.npz",
+      "sha256": "66e5bf8bee279306c208356eb16fc008ecd2ab6ec0b2d72f1d349c97eeda3163",
+      "file_bytes": 13695263
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/data_x2_x4__v8192__xs__x2__information__s2/token_losses.npz",
+      "sha256": "ea5ecd203956fc3bd377a2680c4b97bf4f713a5eea5d886f3b9bfc97dc3759ce",
+      "file_bytes": 13694576
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/data_x2_x4__v8192__xs__x4__bpe__s0/token_losses.npz",
+      "sha256": "96e6e277ca7ed9fac8000ad7937f9c9366626171f462b2e699dbdbe8bea88ba8",
+      "file_bytes": 13694229
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/data_x2_x4__v8192__xs__x4__bpe__s1/token_losses.npz",
+      "sha256": "ed0ae0746aa3ed62bff336091eab28639c1092b0c3fffdb429c257478059e433",
+      "file_bytes": 13693371
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/data_x2_x4__v8192__xs__x4__bpe__s2/token_losses.npz",
+      "sha256": "4e598ff264fcf09fd6a905abd0ae7c1c227a51f44b76fba0f2d82ea0f754cd18",
+      "file_bytes": 13691504
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/data_x2_x4__v8192__xs__x4__information__s0/token_losses.npz",
+      "sha256": "221a3d4c6a57e470c4885664a0bdc337c6bb94234601685b4a1727ef5b6f9777",
+      "file_bytes": 13702201
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/data_x2_x4__v8192__xs__x4__information__s1/token_losses.npz",
+      "sha256": "24d67025cb6cb126500b9b7542aa083ccd0cc1fa190d340bc33e2a0bf8c99393",
+      "file_bytes": 13703463
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/data_x2_x4__v8192__xs__x4__information__s2/token_losses.npz",
+      "sha256": "d9e2b16c3a2e5f19c6ea893f739451ede9aac9db82e5e4dcea1e8f2863fb9f8f",
+      "file_bytes": 13704961
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/smoke__v512__xs__x1__bpe__s0/token_losses.npz",
+      "sha256": "5d35c33a083de9650e7d6d9f169431bb8f1ec6c5907f383495f00c3026b451c6",
+      "file_bytes": 24345717
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/smoke__v512__xs__x1__information__s0/token_losses.npz",
+      "sha256": "1db46763772b77640610b6f08da8469079bb79d21cd19632c7e89aa319362d77",
+      "file_bytes": 24365048
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/vocab_sweep__v16384__xs__x1__bpe__s0/token_losses.npz",
+      "sha256": "8beeb16c0a6aefd2f395597f946c1f94c78e444bde9ec69f1a803b271722b8c0",
+      "file_bytes": 12645279
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/vocab_sweep__v16384__xs__x1__bpe__s1/token_losses.npz",
+      "sha256": "467396e49335100f79b5cc9e90e9b00aa2da18b397bcd8552fd7b58262ba6b97",
+      "file_bytes": 12645848
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/vocab_sweep__v16384__xs__x1__bpe__s2/token_losses.npz",
+      "sha256": "987e399e43e211638b95209a4450f31566ae4ba8c4ffe3a05e9e5188eb315585",
+      "file_bytes": 12646106
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/vocab_sweep__v16384__xs__x1__information__s0/token_losses.npz",
+      "sha256": "ba70bab4c218e612779a69e05767faaf671ba0815d89a742ca0c24109918643d",
+      "file_bytes": 12645080
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/vocab_sweep__v16384__xs__x1__information__s1/token_losses.npz",
+      "sha256": "d7e89fe5be7451992dd66f7da3c380b54de03bd8a736d10d36fa3cfefc640903",
+      "file_bytes": 12650150
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/vocab_sweep__v16384__xs__x1__information__s2/token_losses.npz",
+      "sha256": "8fca1f714ec79da2f466e6f0e35216da152abf16bfc0fb86127b9b59f9c2e0a0",
+      "file_bytes": 12651228
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/vocab_sweep__v2048__xs__x1__bpe__s0/token_losses.npz",
+      "sha256": "1797f161eaa0355bf7265c8ca9c18ac471639c66c47ef7ed5f5c4b5308a68e0f",
+      "file_bytes": 17213421
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/vocab_sweep__v2048__xs__x1__bpe__s1/token_losses.npz",
+      "sha256": "fe1dfbd0186edfe97592b00d2b9d7e59be3a681d0e81d78b59ab5c2504a5a6ed",
+      "file_bytes": 17212831
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/vocab_sweep__v2048__xs__x1__bpe__s2/token_losses.npz",
+      "sha256": "cbcbbec5434de98b427b0729163471a78f0b39c3968db7cbd2b977c2abf6b7cf",
+      "file_bytes": 17212186
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/vocab_sweep__v2048__xs__x1__information__s0/token_losses.npz",
+      "sha256": "f0f172cfbe7a623d33ba52cea142a30d1bcba58c521f587b38bbad426866d59a",
+      "file_bytes": 17230738
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/vocab_sweep__v2048__xs__x1__information__s1/token_losses.npz",
+      "sha256": "02bada623be8903e2f22c8190658be7df16b00c884aa75c9df27b65b6feaffc6",
+      "file_bytes": 17232029
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/vocab_sweep__v2048__xs__x1__information__s2/token_losses.npz",
+      "sha256": "0eaea0d94075e202b230c4fe50c5aac88e754427cdee62550ed9f19dc34f5d09",
+      "file_bytes": 17231336
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/vocab_sweep__v32768__xs__x1__bpe__s0/token_losses.npz",
+      "sha256": "707019c5dd7c47cdd44e41ad80020f5c97cb3ecf1faf1d9394348fccc3120b01",
+      "file_bytes": 11999737
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/vocab_sweep__v32768__xs__x1__bpe__s1/token_losses.npz",
+      "sha256": "1d8005b629f5103d55eaaa29cebcc3d2ceab33e01f8bd039a586320ccdf272fe",
+      "file_bytes": 12000041
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/vocab_sweep__v32768__xs__x1__bpe__s2/token_losses.npz",
+      "sha256": "910f8186e09db4f8945512af8e2e9966eae7cb6300e886d47e0dd4b84729ba11",
+      "file_bytes": 12000001
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/vocab_sweep__v32768__xs__x1__information__s0/token_losses.npz",
+      "sha256": "e16d959cf585629b2c8a2bb5d66465cae75b4008223313b9306fcd182b57a023",
+      "file_bytes": 11999218
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/vocab_sweep__v32768__xs__x1__information__s1/token_losses.npz",
+      "sha256": "5719b23206df62f1b992a0806846399e7eb4d41e41d4a897919d33c7937e594e",
+      "file_bytes": 11999795
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/vocab_sweep__v32768__xs__x1__information__s2/token_losses.npz",
+      "sha256": "5f55eb62597151e3708aa0e6ffab1bb90877026820d9ef5f39124bf9cf0b1248",
+      "file_bytes": 11998764
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/vocab_sweep__v512__xs__x1__bpe__s1/token_losses.npz",
+      "sha256": "d94c3c3d035a1ab200f0d9a7aa4659df34414774742559a74b59e3f520a6f866",
+      "file_bytes": 24349309
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/vocab_sweep__v512__xs__x1__bpe__s2/token_losses.npz",
+      "sha256": "621eda3b92bf42cd027eef562eec64d82325407b3c5c737c752b0aa030059cf4",
+      "file_bytes": 24347476
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/vocab_sweep__v512__xs__x1__information__s1/token_losses.npz",
+      "sha256": "7cd721ee79f3738a6b166565c63ad4a8fcce93abb35b709f3148846acd82861a",
+      "file_bytes": 24361445
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/vocab_sweep__v512__xs__x1__information__s2/token_losses.npz",
+      "sha256": "af3d83b9f1c450834efb822ecc85bbd8e4df5843d6871b83c48398284c6c1d71",
+      "file_bytes": 24359378
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/vocab_sweep__v8192__xs__x1__bpe__s0/token_losses.npz",
+      "sha256": "06ece78603845c79abd850d7d5a83694ee15a53ecfb5c2ea8117a716c59fb940",
+      "file_bytes": 13667467
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/vocab_sweep__v8192__xs__x1__bpe__s1/token_losses.npz",
+      "sha256": "a6c7f1d9908e087f47752666c060bc426f6eeaa0fb28a03dcb05cca0ea496f97",
+      "file_bytes": 13667316
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/vocab_sweep__v8192__xs__x1__bpe__s2/token_losses.npz",
+      "sha256": "febb5cb3b00f560321a5ecb92031c75915030e059b0b9ee8f833f78d3f5963e7",
+      "file_bytes": 13666882
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/vocab_sweep__v8192__xs__x1__information__s0/token_losses.npz",
+      "sha256": "2fcf0c8427b03fd238b3f8c9b62c97f16bd51716b629a4f41d66f33703be6395",
+      "file_bytes": 13677729
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/vocab_sweep__v8192__xs__x1__information__s1/token_losses.npz",
+      "sha256": "2f1e6b4ac234f247831831c0e536b63d56529816f5d646ad67c62e54be454741",
+      "file_bytes": 13677464
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/vocab_sweep__v8192__xs__x1__information__s2/token_losses.npz",
+      "sha256": "c5b64d4851d184e1d8d77504928ccd92da0649035b5ea16d73fb077aadf34621",
+      "file_bytes": 13677397
+    }
+  ],
+  "checkpoints_32k_x1": [
+    {
+      "path": "outputs/scale_dolma_gpu_v1/vocab_sweep__v32768__xs__x1__bpe__s0/model.pt",
+      "sha256": "2a7c356de181f8e07f619d8487d0771887641c471a33d78122528fcfddb6b604",
+      "file_bytes": 18427434
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/vocab_sweep__v32768__xs__x1__bpe__s1/model.pt",
+      "sha256": "6ca961fd8afa29f72780828bb7448fd6d41c3b27491088f4fe2ffaccb93dd46f",
+      "file_bytes": 18427434
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/vocab_sweep__v32768__xs__x1__bpe__s2/model.pt",
+      "sha256": "1cc4aa95a34a486b5fb1d980cf44c91be738ed61b4e6857c23f10e2ee388769a",
+      "file_bytes": 18427434
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/vocab_sweep__v32768__xs__x1__information__s0/model.pt",
+      "sha256": "4d1f4ca3f23a0c6ed73e58f048225ab3a08b275fabce7a4148c863f4f7ad7973",
+      "file_bytes": 18427434
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/vocab_sweep__v32768__xs__x1__information__s1/model.pt",
+      "sha256": "2799edb6e2971f8707ffcef5e7a2c5f534b713ace62310796bcbde3fa0f2e5df",
+      "file_bytes": 18427434
+    },
+    {
+      "path": "outputs/scale_dolma_gpu_v1/vocab_sweep__v32768__xs__x1__information__s2/model.pt",
+      "sha256": "f1f413551016447cc234e5e09d848980ff4ebd9b21ada873ebefc8034b7ec90c",
+      "file_bytes": 18427434
+    }
+  ],
+  "paquetes_locales": [
+    {
+      "path": "outputs/traspaso_dolma_v1/tokenizadores_y_manifest.zip",
+      "sha256": "360f845cc469c35c4f8f5c33d06649d3aa9658f5e757a2f9da0778a173b2987f",
+      "file_bytes": 7651997,
+      "members": [
+        "outputs/pilot_dolma_v1/bpe_16384.json",
+        "outputs/pilot_dolma_v1/bpe_32768.json",
+        "outputs/pilot_dolma_v1/information_16384.json",
+        "outputs/pilot_dolma_v1/information_32768.json",
+        "outputs/pilot_dolma_v1/dispersion_16384.json",
+        "outputs/pilot_dolma_v1/dispersion_32768.json",
+        "outputs/pilot_dolma_v1/summary.json",
+        "data/dolma_scale_pilot_v1/manifest.json"
+      ]
+    },
+    {
+      "path": "outputs/traspaso_dolma_v1/resultados_gpu.zip",
+      "sha256": "4844220fab88485d21019d5a7bf69afbabe9f113cacbabf9b06e0262f8fee9bd",
+      "file_bytes": 60588,
+      "members": [
+        "outputs/scale_dolma_gpu_v1/data_x2_x4__v8192__xs__x2__bpe__s0/result.json",
+        "outputs/scale_dolma_gpu_v1/data_x2_x4__v8192__xs__x2__bpe__s1/result.json",
+        "outputs/scale_dolma_gpu_v1/data_x2_x4__v8192__xs__x2__bpe__s2/result.json",
+        "outputs/scale_dolma_gpu_v1/data_x2_x4__v8192__xs__x2__information__s0/result.json",
+        "outputs/scale_dolma_gpu_v1/data_x2_x4__v8192__xs__x2__information__s1/result.json",
+        "outputs/scale_dolma_gpu_v1/data_x2_x4__v8192__xs__x2__information__s2/result.json",
+        "outputs/scale_dolma_gpu_v1/data_x2_x4__v8192__xs__x4__bpe__s0/result.json",
+        "outputs/scale_dolma_gpu_v1/data_x2_x4__v8192__xs__x4__bpe__s1/result.json",
+        "outputs/scale_dolma_gpu_v1/data_x2_x4__v8192__xs__x4__bpe__s2/result.json",
+        "outputs/scale_dolma_gpu_v1/data_x2_x4__v8192__xs__x4__information__s0/result.json",
+        "outputs/scale_dolma_gpu_v1/data_x2_x4__v8192__xs__x4__information__s1/result.json",
+        "outputs/scale_dolma_gpu_v1/data_x2_x4__v8192__xs__x4__information__s2/result.json",
+        "outputs/scale_dolma_gpu_v1/smoke__v512__xs__x1__bpe__s0/result.json",
+        "outputs/scale_dolma_gpu_v1/smoke__v512__xs__x1__information__s0/result.json",
+        "outputs/scale_dolma_gpu_v1/vocab_sweep__v16384__xs__x1__bpe__s0/result.json",
+        "outputs/scale_dolma_gpu_v1/vocab_sweep__v16384__xs__x1__bpe__s1/result.json",
+        "outputs/scale_dolma_gpu_v1/vocab_sweep__v16384__xs__x1__bpe__s2/result.json",
+        "outputs/scale_dolma_gpu_v1/vocab_sweep__v16384__xs__x1__information__s0/result.json",
+        "outputs/scale_dolma_gpu_v1/vocab_sweep__v16384__xs__x1__information__s1/result.json",
+        "outputs/scale_dolma_gpu_v1/vocab_sweep__v16384__xs__x1__information__s2/result.json",
+        "outputs/scale_dolma_gpu_v1/vocab_sweep__v2048__xs__x1__bpe__s0/result.json",
+        "outputs/scale_dolma_gpu_v1/vocab_sweep__v2048__xs__x1__bpe__s1/result.json",
+        "outputs/scale_dolma_gpu_v1/vocab_sweep__v2048__xs__x1__bpe__s2/result.json",
+        "outputs/scale_dolma_gpu_v1/vocab_sweep__v2048__xs__x1__information__s0/result.json",
+        "outputs/scale_dolma_gpu_v1/vocab_sweep__v2048__xs__x1__information__s1/result.json",
+        "outputs/scale_dolma_gpu_v1/vocab_sweep__v2048__xs__x1__information__s2/result.json",
+        "outputs/scale_dolma_gpu_v1/vocab_sweep__v32768__xs__x1__bpe__s0/result.json",
+        "outputs/scale_dolma_gpu_v1/vocab_sweep__v32768__xs__x1__bpe__s1/result.json",
+        "outputs/scale_dolma_gpu_v1/vocab_sweep__v32768__xs__x1__bpe__s2/result.json",
+        "outputs/scale_dolma_gpu_v1/vocab_sweep__v32768__xs__x1__information__s0/result.json",
+        "outputs/scale_dolma_gpu_v1/vocab_sweep__v32768__xs__x1__information__s1/result.json",
+        "outputs/scale_dolma_gpu_v1/vocab_sweep__v32768__xs__x1__information__s2/result.json",
+        "outputs/scale_dolma_gpu_v1/vocab_sweep__v512__xs__x1__bpe__s1/result.json",
+        "outputs/scale_dolma_gpu_v1/vocab_sweep__v512__xs__x1__bpe__s2/result.json",
+        "outputs/scale_dolma_gpu_v1/vocab_sweep__v512__xs__x1__information__s1/result.json",
+        "outputs/scale_dolma_gpu_v1/vocab_sweep__v512__xs__x1__information__s2/result.json",
+        "outputs/scale_dolma_gpu_v1/vocab_sweep__v8192__xs__x1__bpe__s0/result.json",
+        "outputs/scale_dolma_gpu_v1/vocab_sweep__v8192__xs__x1__bpe__s1/result.json",
+        "outputs/scale_dolma_gpu_v1/vocab_sweep__v8192__xs__x1__bpe__s2/result.json",
+        "outputs/scale_dolma_gpu_v1/vocab_sweep__v8192__xs__x1__information__s0/result.json",
+        "outputs/scale_dolma_gpu_v1/vocab_sweep__v8192__xs__x1__information__s1/result.json",
+        "outputs/scale_dolma_gpu_v1/vocab_sweep__v8192__xs__x1__information__s2/result.json"
+      ]
+    },
+    {
+      "path": "outputs/traspaso_dolma_v1/perdidas_gpu.zip",
+      "sha256": "455b9c09ec70c69b6675590c9bc66866f61eb5767d5981a43eafbcb2a40ed781",
+      "file_bytes": 630127884,
+      "members": [
+        "outputs/scale_dolma_gpu_v1/data_x2_x4__v8192__xs__x2__bpe__s0/token_losses.npz",
+        "outputs/scale_dolma_gpu_v1/data_x2_x4__v8192__xs__x2__bpe__s1/token_losses.npz",
+        "outputs/scale_dolma_gpu_v1/data_x2_x4__v8192__xs__x2__bpe__s2/token_losses.npz",
+        "outputs/scale_dolma_gpu_v1/data_x2_x4__v8192__xs__x2__information__s0/token_losses.npz",
+        "outputs/scale_dolma_gpu_v1/data_x2_x4__v8192__xs__x2__information__s1/token_losses.npz",
+        "outputs/scale_dolma_gpu_v1/data_x2_x4__v8192__xs__x2__information__s2/token_losses.npz",
+        "outputs/scale_dolma_gpu_v1/data_x2_x4__v8192__xs__x4__bpe__s0/token_losses.npz",
+        "outputs/scale_dolma_gpu_v1/data_x2_x4__v8192__xs__x4__bpe__s1/token_losses.npz",
+        "outputs/scale_dolma_gpu_v1/data_x2_x4__v8192__xs__x4__bpe__s2/token_losses.npz",
+        "outputs/scale_dolma_gpu_v1/data_x2_x4__v8192__xs__x4__information__s0/token_losses.npz",
+        "outputs/scale_dolma_gpu_v1/data_x2_x4__v8192__xs__x4__information__s1/token_losses.npz",
+        "outputs/scale_dolma_gpu_v1/data_x2_x4__v8192__xs__x4__information__s2/token_losses.npz",
+        "outputs/scale_dolma_gpu_v1/smoke__v512__xs__x1__bpe__s0/token_losses.npz",
+        "outputs/scale_dolma_gpu_v1/smoke__v512__xs__x1__information__s0/token_losses.npz",
+        "outputs/scale_dolma_gpu_v1/vocab_sweep__v16384__xs__x1__bpe__s0/token_losses.npz",
+        "outputs/scale_dolma_gpu_v1/vocab_sweep__v16384__xs__x1__bpe__s1/token_losses.npz",
+        "outputs/scale_dolma_gpu_v1/vocab_sweep__v16384__xs__x1__bpe__s2/token_losses.npz",
+        "outputs/scale_dolma_gpu_v1/vocab_sweep__v16384__xs__x1__information__s0/token_losses.npz",
+        "outputs/scale_dolma_gpu_v1/vocab_sweep__v16384__xs__x1__information__s1/token_losses.npz",
+        "outputs/scale_dolma_gpu_v1/vocab_sweep__v16384__xs__x1__information__s2/token_losses.npz",
+        "outputs/scale_dolma_gpu_v1/vocab_sweep__v2048__xs__x1__bpe__s0/token_losses.npz",
+        "outputs/scale_dolma_gpu_v1/vocab_sweep__v2048__xs__x1__bpe__s1/token_losses.npz",
+        "outputs/scale_dolma_gpu_v1/vocab_sweep__v2048__xs__x1__bpe__s2/token_losses.npz",
+        "outputs/scale_dolma_gpu_v1/vocab_sweep__v2048__xs__x1__information__s0/token_losses.npz",
+        "outputs/scale_dolma_gpu_v1/vocab_sweep__v2048__xs__x1__information__s1/token_losses.npz",
+        "outputs/scale_dolma_gpu_v1/vocab_sweep__v2048__xs__x1__information__s2/token_losses.npz",
+        "outputs/scale_dolma_gpu_v1/vocab_sweep__v32768__xs__x1__bpe__s0/token_losses.npz",
+        "outputs/scale_dolma_gpu_v1/vocab_sweep__v32768__xs__x1__bpe__s1/token_losses.npz",
+        "outputs/scale_dolma_gpu_v1/vocab_sweep__v32768__xs__x1__bpe__s2/token_losses.npz",
+        "outputs/scale_dolma_gpu_v1/vocab_sweep__v32768__xs__x1__information__s0/token_losses.npz",
+        "outputs/scale_dolma_gpu_v1/vocab_sweep__v32768__xs__x1__information__s1/token_losses.npz",
+        "outputs/scale_dolma_gpu_v1/vocab_sweep__v32768__xs__x1__information__s2/token_losses.npz",
+        "outputs/scale_dolma_gpu_v1/vocab_sweep__v512__xs__x1__bpe__s1/token_losses.npz",
+        "outputs/scale_dolma_gpu_v1/vocab_sweep__v512__xs__x1__bpe__s2/token_losses.npz",
+        "outputs/scale_dolma_gpu_v1/vocab_sweep__v512__xs__x1__information__s1/token_losses.npz",
+        "outputs/scale_dolma_gpu_v1/vocab_sweep__v512__xs__x1__information__s2/token_losses.npz",
+        "outputs/scale_dolma_gpu_v1/vocab_sweep__v8192__xs__x1__bpe__s0/token_losses.npz",
+        "outputs/scale_dolma_gpu_v1/vocab_sweep__v8192__xs__x1__bpe__s1/token_losses.npz",
+        "outputs/scale_dolma_gpu_v1/vocab_sweep__v8192__xs__x1__bpe__s2/token_losses.npz",
+        "outputs/scale_dolma_gpu_v1/vocab_sweep__v8192__xs__x1__information__s0/token_losses.npz",
+        "outputs/scale_dolma_gpu_v1/vocab_sweep__v8192__xs__x1__information__s1/token_losses.npz",
+        "outputs/scale_dolma_gpu_v1/vocab_sweep__v8192__xs__x1__information__s2/token_losses.npz"
+      ]
+    },
+    {
+      "path": "outputs/traspaso_dolma_v1/checkpoints_32k_x1.zip",
+      "sha256": "b82e486087e490f0de855caf08b29912f692988fccc7d1af813f7b568c8ad92c",
+      "file_bytes": 102692867,
+      "members": [
+        "outputs/scale_dolma_gpu_v1/vocab_sweep__v32768__xs__x1__bpe__s0/model.pt",
+        "outputs/scale_dolma_gpu_v1/vocab_sweep__v32768__xs__x1__bpe__s1/model.pt",
+        "outputs/scale_dolma_gpu_v1/vocab_sweep__v32768__xs__x1__bpe__s2/model.pt",
+        "outputs/scale_dolma_gpu_v1/vocab_sweep__v32768__xs__x1__information__s0/model.pt",
+        "outputs/scale_dolma_gpu_v1/vocab_sweep__v32768__xs__x1__information__s1/model.pt",
+        "outputs/scale_dolma_gpu_v1/vocab_sweep__v32768__xs__x1__information__s2/model.pt"
+      ]
+    }
+  ],
+  "verificaciones": [
+    "SHA-256 de los tres JSONL coincide con el manifest original",
+    "42 resultados reales registran los mismos hashes de train/dev",
+    "SHA-256 de seis checkpoints coincide con result.json",
+    "Cuatro ZIP sin errores CRC y cada miembro idéntico a su archivo original"
+  ],
+  "limites": [
+    "No se reejecutaron modelos ni notebooks ni la auditoría científica completa",
+    "Los paquetes y artefactos permanecen locales; los enlaces locales no dan acceso remoto",
+    "RAM/VRAM/disco y versiones actuales de S004 pendientes de consulta; el equipo local es otro",
+    "Según el usuario, GPU disponible todo el día salvo mantenimiento; el margen de las 07:00 del script quedó desactualizado",
+    "Política de igual cómputo, presupuesto de datos, responsables y revisión pendientes de acuerdo"
+  ]
+}
