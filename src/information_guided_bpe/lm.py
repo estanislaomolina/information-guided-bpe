@@ -263,7 +263,23 @@ class TrainingInterrupted(RuntimeError):
     """La corrida se detuvo a pedido después de guardar su estado completo."""
 
 
-TRAIN_STATE_FORMAT = "train_state_v1"
+TRAIN_STATE_FORMAT = "train_state_v2"
+
+
+def _integer_array_sha256(values: np.ndarray, block: int = 1 << 20) -> str:
+    """Huella del contenido entero, independiente del dtype y acotada por bloque.
+
+    Un memmap uint16 y su copia int64 representan el mismo flujo. Se normaliza
+    cada bloque a int64 little endian contiguo, sin copiar el flujo completo.
+    Incluye el largo para identificar también flujos vacíos o prefijos.
+    """
+    if values.ndim != 1 or values.dtype.kind not in "iu" or block < 1:
+        raise ValueError("Se requiere un vector entero y un bloque positivo")
+    digest = hashlib.sha256(b"integer_array_v1\0" + len(values).to_bytes(8, "little"))
+    for first in range(0, len(values), block):
+        chunk = np.ascontiguousarray(values[first:first + block], dtype="<i8")
+        digest.update(memoryview(chunk).cast("B"))
+    return digest.hexdigest()
 
 
 def train(model: GPT, train_stream: np.ndarray, validation_stream: np.ndarray,
@@ -286,7 +302,10 @@ def train(model: GPT, train_stream: np.ndarray, validation_stream: np.ndarray,
     `TrainingInterrupted`. Si el archivo existe al empezar, se continúa desde
     él: el modelo no usa dropout, así que la trayectoria reanudada repite la
     ininterrumpida. Se guarda entre pasos, nunca a mitad de una actualización,
-    y se rechaza un estado de otra configuración o de otro flujo.
+    y se rechaza un estado de otra configuración o de otro flujo. La identidad
+    incluye hashes por bloques de train, desarrollo y longitudes de las piezas;
+    no basta con que coincidan los tamaños. Los estados v1, sin esa garantía,
+    se rechazan: no se migran silenciosamente.
 
     `on_compute_comparison(model, row)` se llama una vez, justo después de la
     evaluación al alcanzar `comparison_flops`, para guardar ese estado.
@@ -331,6 +350,12 @@ def train(model: GPT, train_stream: np.ndarray, validation_stream: np.ndarray,
     elapsed_before = 0.0
     identity = {"config": asdict(config), "train_tokens": len(train_stream), "epoch_bytes": epoch_bytes,
                 "validation_tokens": len(validation_stream), "model": asdict(model.config)}
+    if state_path is not None:
+        identity["data_sha256"] = {
+            "train": _integer_array_sha256(train_stream),
+            "validation": _integer_array_sha256(validation_stream),
+            "byte_lengths": _integer_array_sha256(byte_lengths),
+        }
     if state_path is not None and Path(state_path).exists():
         state = torch.load(state_path, map_location="cpu", weights_only=True)
         if state.get("format") != TRAIN_STATE_FORMAT or state["identity"] != identity:
