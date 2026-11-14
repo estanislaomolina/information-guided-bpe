@@ -17,8 +17,10 @@ Decisiones provisionales de esta referencia, no del experimento principal:
 Requiere PyTorch y NumPy; el resto del paquete usa solo la biblioteca estándar.
 """
 
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 import hashlib
+import os
+from pathlib import Path
 import math
 import time
 from typing import Iterable
@@ -62,6 +64,16 @@ def encode_documents(tokenizer: BPE, documents: Iterable[str]) -> np.ndarray:
 def token_byte_lengths(tokenizer: BPE) -> np.ndarray:
     """Bytes de cada ID; el último corresponde a BOS y vale cero."""
     return np.array([len(piece) for piece in tokenizer.vocabulary] + [0], dtype=np.int64)
+
+
+def stream_bytes(stream: np.ndarray, byte_lengths: np.ndarray, start: int = 1, block: int = 1 << 22) -> int:
+    """Bytes de `stream[start:]` por bloques.
+
+    Igual a `byte_lengths[stream[start:]].sum()` sin materializar un índice
+    `int64` del largo del flujo: con un memmap de ~1.700 M tokens ese índice
+    ocuparía ~14 GB.
+    """
+    return sum(int(byte_lengths[stream[i:i + block]].sum()) for i in range(start, len(stream), block))
 
 
 @dataclass(frozen=True)
@@ -206,16 +218,17 @@ def evaluate(model: GPT, stream: np.ndarray, byte_lengths: np.ndarray,
     }
 
 
-def stream_batches(stream: np.ndarray, context: int, batch_size: int, bos: int):
+def stream_batches(stream: np.ndarray, context: int, batch_size: int, bos: int, first_batch: int = 0):
     """Ventanas consecutivas, sin omisiones ni objetivos repetidos.
 
     La última ventana se rellena con BOS, que tiene cero bytes y se excluye
     de la pérdida. La atención causal impide que el padding futuro afecte
     objetivos reales. Se exige BOS inicial para contabilizar todo el texto.
+    `first_batch` saltea los primeros batches sin leerlos (reanudación).
     """
-    if context < 1 or batch_size < 1 or len(stream) < 2 or stream[0] != bos:
+    if context < 1 or batch_size < 1 or len(stream) < 2 or stream[0] != bos or first_batch < 0:
         raise ValueError("Se requiere contexto/batch positivos y un flujo con BOS y texto")
-    for start in range(0, len(stream) - 1, context * batch_size):
+    for start in range(first_batch * context * batch_size, len(stream) - 1, context * batch_size):
         count = min(context * batch_size, len(stream) - 1 - start)
         rows = (count + context - 1) // context
         x = np.full(rows * context, bos, dtype=np.int64)
@@ -246,14 +259,56 @@ def learning_rate(config: TrainConfig, fraction: float) -> float:
     return config.learning_rate * (0.1 + 0.45 * (1 + math.cos(math.pi * min(progress, 1.0))))
 
 
+class TrainingInterrupted(RuntimeError):
+    """La corrida se detuvo a pedido después de guardar su estado completo."""
+
+
+TRAIN_STATE_FORMAT = "train_state_v2"
+
+
+def _integer_array_sha256(values: np.ndarray, block: int = 1 << 20) -> str:
+    """Huella del contenido entero, independiente del dtype y acotada por bloque.
+
+    Un memmap uint16 y su copia int64 representan el mismo flujo. Se normaliza
+    cada bloque a int64 little endian contiguo, sin copiar el flujo completo.
+    Incluye el largo para identificar también flujos vacíos o prefijos.
+    """
+    if values.ndim != 1 or values.dtype.kind not in "iu" or block < 1:
+        raise ValueError("Se requiere un vector entero y un bloque positivo")
+    digest = hashlib.sha256(b"integer_array_v1\0" + len(values).to_bytes(8, "little"))
+    for first in range(0, len(values), block):
+        chunk = np.ascontiguousarray(values[first:first + block], dtype="<i8")
+        digest.update(memoryview(chunk).cast("B"))
+    return digest.hexdigest()
+
+
 def train(model: GPT, train_stream: np.ndarray, validation_stream: np.ndarray,
-          byte_lengths: np.ndarray, config: TrainConfig, device: str = "cpu") -> list[dict]:
+          byte_lengths: np.ndarray, config: TrainConfig, device: str = "cpu", *,
+          state_path: Path | None = None, checkpoint_seconds: float | None = None,
+          should_stop=None, on_compute_comparison=None) -> list[dict]:
     """Entrenar hasta exponer `byte_budget` bytes y registrar exposición y cómputo.
 
     `random` conserva el muestreo exploratorio del notebook 04.
     `sequential_epochs` exige un presupuesto de épocas completas y recorre
     todos los objetivos en orden: permite igual texto entre tokenizadores.
     Los FLOPs incluyen padding, BOS y todas las posiciones procesadas.
+
+    Reanudación (#13, opcional; sin `state_path` el comportamiento es el de
+    siempre). Un modelo ~100M puede superar una sesión de GPU, y rehacerlo desde
+    cero desperdicia cómputo. Con `state_path`, el estado completo (pesos,
+    AdamW, generador, posición en el flujo, contadores, historial y pérdidas
+    pendientes de promediar) se guarda cada `checkpoint_seconds` y cuando
+    `should_stop(step)` devuelve verdadero; en ese caso se lanza
+    `TrainingInterrupted`. Si el archivo existe al empezar, se continúa desde
+    él: el modelo no usa dropout, así que la trayectoria reanudada repite la
+    ininterrumpida. Se guarda entre pasos, nunca a mitad de una actualización,
+    y se rechaza un estado de otra configuración o de otro flujo. La identidad
+    incluye hashes por bloques de train, desarrollo y longitudes de las piezas;
+    no basta con que coincidan los tamaños. Los estados v1, sin esa garantía,
+    se rechazan: no se migran silenciosamente.
+
+    `on_compute_comparison(model, row)` se llama una vez, justo después de la
+    evaluación al alcanzar `comparison_flops`, para guardar ese estado.
     """
     context = model.config.context
     bos = len(byte_lengths) - 1
@@ -263,11 +318,16 @@ def train(model: GPT, train_stream: np.ndarray, validation_stream: np.ndarray,
         raise ValueError("Muestreo desconocido")
     if config.comparison_flops is not None and config.comparison_flops <= 0:
         raise ValueError("El punto de comparación de FLOPs debe ser positivo")
+    if state_path is None and (should_stop is not None or checkpoint_seconds is not None):
+        raise ValueError("Interrumpir o guardar periódicamente requiere `state_path`")
     sequential = config.sampling == "sequential_epochs"
-    epoch_bytes = int(byte_lengths[train_stream[1:]].sum())
+    epoch_bytes = stream_bytes(train_stream, byte_lengths)
     if sequential and (epoch_bytes <= 0 or config.byte_budget % epoch_bytes):
         raise ValueError("El recorrido secuencial requiere un presupuesto de épocas completas")
-    data = torch.from_numpy(train_stream)
+    # El recorrido secuencial lee ventanas con `stream_batches` y admite un
+    # memmap compacto (uint16). Solo el muestreo aleatorio necesita el flujo
+    # entero como tensor int64.
+    data = None if sequential else torch.from_numpy(np.asarray(train_stream, dtype=np.int64))
     lengths = torch.from_numpy(byte_lengths)
     offsets = torch.arange(context + 1)
     generator = torch.Generator().manual_seed(config.seed)
@@ -286,7 +346,49 @@ def train(model: GPT, train_stream: np.ndarray, validation_stream: np.ndarray,
     recent_losses = []
     next_evaluation = 0.0
     compute_evaluated = False
+    epoch_batch = 0  # batches consumidos de la época actual (recorrido secuencial)
+    elapsed_before = 0.0
+    identity = {"config": asdict(config), "train_tokens": len(train_stream), "epoch_bytes": epoch_bytes,
+                "validation_tokens": len(validation_stream), "model": asdict(model.config)}
+    if state_path is not None:
+        identity["data_sha256"] = {
+            "train": _integer_array_sha256(train_stream),
+            "validation": _integer_array_sha256(validation_stream),
+            "byte_lengths": _integer_array_sha256(byte_lengths),
+        }
+    if state_path is not None and Path(state_path).exists():
+        state = torch.load(state_path, map_location="cpu", weights_only=True)
+        if state.get("format") != TRAIN_STATE_FORMAT or state["identity"] != identity:
+            raise ValueError("El estado guardado corresponde a otra configuración o a otro flujo")
+        model.load_state_dict(state["model"])
+        optimizer.load_state_dict(state["optimizer"])
+        generator.set_state(state["generator"])
+        counters = state["counters"]
+        step, tokens_seen, bytes_seen = counters["step"], counters["tokens_seen"], counters["bytes_seen"]
+        positions_seen, next_evaluation = counters["positions_seen"], counters["next_evaluation"]
+        compute_evaluated, epoch_batch = counters["compute_evaluated"], counters["epoch_batch"]
+        elapsed_before = counters["seconds"]
+        history = state["history"]
+        recent_losses = [] if state["recent_losses"] is None else list(state["recent_losses"].to(device).unbind())
+        if sequential:
+            batches = iter(stream_batches(train_stream, context, config.batch_size, bos, epoch_batch))
     started = time.perf_counter()
+    last_saved = started
+
+    def save_state():
+        state = {"format": TRAIN_STATE_FORMAT, "identity": identity,
+                 "model": model.state_dict(), "optimizer": optimizer.state_dict(),
+                 "generator": generator.get_state(),
+                 "counters": {"step": step, "tokens_seen": tokens_seen, "bytes_seen": bytes_seen,
+                              "positions_seen": positions_seen, "next_evaluation": next_evaluation,
+                              "compute_evaluated": compute_evaluated, "epoch_batch": epoch_batch,
+                              "seconds": elapsed_before + time.perf_counter() - started},
+                 "history": history,
+                 "recent_losses": torch.stack(recent_losses).cpu() if recent_losses else None}
+        partial = Path(str(state_path) + ".part")
+        torch.save(state, partial)
+        os.replace(partial, state_path)  # atómico: nunca queda un estado a medio escribir
+
     model.train()
     while True:
         regular_due = bytes_seen >= next_evaluation
@@ -298,7 +400,7 @@ def train(model: GPT, train_stream: np.ndarray, validation_stream: np.ndarray,
             history.append({
                 "step": step, "train_tokens": tokens_seen, "train_bytes": bytes_seen,
                 "train_flops": positions_seen * flops_per_position,
-                "seconds": time.perf_counter() - started, "train_loss": train_loss,
+                "seconds": elapsed_before + time.perf_counter() - started, "train_loss": train_loss,
                 # Primer paso que alcanza el presupuesto fijo. Registrar el
                 # exceso de un batch; no interpolar BPB ni llamarlo igualdad exacta.
                 "compute_comparison": compute_due,
@@ -308,14 +410,25 @@ def train(model: GPT, train_stream: np.ndarray, validation_stream: np.ndarray,
             if regular_due:
                 next_evaluation += config.byte_budget / config.evaluations
             compute_evaluated = compute_evaluated or compute_due
+            if compute_due and on_compute_comparison is not None:
+                on_compute_comparison(model, history[-1])
             if bytes_seen >= config.byte_budget:
                 break
+        if state_path is not None:
+            if should_stop is not None and should_stop(step):
+                save_state()
+                raise TrainingInterrupted(f"Estado guardado en el paso {step}: {state_path}")
+            if checkpoint_seconds is not None and time.perf_counter() - last_saved >= checkpoint_seconds:
+                save_state()
+                last_saved = time.perf_counter()
         if sequential:
             try:
                 x, y = next(batches)
             except StopIteration:
                 batches = iter(stream_batches(train_stream, context, config.batch_size, bos))
+                epoch_batch = 0
                 x, y = next(batches)
+            epoch_batch += 1
         else:
             starts = torch.randint(len(data) - context, (config.batch_size,), generator=generator)
             windows = data[starts[:, None] + offsets]
