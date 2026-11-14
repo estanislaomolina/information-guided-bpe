@@ -50,6 +50,8 @@ def byte_context_plan(stream: np.ndarray, byte_lengths: np.ndarray, target_bytes
 
     Solo usa la segmentación (no el modelo): permite registrar cobertura y
     límites de comparabilidad antes de medir pérdidas.
+    Si el token anterior supera el presupuesto, no existe una entrada no vacía
+    admisible: se rechaza el plan, en lugar de exceder bytes silenciosamente.
     """
     stream = np.asarray(stream, dtype=np.int64)
     byte_lengths = np.asarray(byte_lengths, dtype=np.int64)
@@ -71,7 +73,11 @@ def byte_context_plan(stream: np.ndarray, byte_lengths: np.ndarray, target_bytes
             # menor j dentro del documento (sin BOS) con bytes(stream[j:t]) <= target_bytes;
             # `cumulative` es no decreciente, así que basta una búsqueda binaria.
             by_bytes = max(first + 1, int(np.searchsorted(cumulative, cumulative[t] - target_bytes, side="left")))
-            by_bytes = min(by_bytes, t - 1)  # un token anterior más largo que el objetivo se usa igual
+            if by_bytes >= t:
+                raise ValueError(
+                    f"El token anterior al objetivo {t} supera el presupuesto de {target_bytes} bytes; "
+                    "no hay contexto no vacío admisible. Aumentar el presupuesto."
+                )
         by_tokens = t - context  # la entrada del modelo admite a lo sumo `context` posiciones
         cap[index] = by_tokens > by_bytes
         start[index] = max(by_bytes, by_tokens)
