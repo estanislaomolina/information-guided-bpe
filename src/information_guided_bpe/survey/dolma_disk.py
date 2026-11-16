@@ -64,9 +64,16 @@ def iter_prefix_lines(path, limit, report, *, block=1 << 16, max_record_bytes=16
         while compressed := handle.read(block):
             if decoder.eof:
                 raise ValueError('Hay datos después del primer miembro gzip')
-            while compressed:
-                output = decoder.decompress(compressed, min(block, limit - total + 1))
+            # zlib puede consumir toda la entrada y retener salida cuando una
+            # llamada llena max_length: unconsumed_tail queda vacío. Se sigue
+            # llamando mientras la salida llene el tamaño pedido; si no, la
+            # última línea completa de un prefijo se perdería como cola sin LF.
+            pending_output = True
+            while compressed or pending_output:
+                size = min(block, limit - total + 1)
+                output = decoder.decompress(compressed, size)
                 compressed = decoder.unconsumed_tail
+                pending_output = len(output) == size
                 total += len(output)
                 if total > limit:
                     raise ValueError('El prefijo excede el límite de descompresión')
