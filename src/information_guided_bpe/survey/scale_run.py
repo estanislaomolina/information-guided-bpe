@@ -23,6 +23,11 @@ Régimen grande (#13): el train se lee en streaming y se codifica por bloques en
 hash al reutilizarlo). Una corrida interrumpida con estado guardado (`train_state.pt`)
 y la misma firma se reanuda en vez de rehacerse. Las claves operativas
 (`OPERATIONAL_KEYS`) no entran en la firma.
+
+Comparación opcional (#13): `compute_comparison` habilita el primer corte que
+alcanza los FLOPs de BPE, con margen explícito y recibo en `compute_comparison/`.
+El presupuesto se calcula antes de entrenar; no altera los artefactos finales.
+Su disponibilidad no implica que el equipo haya adoptado esta política.
 """
 
 from __future__ import annotations
@@ -39,13 +44,96 @@ import numpy as np
 
 from . import bootstrap, tokenizers
 from .io import iter_documents, read_documents
-from .scale import MODEL_LADDER
+from .scale import MODEL_LADDER, flops_per_token
 
 
 # Claves que cambian cómo se ejecuta una celda pero no su resultado: quedan fuera
 # de la firma para poder, por ejemplo, guardar estado más seguido al reanudar.
 OPERATIONAL_KEYS = ("output_root", "checkpoint_seconds", "encode_block_tokens", "audit")
 STATE_FILE = "train_state.pt"
+COMPUTE_FOLDER = "compute_comparison"
+
+
+def comparison_spec(config: dict) -> dict | None:
+    """Activación explícita de la propuesta de corte, no una decisión por defecto.
+
+    `compute_comparison = {"policy": "bpe_checkpoint_v1", "max_relative_gap": ...}`
+    exige que el equipo declare su tolerancia ANTES de ejecutar. El margen no
+    se infiere de los resultados ni del 3% de tokens/byte del survey.
+    """
+    spec = config.get("compute_comparison")
+    if spec is None:
+        return None
+    if not isinstance(spec, dict) or set(spec) != {"policy", "max_relative_gap"}:
+        raise ValueError("Declarar policy y max_relative_gap para comparar cómputo")
+    gap = spec["max_relative_gap"]
+    if (spec["policy"] != "bpe_checkpoint_v1" or isinstance(gap, bool)
+            or not isinstance(gap, (int, float)) or not math.isfinite(gap) or gap < 0):
+        raise ValueError("Política de cómputo desconocida o margen inválido")
+    return dict(spec)
+
+
+def positions_after_step(tokens: int, context: int, batch: int, step: int) -> int:
+    """Posiciones procesadas por `stream_batches`, contando padding/BOS.
+
+    Las épocas son completas; la última ventana se rellena a `context`, no a
+    un batch entero. El tamaño del vocabulario incluye BOS solo en el modelo.
+    """
+    if tokens < 2 or min(context, batch) < 1 or step < 0:
+        raise ValueError("Flujo/contexto/batch/paso inválidos")
+    epoch_steps = (tokens - 2) // (context * batch) + 1
+    epoch_positions = ((tokens - 2) // context + 1) * context
+    epochs, within = divmod(step, epoch_steps)
+    return epochs * epoch_positions + min(within * context * batch, epoch_positions)
+
+
+def compute_plan(cell, config, root, tokenizer, stream, inputs, documents, text_bytes) -> dict | None:
+    """Presupuesto desde BPE sobre los mismos documentos, antes de entrenar.
+
+    Usa los flujos codificados, arquitectura y épocas; no necesita resultados
+    BPE ni selecciona un checkpoint por su pérdida. El exceso por batch se
+    declara después. Una divergencia mayor al margen elegido falla antes de
+    instanciar el modelo, para revisar el diseño antes de gastar GPU.
+    """
+    spec = comparison_spec(config)
+    if spec is None:
+        return None
+    reference = tokenizers.load_tokenizer(root / config["tokenizer_dir"] / f"bpe_{cell['vocab_size']}.json")
+    if (reference.rule != "bpe" or len(reference.vocabulary) != cell['vocab_size']
+            or reference.pretokenization != tokenizer.pretokenization):
+        raise ValueError("BPE de referencia incompatible con la celda")
+    ref_stream, ref_meta = encoded_train(root, config, reference, inputs["reference_tokenizer"],
+                                        inputs["train"], documents, text_bytes)
+    model = MODEL_LADDER[cell["model"]]
+    context, batch, epochs = model["context"], config["batch_size"], config["epochs"]
+    if isinstance(epochs, bool) or not isinstance(epochs, int) or epochs < 1:
+        raise ValueError("La comparación requiere épocas completas positivas")
+    # `lm.train` omite batches sin texto. Esta política exige que no existan,
+    # para que el presupuesto analítico y el primer paso sean inequívocos.
+    for candidate in (ref_stream, stream):
+        for start in range(1, len(candidate), context * batch):
+            if np.all(candidate[start:start + context * batch] == len(tokenizer.vocabulary)):
+                raise ValueError("Comparación de cómputo: hay un batch sin objetivos de texto")
+    rate = flops_per_token(model, cell["vocab_size"])
+    ref_steps = epochs * ((len(ref_stream) - 2) // (context * batch) + 1)
+    final_steps = epochs * ((len(stream) - 2) // (context * batch) + 1)
+    target = positions_after_step(len(ref_stream), context, batch, ref_steps) * rate
+    final = positions_after_step(len(stream), context, batch, final_steps) * rate
+    relative = final / target - 1
+    if abs(relative) > spec["max_relative_gap"]:
+        raise ValueError(f"Diferencia de FLOPs {relative:.6%} supera el margen declarado; revisar el protocolo")
+    return {**spec, "reference_rule": "bpe", "target_flops": target, "final_flops": final,
+            "final_steps": final_steps, "relative_gap": relative,
+            "reference_tokens": len(ref_stream), "reference_stream_sha256": ref_meta["sha256"],
+            "reference_tokenizer_sha256": inputs["reference_tokenizer"]}
+
+
+def atomic_write(path: Path, write) -> None:
+    """Publicar un archivo terminado; el recibo se escribe después de sus artefactos."""
+    partial = path.with_name(path.name + ".part")
+    with partial.open("wb") as handle:
+        write(handle)
+    partial.replace(path)
 
 
 def run_config(config: dict) -> dict:
@@ -160,6 +248,8 @@ def _prepare(path: Path, cell: dict, config: dict, *, backend: str, provenance: 
         (archive / f"{name}.json").write_bytes(started.read_bytes())
         if (path / STATE_FILE).exists():  # estado de otra firma: se archiva, nunca se reutiliza
             (path / STATE_FILE).replace(archive / f"{name}_{STATE_FILE}")
+        if (path / COMPUTE_FOLDER).exists():
+            (path / COMPUTE_FOLDER).replace(archive / f"{name}_{COMPUTE_FOLDER}")
     path.mkdir(parents=True, exist_ok=True)
     started.write_text(json.dumps({"signature": signature, "cell": cell}), encoding="utf-8")
     return True, signature
@@ -175,16 +265,23 @@ def run_cell(cell: dict, config: dict, root: Path, *, backend: str = "torch", sh
     """
     if backend not in ("torch", "dry"):
         raise ValueError("backend debe ser 'torch' o 'dry'")
+    spec = comparison_spec(config)
+    if spec is not None and backend != "torch":
+        raise ValueError("La evidencia a igual cómputo requiere backend torch")
     root = Path(root)
     if not config.get("train_path") or not config.get("dev_path"):
         raise ValueError("Definir train_path y dev_path en la configuración de escala: el corpus todavía no está elegido")
     input_paths = {"train": root / config["train_path"], "dev": root / config["dev_path"]}
     if backend == "torch":
         input_paths["tokenizer"] = root / config["tokenizer_dir"] / f"{cell['rule']}_{cell['vocab_size']}.json"
+        if spec is not None:
+            input_paths["reference_tokenizer"] = root / config["tokenizer_dir"] / f"bpe_{cell['vocab_size']}.json"
+    code_names = ["lm.py", "survey/scale_run.py", "survey/token_losses.py", "survey/tokenizers.py", "survey/io.py"]
+    if spec is not None:
+        code_names.append("survey/scale.py")  # fórmulas que definen el presupuesto
     provenance = {"inputs": {name: file_sha256(p) for name, p in input_paths.items()},
                   "code": {name: file_sha256(Path(__file__).parent.parent / name)
-                           for name in ("lm.py", "survey/scale_run.py", "survey/token_losses.py", "survey/tokenizers.py",
-                                        "survey/io.py")},
+                           for name in code_names},
                   "python": platform.python_version(), "numpy": np.__version__}
     if backend == "torch":
         import torch
@@ -257,6 +354,7 @@ def _torch(cell, config, root, path, train, dev_docs, model, should_stop=None) -
     epoch_bytes = lm.stream_bytes(train_stream, lengths)
     if epoch_bytes != used:
         raise AssertionError("La codificación no conserva los bytes de entrenamiento")
+    plan = compute_plan(cell, config, root, tokenizer, train_stream, inputs, train_documents, used)
     if str(config["device"]).startswith("cuda"):
         torch.cuda.reset_peak_memory_stats()
     network_config = lm.GPTConfig(vocab_size=len(tokenizer.vocabulary) + 1, **model)
@@ -265,12 +363,50 @@ def _torch(cell, config, root, path, train, dev_docs, model, should_stop=None) -
         byte_budget=config["epochs"] * epoch_bytes, batch_size=config["batch_size"],
         learning_rate=config["learning_rates"][cell["model"]], warmup_fraction=config["warmup_fraction"],
         weight_decay=config["weight_decay"], evaluations=config["evaluations"], seed=cell["model_seed"],
-        sampling="sequential_epochs")
+        sampling="sequential_epochs", comparison_flops=plan["target_flops"] if plan else None)
     state_path = path / STATE_FILE
     resumed = state_path.exists()
+
+    def save_comparison(current, row):
+        # El recibo es el marcador de completitud: se publica al final. Si se
+        # reanuda desde un estado anterior al corte se reconstruye el mismo
+        # punto, sin elegir entre pérdidas. No se sustituye el checkpoint final.
+        folder = path / COMPUTE_FOLDER
+        folder.mkdir(exist_ok=True)
+        tick = time.perf_counter()
+        comparison_records = token_losses.evaluate_tokens(current, dev_stream, lengths,
+                                                           config["batch_size"], config["device"], verify=True)
+        token_losses.check_records(comparison_records, [len(t.encode("utf-8")) for t in dev_docs])
+        comparison_bits, _ = bootstrap.per_document_bits(comparison_records, len(dev_docs))
+        atomic_write(folder / "model.pt", lambda f: torch.save(
+            {"config": dataclasses.asdict(current.config), "state_dict": current.state_dict()}, f))
+        atomic_write(folder / "token_losses.npz", lambda f: token_losses.save_records(
+            f, comparison_records, cell=cell_id(cell), policy="bpe_checkpoint_v1"))
+        atomic_write(folder / "doc_bits.npz", lambda f: np.savez_compressed(f, bits=comparison_bits))
+        receipt = {"plan": plan, "run_signature": json.loads((path / "started.json").read_text())["signature"],
+                   "row": row, "overshoot_flops": row["train_flops"] - plan["target_flops"],
+                   "bpb": token_losses.bits_per_byte(comparison_records),
+                   "loss_cv": token_losses.loss_cv(comparison_records),
+                   "files": {name: file_sha256(folder / name)
+                             for name in ("model.pt", "token_losses.npz", "doc_bits.npz")},
+                   "seconds": time.perf_counter() - tick}
+        raw = (json.dumps(receipt, ensure_ascii=False, indent=1, allow_nan=False) + "\n").encode()
+        atomic_write(folder / "comparison.json", lambda f: f.write(raw))
+
     history = lm.train(network, train_stream, dev_stream, lengths, train_config, config["device"],
                        state_path=state_path, checkpoint_seconds=config.get("checkpoint_seconds"),
-                       should_stop=should_stop)
+                       should_stop=should_stop, on_compute_comparison=save_comparison if plan else None)
+    comparison = None
+    if plan:
+        reached = history[-1]["train_flops"] >= plan["target_flops"]
+        comparison = {"plan": plan, "status": "reached" if reached else "not_reached"}
+        if reached:
+            receipt_path = path / COMPUTE_FOLDER / "comparison.json"
+            receipt = json.loads(receipt_path.read_text())
+            if receipt["plan"] != plan or receipt["run_signature"] != json.loads((path / "started.json").read_text())["signature"]:
+                raise ValueError("El recibo de cómputo corresponde a otra corrida")
+            comparison.update(receipt_sha256=file_sha256(receipt_path), bpb=receipt["bpb"],
+                              overshoot_flops=receipt["overshoot_flops"])
     records = token_losses.evaluate_tokens(network, dev_stream, lengths, config["batch_size"], config["device"], verify=True)
     token_losses.check_records(records, [len(t.encode("utf-8")) for t in dev_docs])
     token_losses.save_records(path / "token_losses.npz", records, cell=cell_id(cell))
@@ -279,7 +415,7 @@ def _torch(cell, config, root, path, train, dev_docs, model, should_stop=None) -
     last = history[-1]
     if last["train_bytes"] != config["epochs"] * epoch_bytes:
         raise AssertionError("La corrida no cumplió la exposición a bytes declarada")
-    return {"doc_bits": bits, "loss_cv": token_losses.loss_cv(records), "tokens": int(len(records["loss_bits"])),
+    outcome = {"doc_bits": bits, "loss_cv": token_losses.loss_cv(records), "tokens": int(len(records["loss_bits"])),
             "train": {"train_bytes": last["train_bytes"], "train_flops": last["train_flops"], "train_seconds": last["seconds"],
                       "device": str(config["device"]), "torch": str(torch.__version__),
                       "device_name": torch.cuda.get_device_name() if str(config["device"]).startswith("cuda") else platform.processor(),
@@ -290,3 +426,6 @@ def _torch(cell, config, root, path, train, dev_docs, model, should_stop=None) -
                       "history": [{k: (None if isinstance(v, float) and not math.isfinite(v) else v) for k, v in row.items()}
                                   for row in history],
                       "checkpoint_sha256": file_sha256(path / "model.pt")}}
+    if comparison is not None:
+        outcome["train"]["compute_comparison"] = comparison
+    return outcome

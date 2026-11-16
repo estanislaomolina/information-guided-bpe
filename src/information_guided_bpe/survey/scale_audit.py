@@ -27,8 +27,8 @@ from pathlib import Path
 
 import numpy as np
 
-from . import bootstrap, scale, scale_run, token_losses
-from .io import read_documents
+from . import bootstrap, scale, scale_run, token_losses, tokenizers
+from .io import iter_documents, read_documents
 
 PILOT_AUDIT = {"grids": None, "reference": "bpe", "variant": "information", "controls": [], "conditions": None}
 
@@ -49,6 +49,77 @@ def audit_spec(config: dict) -> dict:
 
 def condition(cell: dict) -> tuple:
     return cell["vocab_size"], cell["model"], cell["data_multiplier"]
+
+
+def audit_comparison(root, config, result, folder, sizes, digest, plan_cache):
+    """Verificar corte, procedencia y pérdidas sin cargar el checkpoint.
+
+    El presupuesto se reconstruye desde los flujos y BPE antes de contrastar
+    el recibo. La fila tiene que ser el PRIMER batch que alcanza el objetivo;
+    no basta con encontrar algún checkpoint posterior de buen desempeño.
+    """
+    enabled = scale_run.comparison_spec(config)
+    saved = result['train'].get('compute_comparison')
+    if enabled is None:
+        if saved is not None:
+            raise ValueError('Evidencia de cómputo sin política declarada')
+        return None
+    if saved is None:
+        raise ValueError('Falta evidencia de comparación a igual cómputo')
+    cell, inputs = result['cell'], result['provenance']['inputs']
+    reference_path = root / config['tokenizer_dir'] / f"bpe_{cell['vocab_size']}.json"
+    assert digest(reference_path) == inputs['reference_tokenizer'], 'BPE de referencia alterado'
+    key = (*condition(cell), cell['rule'])
+    info = result['train']['train_stream']
+    stream_path = root / info['path']
+    assert digest(stream_path) == info['sha256'], 'Flujo de train alterado'
+    if key not in plan_cache:
+        tokenizer = tokenizers.load_tokenizer(root / config['tokenizer_dir'] / f"{cell['rule']}_{cell['vocab_size']}.json")
+        stream = tokenizers.open_stream(stream_path, {'format': tokenizers.STREAM_FORMAT,
+                                                       'dtype': info['dtype'], 'tokens': info['tokens']})
+        documents, used = scale_run.prefix_size(iter_documents(root / config['train_path'], config['language']),
+                                                int(config['base_train_bytes'] * cell['data_multiplier']))
+        plan = scale_run.compute_plan(cell, config, root, tokenizer, stream, inputs, documents, used)
+        plan_cache[key] = plan, info['tokens']
+    plan, train_tokens = plan_cache[key]
+    assert info['tokens'] == train_tokens, 'Longitud de train distinta entre semillas'
+    assert saved['plan'] == plan, 'Presupuesto de cómputo incompatible'
+    assert result['train']['train_flops'] == plan['final_flops'], 'FLOPs finales incompatibles con el flujo'
+    history_rows = [row for row in result['train']['history'] if row['compute_comparison']]
+    reached = plan['final_flops'] >= plan['target_flops']
+    expected_status = 'reached' if reached else 'not_reached'
+    assert saved['status'] == expected_status, 'Estado de cómputo incompatible'
+    if not reached:
+        assert not history_rows and not folder.exists(), 'Artefactos de un corte que no se alcanzó'
+        return None
+    assert len(history_rows) == 1, 'Falta o se repite el corte de cómputo'
+    receipt_path = folder / 'comparison.json'
+    assert digest(receipt_path) == saved['receipt_sha256'], 'Recibo de cómputo alterado'
+    receipt = json.loads(receipt_path.read_text())
+    assert receipt['run_signature'] == result['signature'] and receipt['plan'] == plan, 'Recibo de otra corrida'
+    row = receipt['row']
+    assert row == history_rows[0], 'El corte no coincide con el historial'
+    model = scale.MODEL_LADDER[cell['model']]
+    rate = scale.flops_per_token(model, cell['vocab_size'])
+    before = scale_run.positions_after_step(train_tokens, model['context'], config['batch_size'], row['step'] - 1) * rate
+    at = scale_run.positions_after_step(train_tokens, model['context'], config['batch_size'], row['step']) * rate
+    assert before < plan['target_flops'] <= at == row['train_flops'], 'No es el primer batch que alcanza BPE'
+    assert receipt['overshoot_flops'] == saved['overshoot_flops'] == at - plan['target_flops']
+    assert set(receipt['files']) == {'model.pt', 'token_losses.npz', 'doc_bits.npz'}
+    for name, sha in receipt['files'].items():
+        assert digest(folder / name) == sha, f'Artefacto de cómputo alterado: {name}'
+    records, metadata = token_losses.load_records(folder / 'token_losses.npz')
+    assert metadata['cell'] == scale_run.cell_id(cell) and metadata['policy'] == enabled['policy']
+    token_losses.check_records(records, sizes.tolist())
+    assert np.isfinite(records['loss_bits']).all() and (records['loss_bits'] >= 0).all()
+    bits, _ = bootstrap.per_document_bits(records, len(sizes))
+    with np.load(folder / 'doc_bits.npz', allow_pickle=False) as stored:
+        np.testing.assert_allclose(stored['bits'], bits, rtol=1e-12)
+    np.testing.assert_allclose(bits.sum() / sizes.sum(), receipt['bpb'], rtol=1e-12)
+    np.testing.assert_allclose(receipt['bpb'], saved['bpb'], rtol=1e-12)
+    np.testing.assert_allclose(receipt['bpb'], row['val_bpb'], rtol=1e-9)
+    np.testing.assert_allclose(token_losses.loss_cv(records), receipt['loss_cv'], rtol=1e-12)
+    return bits
 
 
 def audit(root: Path, config: dict, *, replicates: int = 10000, code_root: Path | None = None) -> dict:
@@ -102,6 +173,7 @@ def audit(root: Path, config: dict, *, replicates: int = 10000, code_root: Path 
         if extra:
             raise ValueError(f'Hay corridas fuera de la matriz declarada, p. ej. {sorted(extra)[0]}')
     results, matrices, receipts = [], {}, []
+    compute_matrices, plan_cache = {}, {}
     for path in paths:
         r = json.loads(path.read_text())
         c, provenance = r['cell'], r['provenance']
@@ -138,13 +210,17 @@ def audit(root: Path, config: dict, *, replicates: int = 10000, code_root: Path 
         key = (*condition(c), c['rule'], c['model_seed'])
         assert key not in matrices, 'Condición duplicada'
         matrices[key] = np.bincount(inverse, weights=bits)
+        compute_bits = audit_comparison(root, config, r, path.parent / scale_run.COMPUTE_FOLDER,
+                                        sizes, digest, plan_cache)
+        if compute_bits is not None:
+            compute_matrices[key] = np.bincount(inverse, weights=compute_bits)
         receipts.append({'cell': path.parent.name, 'result_sha256': digest(path),
                          'doc_bits_sha256': digest(path.parent / 'doc_bits.npz'),
                          'token_losses_sha256': digest(path.parent / 'token_losses.npz')})
         results.append(r)
     run_of = {(*condition(r['cell']), r['cell']['rule'], r['cell']['model_seed']): r for r in results}
     reference, variant = spec['reference'], spec['variant']
-    contrasts, controls = [], []
+    contrasts, controls, compute_contrasts = [], [], []
     for vocab, model, multiplier in sorted({k[:3] for k in matrices}):
         seeds = {rule: sorted(k[4] for k in matrices if k[:4] == (vocab, model, multiplier, rule))
                  for rule in (reference, variant)}
@@ -160,6 +236,18 @@ def audit(root: Path, config: dict, *, replicates: int = 10000, code_root: Path 
                           'mean_bpb': {rule: float(np.mean([r['metrics']['bpb'] for r in rs])) for rule, rs in by_rule.items()},
                           'tokens_ratio': by_rule[variant][0]['metrics']['tokens'] / by_rule[reference][0]['metrics']['tokens'],
                           'mean_loss_cv': {rule: float(np.mean([r['metrics']['loss_cv'] for r in rs])) for rule, rs in by_rule.items()}})
+        if scale_run.comparison_spec(config) is not None:
+            missing = [(rule, s) for rule in (reference, variant) for s in paired
+                       if (vocab, model, multiplier, rule, s) not in compute_matrices]
+            cut = {'vocab_size': vocab, 'model': model, 'data_multiplier': multiplier,
+                   'seeds': paired, 'status': 'not_reached' if missing else 'reached',
+                   'not_reached': [{'rule': rule, 'seed': s} for rule, s in missing]}
+            if not missing:
+                cut_base = np.stack([compute_matrices[vocab, model, multiplier, reference, s] for s in paired])
+                cut_variant = np.stack([compute_matrices[vocab, model, multiplier, variant, s] for s in paired])
+                cut['interval'] = bootstrap.assess_ratio(cut_variant, cut_base, unit='grupo',
+                                                          replicates=replicates, seed=20261109)
+            compute_contrasts.append(cut)
         for rule in spec['controls']:
             for (v, m, x, ru, seed), run in sorted(run_of.items()):
                 if (v, m, x, ru) != (vocab, model, multiplier, rule):
@@ -175,9 +263,14 @@ def audit(root: Path, config: dict, *, replicates: int = 10000, code_root: Path 
                                  'tokens_ratio': run['metrics']['tokens'] / ref['metrics']['tokens'],
                                  'loss_cv': run['metrics']['loss_cv']})
     peaks = [r['train'].get('peak_memory_bytes') for r in results]
-    return {'runs': len(results), 'documents': len(docs), 'groups': len(unique_groups),
+    report = {'runs': len(results), 'documents': len(docs), 'groups': len(unique_groups),
             'dev_bytes': int(sizes.sum()), 'contrasts': contrasts, 'controls': controls, 'receipts': receipts,
             'matrix': {**spec, 'complete': spec['conditions'] is None},
             'train_seconds': sum(r['train']['train_seconds'] for r in results),
             'wall_seconds': sum(r['wall_seconds'] for r in results),
             'peak_memory_bytes': max((p for p in peaks if p is not None), default=None)}
+    if scale_run.comparison_spec(config) is not None:
+        report['compute_contrasts'] = compute_contrasts
+        report['compute_status'] = [{'cell': scale_run.cell_id(r['cell']),
+                                     **r['train']['compute_comparison']} for r in results]
+    return report
