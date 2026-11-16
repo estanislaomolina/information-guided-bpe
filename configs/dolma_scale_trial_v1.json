@@ -1,0 +1,140 @@
+{
+  "name": "dolma_scale_trial_v1",
+  "root": "data/dolma_scale_trial_v1",
+  "version": "dolma-v1_7",
+  "license": "ODC-BY 1.0 (tarjeta del dataset, consultada el 2026-11-16); rigen además los términos de las fuentes originales",
+  "url_list": "https://huggingface.co/datasets/allenai/dolma/raw/main/urls/v1_7.txt",
+  "url_list_sha256": "9fa8c2f0eb57149ff7914b35ca2ffb8da221c02786d712bcba5f6c39d294b49e",
+  "shard_selection": {
+    "method": "dolma_disk.select_shards",
+    "seed": 20261116,
+    "quotas": {
+      "c4-filtered": 6,
+      "cc_en_head": 6,
+      "cc_en_middle": 3,
+      "cc_en_tail": 3
+    }
+  },
+  "sources": [
+    {
+      "name": "c4_0007",
+      "url": "https://olmo-data.org/dolma-v1_7/c4-filtered/c4-0007.json.gz"
+    },
+    {
+      "name": "c4_0010",
+      "url": "https://olmo-data.org/dolma-v1_7/c4-filtered/c4-0010.json.gz"
+    },
+    {
+      "name": "c4_0014",
+      "url": "https://olmo-data.org/dolma-v1_7/c4-filtered/c4-0014.json.gz"
+    },
+    {
+      "name": "c4_0020",
+      "url": "https://olmo-data.org/dolma-v1_7/c4-filtered/c4-0020.json.gz"
+    },
+    {
+      "name": "c4_0023",
+      "url": "https://olmo-data.org/dolma-v1_7/c4-filtered/c4-0023.json.gz"
+    },
+    {
+      "name": "c4_0037",
+      "url": "https://olmo-data.org/dolma-v1_7/c4-filtered/c4-0037.json.gz"
+    },
+    {
+      "name": "cc_en_head_0019",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_head/cc_en_head-0019.json.gz"
+    },
+    {
+      "name": "cc_en_head_0028",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_head/cc_en_head-0028.json.gz"
+    },
+    {
+      "name": "cc_en_head_0030",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_head/cc_en_head-0030.json.gz"
+    },
+    {
+      "name": "cc_en_head_0034",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_head/cc_en_head-0034.json.gz"
+    },
+    {
+      "name": "cc_en_head_0041",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_head/cc_en_head-0041.json.gz"
+    },
+    {
+      "name": "cc_en_head_0044",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_head/cc_en_head-0044.json.gz"
+    },
+    {
+      "name": "cc_en_middle_0015",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_middle/cc_en_middle-0015.json.gz"
+    },
+    {
+      "name": "cc_en_middle_0044",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_middle/cc_en_middle-0044.json.gz"
+    },
+    {
+      "name": "cc_en_middle_0053",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_middle/cc_en_middle-0053.json.gz"
+    },
+    {
+      "name": "cc_en_tail_0031",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_tail/cc_en_tail-0031.json.gz"
+    },
+    {
+      "name": "cc_en_tail_0051",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_tail/cc_en_tail-0051.json.gz"
+    },
+    {
+      "name": "cc_en_tail_0054",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_tail/cc_en_tail-0054.json.gz"
+    }
+  ],
+  "prefix_bytes": 33554432,
+  "max_decompressed_bytes_per_source": 268435456,
+  "min_document_bytes": 256,
+  "max_document_bytes": 65536,
+  "seed": 20261116,
+  "near_jaccard": 0.85,
+  "minhash_permutations": 16,
+  "minhash_bands": 4,
+  "max_shingles": 2048,
+  "split_bytes": {
+    "train": 805306368,
+    "signal_dev": 8388608,
+    "model_dev": 8388608
+  },
+  "split_percentages": {
+    "train": 96,
+    "signal_dev": 2,
+    "model_dev": 2
+  },
+  "reserved_sources": [
+    "wiki",
+    "pes2o",
+    "redpajama-stackexchange",
+    "wikiref_megawika"
+  ],
+  "excluded_host_suffixes": [
+    "wikipedia.org",
+    "wikimedia.org",
+    "wiktionary.org",
+    "wikibooks.org",
+    "wikiquote.org",
+    "wikisource.org",
+    "wikiversity.org",
+    "wikivoyage.org",
+    "wikinews.org",
+    "stackexchange.com",
+    "stackoverflow.com",
+    "superuser.com",
+    "serverfault.com",
+    "askubuntu.com",
+    "mathoverflow.net",
+    "stackapps.com",
+    "semanticscholar.org",
+    "arxiv.org",
+    "ncbi.nlm.nih.gov",
+    "europepmc.org"
+  ],
+  "_alcance": "Ensayo intermedio de ingeniería: 18 de los 144 prefijos del corpus principal, para medir rendimiento, disco y tiempo antes de preparar varios GiB. No es el corpus de entrenamiento ni una muestra para estimar resultados."
+}
