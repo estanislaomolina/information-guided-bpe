@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "unit": "char",
+  "alphabet_names": [
+    "latin",
+    "unicode_mixed"
+  ],
+  "alphabets": {
+    "latin": "abcXYZ",
+    "unicode_mixed": "aé漢🙂"
+  },
+  "min_length": 1,
+  "max_length": 8,
+  "seeds": [
+    17,
+    29,
+    43
+  ],
+  "train_fraction": 0.8,
+  "split_seed": 20261117,
+  "bpe_must_exceed_random": true,
+  "margin_points": 3,
+  "identical_short_tuning": true,
+  "cost": {
+    "tokenizer_preparation": "not_authorized",
+    "short_finetuning": "not_authorized",
+    "inference": "not_authorized"
+  },
+  "_alcance": "Generador y métrica locales. Ajuste corto, checkpoints y línea final requieren presupuesto/autorización.",
+  "_limitacion": "No se afirma que BPE supere el azar ni que información cumpla el margen de 3 puntos."
+}
