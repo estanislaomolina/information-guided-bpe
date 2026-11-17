@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "group_field": "group",
+  "shingle_words": 5,
+  "near_jaccard": 0.85,
+  "max_candidates_per_record": 1000,
+  "reference_paths": [],
+  "reserved_paths": [],
+  "authorization_required": true,
+  "authorization": {
+    "granted": true,
+    "scope": "apertura_limitada",
+    "granted_by": "mariasarachaga",
+    "condition": "solo_manifesto_definitivo_de_12",
+    "manifest_present": false
+  },
+  "costs": {
+    "text_crossing": "not_authorized",
+    "corpus_download": "not_authorized",
+    "report_storage": "small_json_only"
+  },
+  "exposure_record": {
+    "required_fields": [
+      "source",
+      "manifest_sha256",
+      "split",
+      "groups",
+      "bytes",
+      "opened_at"
+    ],
+    "opened_at": null
+  },
+  "reference": {
+    "split": "exposed",
+    "purpose": "training_or_selection"
+  },
+  "reserved": {
+    "split": "candidate",
+    "purpose": "confirmation",
+    "open": false
+  },
+  "_alcance": "Diseño y auditoría local. Las rutas reales y el cruce de reservas requieren manifiesto y autorización explícita.",
+  "_limitaciones": [
+    "No descarga ni abre fuentes reservadas.",
+    "La ausencia de coincidencias no certifica independencia global.",
+    "Los parámetros deben fijarse antes del cruce autorizado y registrarse junto con el manifiesto.",
+    "Las rutas quedan vacías hasta recibir el manifiesto definitivo y autorización explícita."
+  ]
+}
