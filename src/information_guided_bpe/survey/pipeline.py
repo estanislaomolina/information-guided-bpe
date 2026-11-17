@@ -152,7 +152,7 @@ def analyze(rows: list[dict], config: dict, ledger: dict | None = None, out_dir:
     if split == "confirmation":
         if ledger is None or not any(e["status"] == "opened" and e["split"] in ("confirmation", "final_test") for e in ledger["entries"]):
             raise ValueError("No se puede analizar confirmation sin una apertura registrada en el registro de particiones")
-    result = {"t1_tokenizers": [], "t2_variants": [], "t3_categories": [], "t4_correlation": [], "t5_cost": [], "design": []}
+    result = {"t1_tokenizers": [], "t2_variants": [], "h2_loss_cv": [], "t3_categories": [], "t4_correlation": [], "t5_cost": [], "design": []}
     # T1: tokenizadores
     for r in (x for x in rows if x["level"] == "tokenizer"):
         cell = next((c for c in result["t1_tokenizers"] if (c["corpus"], c["language"], c["variant"], c["vocab_size"], c["pretokenization"])
@@ -231,6 +231,26 @@ def analyze(rows: list[dict], config: dict, ledger: dict | None = None, out_dir:
             if row.get("ratio_sd") is not None:
                 result["design"].append({**where, "variant": label, "seeds_observed": len(seeds), "seed_ratio_sd": row["ratio_sd"],
                                          **{f"mde_ratio_{s}_seeds": bootstrap.minimum_detectable_ratio(row["ratio_sd"], s) for s in (3, 6, 10, 20)}})
+        # H2: CV de la pérdida por token
+        cv_by_variant = {}
+        for r in subset:
+            if r["split"] == split and r["group"] == tidy.ALL and r["metric"] == "loss_cv":
+                cv_by_variant.setdefault(_label(r), []).append(r["value"])
+        if baseline in cv_by_variant:
+            base_cv = float(np.mean(cv_by_variant[baseline]))
+            for label, values in sorted(cv_by_variant.items()):
+                if label == baseline:
+                    continue
+                values = [float(v) for v in values]
+                result["h2_loss_cv"].append({
+                    **where,
+                    "variant": label,
+                    "baseline": baseline,
+                    "cv_variant": float(np.mean(values)),
+                    "cv_baseline": base_cv,
+                    "difference": float(np.mean(values) - base_cv),
+                    "seeds": len(values),
+                })
         # T3: categorías
         categories = sorted({r["metric"] for r in subset if r["metric"].startswith("bpb@") and r["split"] == split})
         for metric in categories:

@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "baseline": "bpe",
+  "split": "model_dev",
+  "source": "real",
+  "required_receipts": [
+    "run_identity",
+    "manifest_sha256",
+    "split",
+    "policy",
+    "seeds",
+    "bytes",
+    "cost",
+    "completed_at"
+  ],
+  "tables": [
+    "h2_loss_cv",
+    "t1_tokenizers",
+    "t2_variants",
+    "t3_categories",
+    "t4_correlation",
+    "t5_cost"
+  ],
+  "missing_policy": "not_executed",
+  "zero_policy": "only_observed_zero",
+  "bootstrap": {
+    "replicates": 10000,
+    "confidence": 0.95,
+    "seed": 20261117,
+    "min_clusters": 5
+  },
+  "_alcance": "Contrato de integración. No incorpora corridas reales ni inventa T1-T5.",
+  "_limitacion": "Las filas reales requieren #17/#18, categorías #32, capacidades #33/#34 y apertura #31."
+}
