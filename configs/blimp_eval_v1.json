@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "unit": "pair",
+  "dataset": "BLiMP",
+  "dataset_version": "pending",
+  "dataset_sha256": "pending",
+  "license": "pending",
+  "development_split": "pending",
+  "final_test_split": "pending",
+  "score_policy": {
+    "good_minus_bad": "log_probability",
+    "bos": "explicit",
+    "context": "model_context",
+    "normalization": "sentence_log_probability",
+    "tie": "0.5"
+  },
+  "margin_points": 2,
+  "uncertainty": {
+    "bootstrap_groups": "subtest_and_seed",
+    "confidence": 0.95
+  },
+  "cost": {
+    "download": "not_authorized",
+    "inference": "pending",
+    "training": "none"
+  },
+  "_alcance": "Contrato pendiente de dataset, licencia y checkpoints. No representa una evaluación ejecutada.",
+  "_limitacion": "La diferencia global no conserva automáticamente un margen por subprueba."
+}
