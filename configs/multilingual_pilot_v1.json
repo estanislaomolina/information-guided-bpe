@@ -244,23 +244,6 @@
     "train_max_bytes": 33554432,
     "note": "α y orden comunes a todos los idiomas, tomados del piloto Dolma en inglés; no se seleccionan por idioma"
   },
-  "proposed_model_matrix": {
-    "status": "propuesta para #38, no ejecutada",
-    "model": "xs",
-    "vocabulary_size": 8192,
-    "train_bytes": 33554432,
-    "rules": [
-      "bpe",
-      "information"
-    ],
-    "seeds": [
-      0,
-      1,
-      2
-    ],
-    "models": 48,
-    "data_axis": "propuesta adicional: repetir uno o dos idiomas con 2, 8 y 32 MiB de train para estudiar el régimen de poco texto"
-  },
   "_alcance": "Extensión multilingüe secundaria (#37), no comprometida por el survey, que es monolingüe en inglés. Decisiones operativas del 17 de noviembre de 2026: ocho idiomas (los seis iniciales más euskera y suajili, agregados antes de medir ninguna comparación entre reglas), modelos separados por idioma, misma fuente y preparador que el corpus inglés, 32 MiB de train y dos desarrollos de 4 MiB por idioma. Estudio exploratorio de desarrollo: no define ni abre test, y no usa las reservas de OPUS.",
   "diagnostic_languages": {
     "ja": {
@@ -271,6 +254,77 @@
           "url": "https://huggingface.co/datasets/allenai/c4/resolve/main/multilingual/c4-ja.tfrecord-00716-of-01024.json.gz"
         }
       ]
+    }
+  },
+  "models": {
+    "status": "matriz de #38; fijada el 17 de noviembre de 2026 antes de entrenar",
+    "output_root": "outputs/multilingual_models_v1",
+    "tokenizer_root": "outputs/multilingual_pilot_v1",
+    "model": "xs",
+    "vocabulary_size": 8192,
+    "rules": [
+      "bpe",
+      "information"
+    ],
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "base_train_bytes": 2097152,
+    "main_multiplier": 16,
+    "data_axis": {
+      "languages": [
+        "en",
+        "fi",
+        "ru"
+      ],
+      "multipliers": [
+        1,
+        4
+      ],
+      "note": "2 y 8 MiB de train además de los 32 MiB; el tokenizador no cambia"
+    },
+    "training": {
+      "threads": 4,
+      "batch_size": 8,
+      "learning_rates": {
+        "xs": 0.001,
+        "s": 0.001,
+        "m": 0.0006,
+        "l": 0.0004,
+        "xl": 0.0003
+      },
+      "warmup_fraction": 0.02,
+      "weight_decay": 0.1,
+      "evaluations": 2
+    },
+    "analysis": {
+      "split": "model_dev",
+      "baseline": "bpe",
+      "bootstrap": {
+        "replicates": 2000,
+        "confidence": 0.95,
+        "seed": 20261117,
+        "unit": "grupo"
+      }
+    },
+    "random_control": {
+      "status": "control agregado el 17 de noviembre de 2026 después de ver los resultados de la matriz principal; exploratorio",
+      "languages": [
+        "ru"
+      ],
+      "tokenizer_root": "outputs/multilingual_controls_v1",
+      "tokenizer_seeds": [
+        17,
+        29
+      ],
+      "multipliers": [
+        4,
+        16
+      ],
+      "output_root": "outputs/multilingual_model_controls_v1",
+      "note": "misma arquitectura, semillas y datos que la matriz principal; cambia solo el tokenizador, elegido al azar dentro del filtro de ahorro"
     }
   }
 }
