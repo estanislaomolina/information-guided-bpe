@@ -90,7 +90,43 @@ def iter_prefix_lines(path, limit, report, *, block=1 << 16, max_record_bytes=16
     report.update(decompressed_bytes=total, discarded_tail_bytes=len(pending), gzip_eof=decoder.eof)
 
 
+def select_shards(url_list: str, quotas: dict, seed: int) -> list[dict]:
+    """Elegir shards de la lista oficial por hash, sin mirar su contenido.
+
+    `quotas` asigna a cada directorio de fuente la cantidad de shards. El
+    orden es el hash de (semilla, URL): no depende del orden de la lista ni
+    privilegia los primeros shards. El nombre local deriva del archivo.
+    """
+    urls = [line.strip() for line in url_list.splitlines() if line.strip()]
+    if len(urls) != len(set(urls)):
+        raise ValueError('La lista de URLs tiene repetidos')
+    result = []
+    for directory, count in quotas.items():
+        pool = sorted((u for u in urls if u.split('/')[-2] == directory),
+                      key=lambda u: dolma_pilot.signature([seed, u]))
+        if not 1 <= count <= len(pool):
+            raise ValueError(f'Cuota inválida para {directory}: {count} de {len(pool)} shards')
+        for url in pool[:count]:
+            stem = url.rsplit('/', 1)[-1]
+            if not stem.endswith('.json.gz'):
+                raise ValueError('Shard con formato inesperado: ' + url)
+            result.append({'name': stem[:-len('.json.gz')].replace('-', '_'), 'url': url})
+    return sorted(result, key=lambda s: s['name'])
+
+
+def _excluded(host, suffixes):
+    return any(host == suffix or host.endswith('.' + suffix) for suffix in suffixes)
+
+
+RECORD_FORMATS = ("dolma", "c4")
+
+
 def _validate(config):
+    if config.get('record_format', 'dolma') not in RECORD_FORMATS:
+        raise ValueError('Formato de registro desconocido: ' + repr(config.get('record_format')))
+    for suffix in config.get('excluded_host_suffixes', ()):
+        if not suffix or suffix != suffix.lower() or suffix.startswith('.') or '/' in suffix:
+            raise ValueError('Sufijo de host excluido inválido: ' + repr(suffix))
     if (set(config['split_bytes']) != set(SPLITS) or set(config['split_percentages']) != set(SPLITS)
             or sum(config['split_percentages'].values()) != 100
             or any(config['split_bytes'][s] < 1 or config['split_percentages'][s] < 0 for s in SPLITS)):
@@ -182,6 +218,10 @@ def _ingest(db, raw_root, config, batch_size, max_record_bytes, should_stop):
         db.execute('INSERT OR REPLACE INTO sources VALUES (?,0,?,?)', (source['name'], '{}', '{}'))
         db.commit()
         counts, parse = Counter(), {}
+        # Clave optativa: sin ella el comportamiento es el del piloto.
+        excluded = tuple(config.get('excluded_host_suffixes', ()))
+        # Dolma guarda la URL en metadata y trae id; C4 trae la URL arriba y no trae id.
+        c4 = config.get('record_format', 'dolma') == 'c4'
         lines = iter_prefix_lines(raw_root / (source['name'] + '.gz.prefix'),
                                   config['max_decompressed_bytes_per_source'], parse,
                                   max_record_bytes=max_record_bytes)
@@ -194,16 +234,19 @@ def _ingest(db, raw_root, config, batch_size, max_record_bytes, should_stop):
                 counts['documents_outside_size_bounds'] += 1
             else:
                 try:
-                    host = (urlsplit(row.get('metadata', {}).get('url', '')).hostname or '').lower().removeprefix('www.')
+                    address = row.get('url', '') if c4 else row.get('metadata', {}).get('url', '')
+                    host = (urlsplit(address).hostname or '').lower().removeprefix('www.')
                 except ValueError:
                     host = None
                     counts['documents_with_invalid_url'] += 1
                 if host == '':
                     counts['documents_without_host'] += 1
+                elif host is not None and _excluded(host, excluded):
+                    counts['documents_from_excluded_hosts'] += 1
                 elif host is not None:
                     digest = hashlib.sha256(text.encode()).hexdigest()
                     db.execute('INSERT INTO records(id,source_id,source,host,text,size,sort_key) VALUES (?,?,?,?,?,?,?)',
-                               (digest, str(row['id']), source['name'], host, text, size,
+                               (digest, f"{source['name']}:{number}" if c4 else str(row['id']), source['name'], host, text, size,
                                 dolma_pilot.signature([config['seed'], digest])))
             if number % batch_size == 0:
                 db.commit()

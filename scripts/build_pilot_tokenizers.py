@@ -27,9 +27,9 @@ sys.path.insert(0, str(ROOT / "src"))
 from information_guided_bpe.survey import engine, tokenizers
 from information_guided_bpe.survey.cohesion import crossfit_cohesion
 from information_guided_bpe.survey.information import crossfit_information, token_information_metrics
-from information_guided_bpe.survey.io import read_documents
+from information_guided_bpe.survey.io import read_documents, read_documents_prefix
 from information_guided_bpe.survey.pretokenization import SCHEMES, tokenization_report
-from information_guided_bpe.survey.scale_run import take_bytes
+from information_guided_bpe.survey.scale_run import file_sha256, take_bytes
 
 
 def main():
@@ -48,16 +48,22 @@ def main():
     parser.add_argument("--out-dir", type=Path, required=True)
     args = parser.parse_args()
 
-    train, groups = read_documents(args.train, args.language, args.max_documents)
-    if args.train_max_bytes is not None:
-        train, groups, _ = take_bytes(train, groups, args.train_max_bytes)
+    if args.train_max_bytes is not None and args.max_documents is None and args.train.suffix == ".jsonl":
+        # Train de varios GiB: se leen solo los documentos del prefijo pedido.
+        if args.language is None:
+            parser.error("Con jsonl indicar --language")
+        train, groups, _ = read_documents_prefix(args.train, args.language, args.train_max_bytes)
+    else:
+        train, groups = read_documents(args.train, args.language, args.max_documents)
+        if args.train_max_bytes is not None:
+            train, groups, _ = take_bytes(train, groups, args.train_max_bytes)
     dev = read_documents(args.dev, args.language, args.max_documents)[0]
     args.out_dir.mkdir(parents=True, exist_ok=True)
     scheme, largest = args.pretokenization, max(args.sizes)
     if min(args.sizes) < 256:
         parser.error("Los vocabularios deben incluir los 256 bytes")
-    provenance = {"train_sha256": hashlib.sha256(args.train.read_bytes()).hexdigest(),
-                  "dev_sha256": hashlib.sha256(args.dev.read_bytes()).hexdigest(),
+    provenance = {"train_sha256": file_sha256(args.train),
+                  "dev_sha256": file_sha256(args.dev),
                   "train_max_bytes": args.train_max_bytes, "max_documents": args.max_documents,
                   "pretokenization": scheme, "alpha": args.alpha, "order": args.order,
                   "language": args.language}
