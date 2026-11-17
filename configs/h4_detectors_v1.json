@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "offset_unit": "bytes",
+  "priority": [
+    "numbers",
+    "named_entities",
+    "rare_entities",
+    "foreign_scripts",
+    "other"
+  ],
+  "rare_entity_max_count": 1,
+  "entity_frequency_scope": "train_only",
+  "ner": {
+    "implementation": "callable_adapter",
+    "model": null,
+    "license": null,
+    "version": null,
+    "abstain_on_error": true
+  },
+  "language": {
+    "implementation": "callable_adapter",
+    "model": null,
+    "license": null,
+    "version": null,
+    "supported_languages": [],
+    "abstain_on_error": true
+  },
+  "development_annotations": null,
+  "quality": {
+    "metric": "exact_span_micro_precision_recall_f1",
+    "minimum_annotated_documents": 1,
+    "report_abstentions": true
+  },
+  "cost": {
+    "build": "standard_library",
+    "inference": "external_model_not_selected",
+    "training": "none"
+  },
+  "_alcance": "Contrato y fixtures locales. Ningún modelo NER o de idioma externo está congelado todavía.",
+  "_limitacion": "La rareza de entidad requiere un reconocedor validado y frecuencia contada solo sobre train; todavía no debe presentarse foreign_script como clasificación de idioma."
+}

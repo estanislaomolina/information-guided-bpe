@@ -79,9 +79,37 @@ def label_bytes(text: str, detectors: dict[str, Detector]) -> np.ndarray:
     labels = np.zeros(len(text.encode("utf-8")), dtype=np.int16)
     for k, detector in enumerate(detectors.values(), start=1):
         for start, end in detector(text):
+            if not 0 <= start <= end <= len(labels):
+                raise ValueError("Detector H4 devolvió un rango fuera del texto")
+            if start == end:
+                raise ValueError("Detector H4 devolvió un rango vacío")
             segment = labels[start:end]
             segment[segment == 0] = k
     return labels
+
+
+def h4_detectors(*, named_entities: Detector | None = None,
+                 rare_entities: Detector | None = None,
+                 foreign_scripts: Detector | None = None,
+                 numbers_detector: Detector = numbers) -> dict[str, Detector]:
+    """Construir el conjunto H4 en la prioridad fijada antes de evaluar.
+
+    Los detectores externos se pasan ya adaptados y pueden abstenerse.
+    Los nombres ausentes no producen categorías: no inventan entidades ni idiomas.
+    """
+    detectors = {"numbers": numbers_detector}
+    if named_entities is not None:
+        detectors["named_entities"] = named_entities
+    if rare_entities is not None:
+        detectors["rare_entities"] = rare_entities
+    if foreign_scripts is not None:
+        detectors["foreign_scripts"] = foreign_scripts
+    return detectors
+
+
+def label_h4_bytes(text: str, **detectors: Detector) -> np.ndarray:
+    """Etiquetar H4 con prioridad declarada y rangos UTF-8 conservados."""
+    return label_bytes(text, h4_detectors(**detectors))
 
 
 def aggregate_by_category(records: dict[str, np.ndarray], labels: Sequence[np.ndarray],
