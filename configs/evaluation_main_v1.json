@@ -31,6 +31,11 @@
   "tokenizer_selection": {
     "status": "registered_pending_execution",
     "source": "PR54",
+    "snapshot_status": "local_integrity_verified_internal_audit_interrupted_by_user",
+    "selected_train_max_bytes": null,
+    "selected_order": null,
+    "selected_alpha": null,
+    "selection_evidence": null,
     "train_bytes": 33554432,
     "signal_dev_bytes": 4194304,
     "candidate_orders": [
@@ -66,7 +71,7 @@
       "test_opened": false
     },
     "embeddings": {
-      "status": "pilot_no_repeat_decision_pending",
+        "status": "pilot_no_repeat_in_large",
       "source": "PR42",
       "scope": "No repetir en grandes hasta decidir con presupuesto separado"
     }
@@ -117,10 +122,9 @@
   },
   "_alcance": "Borrador local con decisiones disponibles. No autoriza descargar, entrenar ni abrir test.",
   "_bloqueos": [
-    "El snapshot/corpus aún no está localmente compartido.",
-    "PR 29 no está fusionado.",
-    "Sofía debe entregar señal/alpha y rutas finales.",
+    "Estanislao debe ejecutar la selección finita y fijar muestra, orden/alpha.",
     "Estanislao debe acordar recursos, igual cómputo y presupuesto.",
-    "La independencia de reservas depende de #31."
+    "La independencia externa de reservas depende de #31.",
+    "El protocolo todavía no está cerrado como ejecutable."
   ]
 }
