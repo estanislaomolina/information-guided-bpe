@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "status": "designed_not_executable",
+  "principal_contrast": ["information", "bpe"],
+  "corpus": "Dolma",
+  "vocab_size": 32768,
+  "pretokenization": "gpt2",
+  "architecture": "xl",
+  "main_matrix": {
+    "information": 3,
+    "bpe": 3,
+    "bpe_a": 1,
+    "dispersion": 1
+  },
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "seed_policy": {
+    "bpe_information": "three fixed seeds",
+    "bpe_a_dispersion": "one fixed seed",
+    "final_selection": "none",
+    "checkpoint_selection": "development_only"
+  },
+  "evaluation": {
+    "primary_metric": "bpb",
+    "split": "model_dev",
+    "context_policy": "consecutive model context, no overlap",
+    "byte_context_sensitivity": {
+      "enabled": true,
+      "sample": "hash_selected",
+      "sample_size": "pending",
+      "context_budget_bytes": "pending",
+      "test_opening": "pending"
+    },
+    "bootstrap": {
+      "scheme": "crossed",
+      "confidence": 0.95,
+      "replicates": 10000,
+      "min_clusters": 5
+    }
+  },
+  "data": {
+    "manifest": "docs/datos/dolma_scale_main_v1_manifest.json",
+    "manifest_available_in_pr": true,
+    "manifest_available_in_main": false,
+    "snapshot_location": "pending",
+    "reservation_audit": "pending"
+  },
+  "compute": {
+    "budget": "pending",
+    "flops_policy": "pending",
+    "device": "pending",
+    "checkpoints": "pending",
+    "failures": "pending"
+  },
+  "capabilities": {
+    "blimp": "configs/blimp_eval_v1.json",
+    "reversal": "configs/reversal_eval_v1.json",
+    "h4": "configs/h4_detectors_v1.json"
+  },
+  "test": {
+    "opened": false,
+    "authorization": "pending",
+    "opening_receipt": "pending"
+  },
+  "_alcance": "Borrador local con decisiones disponibles. No autoriza descargar, entrenar ni abrir test.",
+  "_bloqueos": [
+    "El snapshot/corpus aún no está localmente compartido.",
+    "PR 29 no está fusionado.",
+    "Sofía debe entregar señal/alpha y rutas finales.",
+    "Estanislao debe acordar recursos, igual cómputo y presupuesto.",
+    "La independencia de reservas depende de #31."
+  ]
+}
