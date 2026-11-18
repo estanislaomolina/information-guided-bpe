@@ -1,0 +1,32 @@
+{
+  "status": "selection_pending",
+  "corpus_manifest": "docs/datos/dolma_scale_main_v1_manifest.json",
+  "train": "data/dolma_scale_main_v1/train.jsonl",
+  "dev": "data/dolma_scale_main_v1/signal_dev.jsonl",
+  "language": "en",
+  "pretokenization": "gpt2",
+  "rules": [
+    "bpe",
+    "bpe_a",
+    "information",
+    "dispersion",
+    "random"
+  ],
+  "sizes": [
+    16384,
+    32768
+  ],
+  "random_seeds": [
+    17,
+    29,
+    43
+  ],
+  "signal_seed": 17,
+  "proposed_train_max_bytes": 268435456,
+  "selected_train_max_bytes": null,
+  "selected_dev_max_bytes": null,
+  "selected_order": null,
+  "selected_alpha": null,
+  "selection_evidence": null,
+  "notes": "Plantilla de decisión pendiente; no es una configuración del runner ni autoriza construcciones. Los 256 MiB propuestos en notebook 25 se apoyan en RAM medida a 32/128 MiB, no en validación a 256 MiB. Fijar muestra, orden, alpha y presupuesto con train/signal_dev; nunca model_dev ni test. No se fija una grilla ni un ganador sin evidencia."
+}

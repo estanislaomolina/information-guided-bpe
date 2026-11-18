@@ -9,7 +9,35 @@ grupo es el nombre de archivo, o el índice si hay un solo archivo).
 from __future__ import annotations
 
 import json
+import hashlib
 from pathlib import Path
+
+
+def document_exposure(documents, groups):
+    """Identificar texto, fronteras y grupos de una muestra, sin publicar texto.
+
+    Las longitudes en bytes enmarcan cada documento: ["ab", "c"] y
+    ["a", "bc"] tienen huellas distintas. La huella de grupos conserva
+    orden y tipo JSON; cambiar la agrupación invalida la identidad aunque el
+    texto sea idéntico. Los bytes cuentan solo UTF-8 del texto, no el JSONL.
+    No incluye épocas ni implica exposición de un Transformer.
+    """
+    if len(documents) != len(groups) or not documents:
+        raise ValueError("Se requiere un grupo por documento y una muestra no vacía")
+    texts_hash, groups_hash = hashlib.sha256(), hashlib.sha256()
+    total = 0
+    for text, group in zip(documents, groups):
+        raw = text.encode("utf-8")
+        texts_hash.update(len(raw).to_bytes(8, "big"))
+        texts_hash.update(raw)
+        encoded_group = json.dumps(group, ensure_ascii=False, sort_keys=True,
+                                   allow_nan=False).encode("utf-8")
+        groups_hash.update(len(encoded_group).to_bytes(8, "big"))
+        groups_hash.update(encoded_group)
+        total += len(raw)
+    return {"documents": len(documents), "groups": len(set(groups)),
+            "text_bytes": total, "ordered_text_sha256": texts_hash.hexdigest(),
+            "ordered_groups_sha256": groups_hash.hexdigest()}
 
 
 def read_documents(path: Path, language: str | None = None, max_documents: int | None = None):
