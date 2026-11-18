@@ -44,9 +44,11 @@
   "data": {
     "manifest": "docs/datos/dolma_scale_main_v1_manifest.json",
     "manifest_available_in_pr": true,
-    "manifest_available_in_main": false,
-    "snapshot_location": "pending",
-    "reservation_audit": "pending"
+    "manifest_available_in_main": true,
+    "snapshot_location": "data/dolma_scale_main_v1",
+    "snapshot_verified": true,
+    "snapshot_sha256": "0ec2abb775101c222b3f2a46ba0c3edc27abe6f842dc5008b168db4816d8c7ca",
+    "reservation_audit": "internal_verified_external_pending"
   },
   "compute": {
     "budget": "pending",
