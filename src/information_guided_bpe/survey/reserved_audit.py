@@ -98,6 +98,36 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
+def load_dolma_manifest(path: Path) -> dict:
+    """Extraer los campos necesarios del manifiesto compartido de Dolma."""
+    manifest_path = Path(path)
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    if manifest.get("format") != "dolma_disk_manifest_v1":
+        raise ValueError("Formato de manifiesto Dolma inesperado")
+    test_status = manifest.get("test_status")
+    if test_status is not None and not isinstance(test_status, str):
+        raise ValueError("test_status debe ser una cadena")
+    splits = manifest.get("splits")
+    reserved = manifest.get("reserved_sources")
+    if not isinstance(splits, dict) or not isinstance(reserved, list):
+        raise ValueError("El manifiesto no incluye particiones o reservas")
+    required_splits = ("train", "model_dev", "signal_dev")
+    missing = [name for name in required_splits if name not in splits]
+    if missing:
+        raise ValueError("Faltan particiones en el manifiesto: " + ", ".join(missing))
+    return {
+        "path": str(manifest_path),
+        "sha256": sha256_file(manifest_path),
+        "format": manifest["format"],
+        "corpus": manifest.get("corpus", "Dolma"),
+        "reserved_sources": sorted(map(str, reserved)),
+        "splits": {name: splits[name] for name in required_splits},
+        "test_status": manifest.get("test_status", "reservation_pending"),
+        "workspace_bytes": manifest.get("workspace_bytes"),
+        "identity": manifest.get("identity"),
+    }
+
+
 def audit_records(reference: list[dict], reserved: list[dict], config: dict) -> dict:
     """Comparar dos conjuntos de registros y devolver un informe auditable.
 
