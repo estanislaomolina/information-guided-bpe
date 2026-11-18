@@ -128,6 +128,51 @@ def load_dolma_manifest(path: Path) -> dict:
     }
 
 
+def verify_local_snapshot(snapshot_dir: Path, published_manifest: Path) -> dict:
+    """Verificar el snapshot revalidado sin abrir fuentes reservadas."""
+    folder = Path(snapshot_dir)
+    expected_manifest = Path(published_manifest)
+    extracted_manifest = folder / "manifest.json"
+    if not extracted_manifest.is_file():
+        raise FileNotFoundError("Falta data/dolma_scale_main_v1/manifest.json")
+    if sha256_file(extracted_manifest) != sha256_file(expected_manifest):
+        raise ValueError("El manifiesto extraído no coincide con el publicado")
+
+    raw = json.loads(extracted_manifest.read_text(encoding="utf-8"))
+    files = {}
+    for split_name, split in raw["splits"].items():
+        jsonl = folder / split["path"]
+        if not jsonl.is_file():
+            raise FileNotFoundError(f"Falta el split {jsonl}")
+        if sha256_file(jsonl) != split["sha256"]:
+            raise ValueError(f"SHA-256 incompatible en {split['path']}")
+        files[split_name] = {
+            "path": str(jsonl),
+            "physical_jsonl_bytes": jsonl.stat().st_size,
+            "logical_manifest_bytes": split["bytes"].get("en"),
+            "sha256": split["sha256"],
+        }
+
+        groups_path = folder / split["groups_file"]
+        if not groups_path.is_file():
+            raise FileNotFoundError(f"Falta el archivo de grupos {groups_path}")
+        if sha256_file(groups_path) != split["groups_sha256"]:
+            raise ValueError(f"SHA-256 incompatible en {split['groups_file']}")
+
+    return {
+        "status": "snapshot_verified",
+        "manifest_sha256": sha256_file(extracted_manifest),
+        "splits": files,
+        "reserved_sources": sorted(map(str, raw["reserved_sources"])),
+        "test_status": raw["test_status"],
+        "reservation_opened": False,
+        "limitations": [
+            "La verificación no abre fuentes reservadas.",
+            "La independencia real requiere el cruce autorizado con esas fuentes.",
+        ],
+    }
+
+
 def audit_records(reference: list[dict], reserved: list[dict], config: dict) -> dict:
     """Comparar dos conjuntos de registros y devolver un informe auditable.
 
