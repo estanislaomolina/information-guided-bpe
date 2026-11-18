@@ -28,5 +28,44 @@
   "selected_order": null,
   "selected_alpha": null,
   "selection_evidence": null,
-  "notes": "Plantilla de decisión pendiente; no es una configuración del runner ni autoriza construcciones. Los 256 MiB propuestos en notebook 25 se apoyan en RAM medida a 32/128 MiB, no en validación a 256 MiB. Fijar muestra, orden, alpha y presupuesto con train/signal_dev; nunca model_dev ni test. No se fija una grilla ni un ganador sin evidencia."
+  "notes": "Plantilla con protocolo finito registrado antes de medir; selección y valores finales pendientes. No es una configuración del runner ni una ejecución de selección. Los 256 MiB propuestos en notebook 25 se estimaron en ~12 GiB; esta máquina tiene ~8,5 GiB disponibles. Se propone 32 MiB por recursos (medidos antes a 2,40 GiB), sin extrapolarlo como suficiencia científica. No se usa test.",
+  "selection_protocol": {
+    "status": "registered_not_executed",
+    "selection_train_max_bytes": 33554432,
+    "selection_dev_max_bytes": 4194304,
+    "candidate_orders": [
+      3,
+      5
+    ],
+    "candidate_alphas": [
+      0.8,
+      0.9,
+      1.0
+    ],
+    "selection_vocabulary_size": 32768,
+    "signal_order_criterion": "Menor NLL media por byte en signal_dev sobre el mismo prefijo. Desempate exacto: menor orden. Ajuste cruzado solo en train; no se compara CV entre señales distintas.",
+    "alpha_criterion": "Con el orden elegido y la misma señal evaluadora, menor CV por ocurrencia entre candidatos que alcancen 32K, sean reversibles y usen <=1.03 veces los tokens de BPE sobre los mismos bytes de signal_dev. Desempate exacto: mayor alpha. Si ninguno es elegible, detener y documentar; no ampliar grilla.",
+    "compression_screen_ratio": 1.03,
+    "compression_screen_scope": "Filtro operativo intrínseco; no satisface ni reemplaza la prueba confirmatoria de no inferioridad del survey.",
+    "final_sample_policy": "Usar inicialmente la misma muestra de 32 MiB si la selección y el presupuesto pasan; registrar el cambio respecto de 256 MiB propuestos en notebook 25. No se elige tamaño buscando mejor CV/BPB. No ampliar automáticamente.",
+    "resource_plan": {
+      "peak_rss_limit_bytes": 6442450944,
+      "wall_limit_seconds": 3600,
+      "execution": "sequential_cpu",
+      "on_limit": "Interrumpir y conservar fallo; no elegir un candidato por haber sido el único que terminó."
+    },
+    "guards": [
+      "Recibir y verificar SHA-256 del snapshot y sus siete miembros contra #12/manifiesto.",
+      "Auditar los splits con el preparador existente antes de selección.",
+      "Usar solo train/signal_dev; no puntuar model_dev ni reservas.",
+      "Registrar configuración y resultados de todos los candidatos, incluidos fallos.",
+      "No ejecutar construcción principal ni seleccionar ganador si falta una etapa o falla el presupuesto."
+    ]
+  },
+  "snapshot": {
+    "path": "outputs/traspaso_dolma_v1/dolma_scale_main_v1_snapshot.tar.zst",
+    "bytes": 2947438179,
+    "sha256": "0ec2abb775101c222b3f2a46ba0c3edc27abe6f842dc5008b168db4816d8c7ca",
+    "status": "awaiting_local_file"
+  }
 }
