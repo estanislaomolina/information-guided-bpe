@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "corpus": "Dolma",
+  "experiment": "main_100m_32k",
+  "test_opened": false,
+  "authorization": null,
+  "reserved_groups": [],
+  "reuse_historical_confirmation": false,
+  "principal_contrast": [
+    "information",
+    "bpe"
+  ],
+  "planned_analyses": [
+    "t1_segmentacion",
+    "t2_desempeno",
+    "t3_categorias",
+    "t4_mecanismo",
+    "t5_costo",
+    "blimp",
+    "reversion",
+    "h4"
+  ],
+  "extension_policy": "pending",
+  "_alcance": "Diseño local de apertura y reporte. No abre test ni ejecuta evaluaciones.",
+  "_bloqueos": [
+    "El principal #17 aún no está auditado.",
+    "Los grupos reservados de #31 aún no están aceptados.",
+    "Los evaluadores #32/#33/#34 aún requieren versiones y datos reales.",
+    "La autorización de apertura única sigue pendiente."
+  ]
+}
