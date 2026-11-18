@@ -59,3 +59,38 @@ def iter_documents(path: Path, language: str):
         for line in handle:
             if line.strip():
                 yield json.loads(line)["texts"][language]
+
+
+def read_documents_prefix(path: Path, language: str, limit: int):
+    """(documentos, grupos, bytes) del mayor prefijo de un `jsonl` con a lo sumo `limit` bytes.
+
+    Lee solo las líneas necesarias: sirve para tomar la muestra del tokenizador
+    de un train de varios GiB sin cargarlo. Misma regla que
+    `scale_run.prefix_size` sobre `read_documents`: documentos completos, falla
+    si el archivo se agota antes del 95% del límite o si el primer documento
+    ya lo supera.
+    """
+    path = Path(path)
+    if path.suffix != ".jsonl":
+        raise ValueError("La lectura en streaming requiere un jsonl preparado")
+    if limit < 1:
+        raise ValueError("Límite de bytes positivo")
+    documents, groups, used, exhausted = [], [], 0, True
+    with path.open(encoding="utf-8") as handle:
+        for line in handle:
+            if not line.strip():
+                continue
+            row = json.loads(line)
+            text = row["texts"][language]
+            size = len(text.encode("utf-8"))
+            if used + size > limit:
+                exhausted = False
+                break
+            documents.append(text)
+            groups.append(row["group"])
+            used += size
+    if exhausted and used < limit * 0.95:
+        raise ValueError(f"El corpus tiene {used} bytes y la celda necesita {limit}: no alcanza")
+    if not documents:
+        raise ValueError("El primer documento supera el límite de bytes")
+    return documents, groups, used
