@@ -29,6 +29,21 @@
     "selection_forbidden_split": "signal_dev",
     "rationale": "H1 no puede medirse sobre signal_dev si ese split participa en selección"
   },
+  "selection_receipt": {
+    "source": "PR54",
+    "status": "selection_pending",
+    "selected_train_max_bytes": null,
+    "selected_order": null,
+    "selected_alpha": null,
+    "snapshot_audit": "local_integrity_verified_internal_audit_interrupted_by_user"
+  },
+  "resource_receipt": {
+    "source": "PR55",
+    "status": "inventory_preliminary",
+    "approved_gpu_slots": null,
+    "approved_gpu_hours": null,
+    "preliminary_gpu_hours": 89.54
+  },
   "secondary_panels": {
     "multilingual": "separate_exploratory",
     "embeddings": "separate_exploratory",
