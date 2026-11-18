@@ -1,0 +1,644 @@
+{
+  "name": "dolma_scale_main_v1",
+  "root": "data/dolma_scale_main_v1",
+  "version": "dolma-v1_7",
+  "license": "ODC-BY 1.0 (tarjeta del dataset, consultada el 2026-11-16); rigen además los términos de las fuentes originales",
+  "url_list": "https://huggingface.co/datasets/allenai/dolma/raw/main/urls/v1_7.txt",
+  "url_list_sha256": "9fa8c2f0eb57149ff7914b35ca2ffb8da221c02786d712bcba5f6c39d294b49e",
+  "shard_selection": {
+    "method": "dolma_disk.select_shards",
+    "seed": 20261116,
+    "quotas": {
+      "c4-filtered": 48,
+      "cc_en_head": 48,
+      "cc_en_middle": 24,
+      "cc_en_tail": 24
+    }
+  },
+  "sources": [
+    {
+      "name": "c4_0007",
+      "url": "https://olmo-data.org/dolma-v1_7/c4-filtered/c4-0007.json.gz"
+    },
+    {
+      "name": "c4_0010",
+      "url": "https://olmo-data.org/dolma-v1_7/c4-filtered/c4-0010.json.gz"
+    },
+    {
+      "name": "c4_0014",
+      "url": "https://olmo-data.org/dolma-v1_7/c4-filtered/c4-0014.json.gz"
+    },
+    {
+      "name": "c4_0020",
+      "url": "https://olmo-data.org/dolma-v1_7/c4-filtered/c4-0020.json.gz"
+    },
+    {
+      "name": "c4_0023",
+      "url": "https://olmo-data.org/dolma-v1_7/c4-filtered/c4-0023.json.gz"
+    },
+    {
+      "name": "c4_0037",
+      "url": "https://olmo-data.org/dolma-v1_7/c4-filtered/c4-0037.json.gz"
+    },
+    {
+      "name": "c4_0042",
+      "url": "https://olmo-data.org/dolma-v1_7/c4-filtered/c4-0042.json.gz"
+    },
+    {
+      "name": "c4_0045",
+      "url": "https://olmo-data.org/dolma-v1_7/c4-filtered/c4-0045.json.gz"
+    },
+    {
+      "name": "c4_0046",
+      "url": "https://olmo-data.org/dolma-v1_7/c4-filtered/c4-0046.json.gz"
+    },
+    {
+      "name": "c4_0047",
+      "url": "https://olmo-data.org/dolma-v1_7/c4-filtered/c4-0047.json.gz"
+    },
+    {
+      "name": "c4_0050",
+      "url": "https://olmo-data.org/dolma-v1_7/c4-filtered/c4-0050.json.gz"
+    },
+    {
+      "name": "c4_0054",
+      "url": "https://olmo-data.org/dolma-v1_7/c4-filtered/c4-0054.json.gz"
+    },
+    {
+      "name": "c4_0060",
+      "url": "https://olmo-data.org/dolma-v1_7/c4-filtered/c4-0060.json.gz"
+    },
+    {
+      "name": "c4_0073",
+      "url": "https://olmo-data.org/dolma-v1_7/c4-filtered/c4-0073.json.gz"
+    },
+    {
+      "name": "c4_0074",
+      "url": "https://olmo-data.org/dolma-v1_7/c4-filtered/c4-0074.json.gz"
+    },
+    {
+      "name": "c4_0078",
+      "url": "https://olmo-data.org/dolma-v1_7/c4-filtered/c4-0078.json.gz"
+    },
+    {
+      "name": "c4_0079",
+      "url": "https://olmo-data.org/dolma-v1_7/c4-filtered/c4-0079.json.gz"
+    },
+    {
+      "name": "c4_0083",
+      "url": "https://olmo-data.org/dolma-v1_7/c4-filtered/c4-0083.json.gz"
+    },
+    {
+      "name": "c4_0084",
+      "url": "https://olmo-data.org/dolma-v1_7/c4-filtered/c4-0084.json.gz"
+    },
+    {
+      "name": "c4_0085",
+      "url": "https://olmo-data.org/dolma-v1_7/c4-filtered/c4-0085.json.gz"
+    },
+    {
+      "name": "c4_0086",
+      "url": "https://olmo-data.org/dolma-v1_7/c4-filtered/c4-0086.json.gz"
+    },
+    {
+      "name": "c4_0092",
+      "url": "https://olmo-data.org/dolma-v1_7/c4-filtered/c4-0092.json.gz"
+    },
+    {
+      "name": "c4_0093",
+      "url": "https://olmo-data.org/dolma-v1_7/c4-filtered/c4-0093.json.gz"
+    },
+    {
+      "name": "c4_0094",
+      "url": "https://olmo-data.org/dolma-v1_7/c4-filtered/c4-0094.json.gz"
+    },
+    {
+      "name": "c4_0099",
+      "url": "https://olmo-data.org/dolma-v1_7/c4-filtered/c4-0099.json.gz"
+    },
+    {
+      "name": "c4_0104",
+      "url": "https://olmo-data.org/dolma-v1_7/c4-filtered/c4-0104.json.gz"
+    },
+    {
+      "name": "c4_0106",
+      "url": "https://olmo-data.org/dolma-v1_7/c4-filtered/c4-0106.json.gz"
+    },
+    {
+      "name": "c4_0107",
+      "url": "https://olmo-data.org/dolma-v1_7/c4-filtered/c4-0107.json.gz"
+    },
+    {
+      "name": "c4_0109",
+      "url": "https://olmo-data.org/dolma-v1_7/c4-filtered/c4-0109.json.gz"
+    },
+    {
+      "name": "c4_0113",
+      "url": "https://olmo-data.org/dolma-v1_7/c4-filtered/c4-0113.json.gz"
+    },
+    {
+      "name": "c4_0116",
+      "url": "https://olmo-data.org/dolma-v1_7/c4-filtered/c4-0116.json.gz"
+    },
+    {
+      "name": "c4_0122",
+      "url": "https://olmo-data.org/dolma-v1_7/c4-filtered/c4-0122.json.gz"
+    },
+    {
+      "name": "c4_0132",
+      "url": "https://olmo-data.org/dolma-v1_7/c4-filtered/c4-0132.json.gz"
+    },
+    {
+      "name": "c4_0137",
+      "url": "https://olmo-data.org/dolma-v1_7/c4-filtered/c4-0137.json.gz"
+    },
+    {
+      "name": "c4_0141",
+      "url": "https://olmo-data.org/dolma-v1_7/c4-filtered/c4-0141.json.gz"
+    },
+    {
+      "name": "c4_0146",
+      "url": "https://olmo-data.org/dolma-v1_7/c4-filtered/c4-0146.json.gz"
+    },
+    {
+      "name": "c4_0148",
+      "url": "https://olmo-data.org/dolma-v1_7/c4-filtered/c4-0148.json.gz"
+    },
+    {
+      "name": "c4_0156",
+      "url": "https://olmo-data.org/dolma-v1_7/c4-filtered/c4-0156.json.gz"
+    },
+    {
+      "name": "c4_0157",
+      "url": "https://olmo-data.org/dolma-v1_7/c4-filtered/c4-0157.json.gz"
+    },
+    {
+      "name": "c4_0159",
+      "url": "https://olmo-data.org/dolma-v1_7/c4-filtered/c4-0159.json.gz"
+    },
+    {
+      "name": "c4_0161",
+      "url": "https://olmo-data.org/dolma-v1_7/c4-filtered/c4-0161.json.gz"
+    },
+    {
+      "name": "c4_0162",
+      "url": "https://olmo-data.org/dolma-v1_7/c4-filtered/c4-0162.json.gz"
+    },
+    {
+      "name": "c4_0163",
+      "url": "https://olmo-data.org/dolma-v1_7/c4-filtered/c4-0163.json.gz"
+    },
+    {
+      "name": "c4_0165",
+      "url": "https://olmo-data.org/dolma-v1_7/c4-filtered/c4-0165.json.gz"
+    },
+    {
+      "name": "c4_0167",
+      "url": "https://olmo-data.org/dolma-v1_7/c4-filtered/c4-0167.json.gz"
+    },
+    {
+      "name": "c4_0168",
+      "url": "https://olmo-data.org/dolma-v1_7/c4-filtered/c4-0168.json.gz"
+    },
+    {
+      "name": "c4_0169",
+      "url": "https://olmo-data.org/dolma-v1_7/c4-filtered/c4-0169.json.gz"
+    },
+    {
+      "name": "c4_0170",
+      "url": "https://olmo-data.org/dolma-v1_7/c4-filtered/c4-0170.json.gz"
+    },
+    {
+      "name": "cc_en_head_0019",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_head/cc_en_head-0019.json.gz"
+    },
+    {
+      "name": "cc_en_head_0028",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_head/cc_en_head-0028.json.gz"
+    },
+    {
+      "name": "cc_en_head_0030",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_head/cc_en_head-0030.json.gz"
+    },
+    {
+      "name": "cc_en_head_0034",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_head/cc_en_head-0034.json.gz"
+    },
+    {
+      "name": "cc_en_head_0041",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_head/cc_en_head-0041.json.gz"
+    },
+    {
+      "name": "cc_en_head_0044",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_head/cc_en_head-0044.json.gz"
+    },
+    {
+      "name": "cc_en_head_0062",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_head/cc_en_head-0062.json.gz"
+    },
+    {
+      "name": "cc_en_head_0066",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_head/cc_en_head-0066.json.gz"
+    },
+    {
+      "name": "cc_en_head_0077",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_head/cc_en_head-0077.json.gz"
+    },
+    {
+      "name": "cc_en_head_0081",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_head/cc_en_head-0081.json.gz"
+    },
+    {
+      "name": "cc_en_head_0083",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_head/cc_en_head-0083.json.gz"
+    },
+    {
+      "name": "cc_en_head_0085",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_head/cc_en_head-0085.json.gz"
+    },
+    {
+      "name": "cc_en_head_0092",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_head/cc_en_head-0092.json.gz"
+    },
+    {
+      "name": "cc_en_head_0097",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_head/cc_en_head-0097.json.gz"
+    },
+    {
+      "name": "cc_en_head_0117",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_head/cc_en_head-0117.json.gz"
+    },
+    {
+      "name": "cc_en_head_0120",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_head/cc_en_head-0120.json.gz"
+    },
+    {
+      "name": "cc_en_head_0124",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_head/cc_en_head-0124.json.gz"
+    },
+    {
+      "name": "cc_en_head_0129",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_head/cc_en_head-0129.json.gz"
+    },
+    {
+      "name": "cc_en_head_0134",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_head/cc_en_head-0134.json.gz"
+    },
+    {
+      "name": "cc_en_head_0143",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_head/cc_en_head-0143.json.gz"
+    },
+    {
+      "name": "cc_en_head_0148",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_head/cc_en_head-0148.json.gz"
+    },
+    {
+      "name": "cc_en_head_0151",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_head/cc_en_head-0151.json.gz"
+    },
+    {
+      "name": "cc_en_head_0154",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_head/cc_en_head-0154.json.gz"
+    },
+    {
+      "name": "cc_en_head_0156",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_head/cc_en_head-0156.json.gz"
+    },
+    {
+      "name": "cc_en_head_0162",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_head/cc_en_head-0162.json.gz"
+    },
+    {
+      "name": "cc_en_head_0163",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_head/cc_en_head-0163.json.gz"
+    },
+    {
+      "name": "cc_en_head_0167",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_head/cc_en_head-0167.json.gz"
+    },
+    {
+      "name": "cc_en_head_0176",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_head/cc_en_head-0176.json.gz"
+    },
+    {
+      "name": "cc_en_head_0178",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_head/cc_en_head-0178.json.gz"
+    },
+    {
+      "name": "cc_en_head_0181",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_head/cc_en_head-0181.json.gz"
+    },
+    {
+      "name": "cc_en_head_0183",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_head/cc_en_head-0183.json.gz"
+    },
+    {
+      "name": "cc_en_head_0191",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_head/cc_en_head-0191.json.gz"
+    },
+    {
+      "name": "cc_en_head_0194",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_head/cc_en_head-0194.json.gz"
+    },
+    {
+      "name": "cc_en_head_0209",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_head/cc_en_head-0209.json.gz"
+    },
+    {
+      "name": "cc_en_head_0217",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_head/cc_en_head-0217.json.gz"
+    },
+    {
+      "name": "cc_en_head_0219",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_head/cc_en_head-0219.json.gz"
+    },
+    {
+      "name": "cc_en_head_0226",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_head/cc_en_head-0226.json.gz"
+    },
+    {
+      "name": "cc_en_head_0242",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_head/cc_en_head-0242.json.gz"
+    },
+    {
+      "name": "cc_en_head_0245",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_head/cc_en_head-0245.json.gz"
+    },
+    {
+      "name": "cc_en_head_0258",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_head/cc_en_head-0258.json.gz"
+    },
+    {
+      "name": "cc_en_head_0259",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_head/cc_en_head-0259.json.gz"
+    },
+    {
+      "name": "cc_en_head_0262",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_head/cc_en_head-0262.json.gz"
+    },
+    {
+      "name": "cc_en_head_0263",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_head/cc_en_head-0263.json.gz"
+    },
+    {
+      "name": "cc_en_head_0264",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_head/cc_en_head-0264.json.gz"
+    },
+    {
+      "name": "cc_en_head_0269",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_head/cc_en_head-0269.json.gz"
+    },
+    {
+      "name": "cc_en_head_0271",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_head/cc_en_head-0271.json.gz"
+    },
+    {
+      "name": "cc_en_head_0273",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_head/cc_en_head-0273.json.gz"
+    },
+    {
+      "name": "cc_en_head_0274",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_head/cc_en_head-0274.json.gz"
+    },
+    {
+      "name": "cc_en_middle_0015",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_middle/cc_en_middle-0015.json.gz"
+    },
+    {
+      "name": "cc_en_middle_0044",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_middle/cc_en_middle-0044.json.gz"
+    },
+    {
+      "name": "cc_en_middle_0053",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_middle/cc_en_middle-0053.json.gz"
+    },
+    {
+      "name": "cc_en_middle_0081",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_middle/cc_en_middle-0081.json.gz"
+    },
+    {
+      "name": "cc_en_middle_0083",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_middle/cc_en_middle-0083.json.gz"
+    },
+    {
+      "name": "cc_en_middle_0097",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_middle/cc_en_middle-0097.json.gz"
+    },
+    {
+      "name": "cc_en_middle_0126",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_middle/cc_en_middle-0126.json.gz"
+    },
+    {
+      "name": "cc_en_middle_0127",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_middle/cc_en_middle-0127.json.gz"
+    },
+    {
+      "name": "cc_en_middle_0150",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_middle/cc_en_middle-0150.json.gz"
+    },
+    {
+      "name": "cc_en_middle_0160",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_middle/cc_en_middle-0160.json.gz"
+    },
+    {
+      "name": "cc_en_middle_0190",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_middle/cc_en_middle-0190.json.gz"
+    },
+    {
+      "name": "cc_en_middle_0198",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_middle/cc_en_middle-0198.json.gz"
+    },
+    {
+      "name": "cc_en_middle_0249",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_middle/cc_en_middle-0249.json.gz"
+    },
+    {
+      "name": "cc_en_middle_0250",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_middle/cc_en_middle-0250.json.gz"
+    },
+    {
+      "name": "cc_en_middle_0255",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_middle/cc_en_middle-0255.json.gz"
+    },
+    {
+      "name": "cc_en_middle_0259",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_middle/cc_en_middle-0259.json.gz"
+    },
+    {
+      "name": "cc_en_middle_0262",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_middle/cc_en_middle-0262.json.gz"
+    },
+    {
+      "name": "cc_en_middle_0268",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_middle/cc_en_middle-0268.json.gz"
+    },
+    {
+      "name": "cc_en_middle_0271",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_middle/cc_en_middle-0271.json.gz"
+    },
+    {
+      "name": "cc_en_middle_0281",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_middle/cc_en_middle-0281.json.gz"
+    },
+    {
+      "name": "cc_en_middle_0292",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_middle/cc_en_middle-0292.json.gz"
+    },
+    {
+      "name": "cc_en_middle_0298",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_middle/cc_en_middle-0298.json.gz"
+    },
+    {
+      "name": "cc_en_middle_0303",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_middle/cc_en_middle-0303.json.gz"
+    },
+    {
+      "name": "cc_en_middle_0307",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_middle/cc_en_middle-0307.json.gz"
+    },
+    {
+      "name": "cc_en_tail_0031",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_tail/cc_en_tail-0031.json.gz"
+    },
+    {
+      "name": "cc_en_tail_0051",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_tail/cc_en_tail-0051.json.gz"
+    },
+    {
+      "name": "cc_en_tail_0054",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_tail/cc_en_tail-0054.json.gz"
+    },
+    {
+      "name": "cc_en_tail_0064",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_tail/cc_en_tail-0064.json.gz"
+    },
+    {
+      "name": "cc_en_tail_0073",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_tail/cc_en_tail-0073.json.gz"
+    },
+    {
+      "name": "cc_en_tail_0090",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_tail/cc_en_tail-0090.json.gz"
+    },
+    {
+      "name": "cc_en_tail_0124",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_tail/cc_en_tail-0124.json.gz"
+    },
+    {
+      "name": "cc_en_tail_0133",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_tail/cc_en_tail-0133.json.gz"
+    },
+    {
+      "name": "cc_en_tail_0149",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_tail/cc_en_tail-0149.json.gz"
+    },
+    {
+      "name": "cc_en_tail_0162",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_tail/cc_en_tail-0162.json.gz"
+    },
+    {
+      "name": "cc_en_tail_0165",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_tail/cc_en_tail-0165.json.gz"
+    },
+    {
+      "name": "cc_en_tail_0166",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_tail/cc_en_tail-0166.json.gz"
+    },
+    {
+      "name": "cc_en_tail_0181",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_tail/cc_en_tail-0181.json.gz"
+    },
+    {
+      "name": "cc_en_tail_0197",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_tail/cc_en_tail-0197.json.gz"
+    },
+    {
+      "name": "cc_en_tail_0218",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_tail/cc_en_tail-0218.json.gz"
+    },
+    {
+      "name": "cc_en_tail_0250",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_tail/cc_en_tail-0250.json.gz"
+    },
+    {
+      "name": "cc_en_tail_0267",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_tail/cc_en_tail-0267.json.gz"
+    },
+    {
+      "name": "cc_en_tail_0298",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_tail/cc_en_tail-0298.json.gz"
+    },
+    {
+      "name": "cc_en_tail_0353",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_tail/cc_en_tail-0353.json.gz"
+    },
+    {
+      "name": "cc_en_tail_0368",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_tail/cc_en_tail-0368.json.gz"
+    },
+    {
+      "name": "cc_en_tail_0395",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_tail/cc_en_tail-0395.json.gz"
+    },
+    {
+      "name": "cc_en_tail_0407",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_tail/cc_en_tail-0407.json.gz"
+    },
+    {
+      "name": "cc_en_tail_0412",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_tail/cc_en_tail-0412.json.gz"
+    },
+    {
+      "name": "cc_en_tail_0423",
+      "url": "https://olmo-data.org/dolma-v1_7/cc_en_tail/cc_en_tail-0423.json.gz"
+    }
+  ],
+  "prefix_bytes": 33554432,
+  "max_decompressed_bytes_per_source": 268435456,
+  "min_document_bytes": 256,
+  "max_document_bytes": 65536,
+  "seed": 20261116,
+  "near_jaccard": 0.85,
+  "minhash_permutations": 16,
+  "minhash_bands": 4,
+  "max_shingles": 2048,
+  "split_bytes": {
+    "train": 7773977470,
+    "signal_dev": 67108864,
+    "model_dev": 67108864
+  },
+  "split_percentages": {
+    "train": 96,
+    "signal_dev": 2,
+    "model_dev": 2
+  },
+  "reserved_sources": [
+    "wiki",
+    "pes2o",
+    "redpajama-stackexchange",
+    "wikiref_megawika"
+  ],
+  "excluded_host_suffixes": [
+    "wikipedia.org",
+    "wikimedia.org",
+    "wiktionary.org",
+    "wikibooks.org",
+    "wikiquote.org",
+    "wikisource.org",
+    "wikiversity.org",
+    "wikivoyage.org",
+    "wikinews.org",
+    "stackexchange.com",
+    "stackoverflow.com",
+    "superuser.com",
+    "serverfault.com",
+    "askubuntu.com",
+    "mathoverflow.net",
+    "stackapps.com",
+    "semanticscholar.org",
+    "arxiv.org",
+    "ncbi.nlm.nih.gov",
+    "europepmc.org"
+  ],
+  "_alcance": "Corpus principal propuesto para ~100M/32K. Decisión operativa del 16 de noviembre de 2026, no fijada por el survey: cuatro fuentes web con URL, 144 prefijos de 32 MiB elegidos por hash, grupos 96/2/2 y 64 MiB por desarrollo. El train de 7.773.977.470 bytes es la heurística de planificación del plan, no un requisito empírico. Se excluyen hosts ligados a las fuentes reservadas; eso no reemplaza la auditoría cruzada de copias. No se descarga ni se abre test. Pendiente: verificar que los prefijos alcancen el presupuesto."
+}
