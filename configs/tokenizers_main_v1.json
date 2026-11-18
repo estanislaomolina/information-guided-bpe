@@ -52,7 +52,8 @@
       "peak_rss_limit_bytes": 6442450944,
       "wall_limit_seconds": 3600,
       "execution": "sequential_cpu",
-      "on_limit": "Interrumpir y conservar fallo; no elegir un candidato por haber sido el único que terminó."
+      "on_limit": "Interrumpir y conservar fallo; no elegir un candidato por haber sido el único que terminó.",
+      "monitor": "Linux /proc, sondeo VmRSS/VmHWM cada 50 ms y comprobación del máximo reportado por el worker; puede existir un exceso breve antes del corte."
     },
     "guards": [
       "Recibir y verificar SHA-256 del snapshot y sus siete miembros contra #12/manifiesto.",
@@ -60,12 +61,18 @@
       "Usar solo train/signal_dev; no puntuar model_dev ni reservas.",
       "Registrar configuración y resultados de todos los candidatos, incluidos fallos.",
       "No ejecutar construcción principal ni seleccionar ganador si falta una etapa o falla el presupuesto."
-    ]
+    ],
+    "alpha_interpretation": "Minimizar CV puede favorecer alpha pequeño al ampliar admisibles. Es una selección de intervención intrínseca, no evidencia independiente de H1 ni mejora de BPB.",
+    "h1_evaluation": "H1 se evalúa posteriormente en model_dev y/o test según #15; signal_dev se usa para selección y no prueba H1.",
+    "sample_limitation": "Se mantienen 32 MiB por el presupuesto CPU/RAM local registrado. La medición aislada de #29 sugiere que la muestra puede cambiar el tamaño del efecto de CV; no se afirma suficiencia. Aumentarla requiere registrar otro presupuesto antes de medir, sin elegir tamaño por CV/BPB."
   },
   "snapshot": {
     "path": "outputs/traspaso_dolma_v1/dolma_scale_main_v1_snapshot.tar.zst",
     "bytes": 2947438179,
     "sha256": "0ec2abb775101c222b3f2a46ba0c3edc27abe6f842dc5008b168db4816d8c7ca",
-    "status": "awaiting_local_file"
+    "status": "local_integrity_verified_internal_audit_pending",
+    "extracted_root": "data/dolma_scale_main_v1",
+    "team_folder": "https://drive.google.com/drive/folders/1JSQLIb0DiNxYFZGjCDSyI8a3SSpHXknx",
+    "notes": "Copia recibida de Descargas el 18/11/2026: tar y siete miembros verificados contra hashes publicados; manifiesto idéntico. Archivo movido a outputs/traspaso_dolma_v1 y extraído en data/dolma_scale_main_v1, en el repositorio principal; el checkout de #30 usa enlaces locales. Falta auditoría interna local; reservas no abiertas. No se afirma subida a la carpeta de equipo."
   }
 }

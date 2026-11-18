@@ -19,6 +19,7 @@ separa las exposiciones y nunca registra entrenamiento neuronal como ejecutado.
 import argparse
 import hashlib
 import json
+import math
 import platform
 from pathlib import Path
 import resource
@@ -53,6 +54,7 @@ def main():
     parser.add_argument("--train-max-bytes", type=int, help="Prefijo de documentos completos común a todas las reglas")
     parser.add_argument("--dev-max-bytes", type=int, help="Acotar también las sorpresas de desarrollo en RAM")
     parser.add_argument("--signal-seed", type=int, default=17, help="Semilla de los dos pliegues agrupados")
+    parser.add_argument("--signal-only", action="store_true", help="Medir NLL por byte sin construir vocabularios; selección de orden")
     parser.add_argument("--corpus-manifest", type=Path, help="Verificar train/signal_dev contra dolma_disk_manifest_v1; no abre reservas")
     parser.add_argument("--out-dir", type=Path, required=True)
     args = parser.parse_args()
@@ -102,6 +104,7 @@ def main():
     code_paths += sorted((ROOT / "src/information_guided_bpe/survey").glob("*.py"))
     code_sha256 = {str(path.relative_to(ROOT)): file_sha256(path) for path in code_paths}
     provenance = {"receipt_format": "tokenizer_exposure_v1", "train_sha256": train_sha,
+                  "signal_only": args.signal_only,
                   "dev_sha256": dev_sha,
                   "train_max_bytes": args.train_max_bytes, "max_documents": args.max_documents,
                   "dev_max_bytes": args.dev_max_bytes, "signal_seed": args.signal_seed,
@@ -125,6 +128,7 @@ def main():
     # cada regla y vocabulario. Se conserva la medición por ocurrencia.
     scoring_started = time.perf_counter()
     dev_scores = [signal.evaluation_model.surprise(text) for text in dev]
+    dev_signal_bits = math.fsum(math.fsum(values) for values in dev_scores)
     scoring_seconds = time.perf_counter() - scoring_started
     # Cada pliegue ajusta un modelo y puntúa el opuesto. El modelo de
     # evaluación se ajusta aparte con todo el mismo prefijo; nunca con dev.
@@ -147,7 +151,7 @@ def main():
     }
     rows = []
     skipped = []
-    jobs = [(rule, seed) for rule in args.rules for seed in (args.random_seeds if rule == "random" else [17])]
+    jobs = [] if args.signal_only else [(rule, seed) for rule in args.rules for seed in (args.random_seeds if rule == "random" else [17])]
     for rule, seed in jobs:
         name = f"random_s{seed}" if rule == "random" else rule
         started = time.perf_counter()
@@ -212,6 +216,9 @@ def main():
          "train_bytes": sum(len(t.encode('utf-8')) for t in train), "signal_seconds": signal_seconds,
          "provenance": provenance, "input_signature": signature, "skipped": skipped,
          "exposure": exposure,
+         "signal_only": args.signal_only,
+         "signal_dev_bits": dev_signal_bits,
+         "signal_dev_nll_bits_per_byte": dev_signal_bits / dev_exposure["text_bytes"],
          "dev_scoring_seconds": scoring_seconds, "invocation_seconds": time.perf_counter() - run_started,
          "environment": {"python": platform.python_version(), "platform": platform.platform()},
          "process_peak_rss_bytes": peak, "process_peak_rss_source": peak_source,
