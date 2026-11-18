@@ -33,6 +33,25 @@ import math
 import numpy as np
 
 
+def validate_context_config(config: dict) -> None:
+    """Validar una política futura sin ejecutar pérdidas ni abrir test."""
+    if config.get("version") != 1:
+        raise ValueError("Versión de contexto desconocida")
+    if config.get("reference_policy") != "historical_tokens":
+        raise ValueError("La referencia debe conservar ventanas históricas por tokens")
+    budgets = config.get("sensitivity_budgets_bytes")
+    if budgets != sorted(set(budgets or [])) or not budgets or any(b < 1 for b in budgets):
+        raise ValueError("Los presupuestos de contexto deben ser únicos, ordenados y positivos")
+    if config.get("sample_documents") != 64:
+        raise ValueError("Esta versión fija una muestra de 64 documentos")
+    if config.get("sample_selection") != "sha256_salt":
+        raise ValueError("La muestra debe seleccionarse por SHA-256 sin pérdidas")
+    if config.get("test_allowed") is not False:
+        raise ValueError("La sensibilidad no abre ni autoriza test")
+    if not isinstance(config.get("model_context"), int) or config["model_context"] < 1:
+        raise ValueError("model_context debe ser positivo")
+
+
 def select_documents(ids: list[str], count: int, salt: str) -> list[int]:
     """Índices de `count` documentos ordenados por SHA-256(salt, id).
 

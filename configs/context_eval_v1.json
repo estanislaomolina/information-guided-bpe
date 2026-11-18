@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "name": "context_eval_v1",
+  "reference_policy": "historical_tokens",
+  "historical_context_tokens": 128,
+  "model_context": 512,
+  "sensitivity_budgets_bytes": [
+    128,
+    256
+  ],
+  "sample_documents": 64,
+  "sample_selection": "sha256_salt",
+  "sample_salt": "contexto-v1",
+  "split": "model_dev",
+  "test_allowed": false,
+  "overlap": false,
+  "report": [
+    "ratio",
+    "interval",
+    "context_bytes",
+    "context_tokens",
+    "cap_binding",
+    "documents",
+    "groups"
+  ],
+  "_alcance": "Sensibilidad exploratoria fijada antes de medir. No reemplaza H ni abre test.",
+  "_limites": [
+    "No existe todavía una política confirmada para el contexto de 512 posiciones del modelo grande.",
+    "128 y 256 bytes son presupuestos diagnósticos que deben declararse por muestra y condición.",
+    "La selección usa 64 documentos por hash y no se amplia según resultados."
+  ]
+}
