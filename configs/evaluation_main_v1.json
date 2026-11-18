@@ -23,6 +23,54 @@
     "final_selection": "none",
     "checkpoint_selection": "development_only"
   },
+  "h1_loss_cv": {
+    "scope": "model_dev_or_final_test",
+    "forbidden_selection_split": "signal_dev",
+    "rationale": "signal_dev participa en seleccionar señal/tokenizadores y no debe servir para H1 confirmatoria"
+  },
+  "tokenizer_selection": {
+    "status": "registered_pending_execution",
+    "source": "PR54",
+    "train_bytes": 33554432,
+    "signal_dev_bytes": 4194304,
+    "candidate_orders": [
+      3,
+      5
+    ],
+    "candidate_alphas": [
+      0.8,
+      0.9,
+      1.0
+    ],
+    "alpha_preference_is_not_frozen": true,
+    "rule": "Seleccionar solo con train/signal_dev y ejecutar todos los candidatos"
+  },
+  "resources": {
+    "status": "inventory_preliminary",
+    "source": "PR55",
+    "host": "labo-s004-06",
+    "gpu": "RTX 4090",
+    "ram_gib": 23.241,
+    "free_scratch_gib": 609.170,
+    "approved_slots": null,
+    "approved_gpu_hours": null,
+    "preliminary_gpu_hours": 89.54,
+    "schedule": "entre semana 22:00-07:00; fines de semana y feriados todo el dia",
+    "stop_at": "2026 day-by-day 07:00 if weekday"
+  },
+  "secondary_extensions": {
+    "multilingual": {
+      "status": "exploratory_resulted_no_improvement",
+      "source": "PR46",
+      "scope": "No bloquea ni sustituye la comparación principal",
+      "test_opened": false
+    },
+    "embeddings": {
+      "status": "pilot_no_repeat_decision_pending",
+      "source": "PR42",
+      "scope": "No repetir en grandes hasta decidir con presupuesto separado"
+    }
+  },
   "evaluation": {
     "primary_metric": "bpb",
     "split": "model_dev",
