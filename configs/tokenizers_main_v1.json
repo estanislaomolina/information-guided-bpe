@@ -70,9 +70,9 @@
     "path": "outputs/traspaso_dolma_v1/dolma_scale_main_v1_snapshot.tar.zst",
     "bytes": 2947438179,
     "sha256": "0ec2abb775101c222b3f2a46ba0c3edc27abe6f842dc5008b168db4816d8c7ca",
-    "status": "local_integrity_verified_internal_audit_pending",
+    "status": "local_integrity_verified_internal_audit_interrupted_by_user",
     "extracted_root": "data/dolma_scale_main_v1",
     "team_folder": "https://drive.google.com/drive/folders/1JSQLIb0DiNxYFZGjCDSyI8a3SSpHXknx",
-    "notes": "Copia recibida de Descargas el 18/11/2026: tar y siete miembros verificados contra hashes publicados; manifiesto idéntico. Archivo movido a outputs/traspaso_dolma_v1 y extraído en data/dolma_scale_main_v1, en el repositorio principal; el checkout de #30 usa enlaces locales. Falta auditoría interna local; reservas no abiertas. No se afirma subida a la carpeta de equipo."
+    "notes": "Tar y siete miembros verificados; manifiesto idéntico. Auditoría interna local interrumpida por pedido de Estanislao el 18/11/2026 19:47:18 UTC tras 1.833.472 documentos de 2.721.859; no se certifica como completa ni se reanuda desde ese contador. No comenzó selección; orden/alpha y vocabularios finales pendientes. Datos persistentes en el repositorio principal; checkout de #30 enlazado. Sin GPU ni reservas. Recibos locales en outputs/traspaso_dolma_v1/."
   }
 }
