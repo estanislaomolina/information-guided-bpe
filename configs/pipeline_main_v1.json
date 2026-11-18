@@ -23,6 +23,17 @@
   ],
   "missing_policy": "not_executed",
   "zero_policy": "only_observed_zero",
+  "h1": {
+    "metric": "loss_cv",
+    "confirmatory_split": "model_dev",
+    "selection_forbidden_split": "signal_dev",
+    "rationale": "H1 no puede medirse sobre signal_dev si ese split participa en selección"
+  },
+  "secondary_panels": {
+    "multilingual": "separate_exploratory",
+    "embeddings": "separate_exploratory",
+    "control_rule": "Do not merge secondary panels into the main ratio or seeds"
+  },
   "bootstrap": {
     "replicates": 10000,
     "confidence": 0.95,

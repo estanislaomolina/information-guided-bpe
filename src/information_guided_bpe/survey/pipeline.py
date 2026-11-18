@@ -149,6 +149,12 @@ def analyze(rows: list[dict], config: dict, ledger: dict | None = None, out_dir:
     """Tablas T1-T5 y tabla de diseño. Devuelve las filas y escribe CSV si se pasa `out_dir`."""
     settings = config["analysis"]
     baseline, split, boot = settings["baseline"], settings["split"], settings["bootstrap"]
+    h1 = config.get("h1")
+    if h1 is not None:
+        if h1["confirmatory_split"] != split:
+            raise ValueError("H1 confirmatoria debe usar el mismo split fijado en análisis")
+        if split == h1["selection_forbidden_split"]:
+            raise ValueError("H1 no puede usar el split reservado a selección")
     if split == "confirmation":
         if ledger is None or not any(e["status"] == "opened" and e["split"] in ("confirmation", "final_test") for e in ledger["entries"]):
             raise ValueError("No se puede analizar confirmation sin una apertura registrada en el registro de particiones")
