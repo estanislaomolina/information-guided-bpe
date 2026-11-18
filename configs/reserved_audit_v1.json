@@ -12,7 +12,10 @@
     "scope": "apertura_limitada",
     "granted_by": "mariasarachaga",
     "condition": "solo_manifesto_definitivo_de_12",
-    "manifest_present": false
+    "manifest_present": true,
+    "manifest_location": "PR29/docs/datos/dolma_scale_main_v1_manifest.json",
+    "snapshot_location": "pending_shared_drive",
+    "real_text_opened": false
   },
   "costs": {
     "text_crossing": "not_authorized",
