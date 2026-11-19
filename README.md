@@ -6,6 +6,8 @@ La etapa actual usa modelos chicos, inglés/español y dos dominios: libros y no
 
 El [plan de trabajo del equipo](docs/plan-trabajo-equipo.md) organiza una continuación única de los notebooks 01–20: cerrar medición y preparar datos/cómputo para BPE/información a mayor escala, con Scaffold-BPE + SA-BPE como extensión secundaria acotada. Define entregables, responsables por asignar y decisiones antes de entrenar o abrir test. El detalle técnico, los antecedentes y los límites de la propuesta están en la sección 8 del notebook 16.
 
+La [propuesta de protocolo de la comparación principal](docs/protocolo-escala-principal.md) (#15) concreta matriz, inferencia, igual cómputo y capacidades, e identifica las decisiones que faltan; el [borrador del paper](docs/borrador-paper.md) (#40) integra método, evidencia existente y límites, con los resultados pendientes marcados.
+
 La [versión PDF del plan](docs/plan-trabajo-equipo.pdf) está disponible para descargar y compartir; regenerarla desde la versión editable cuando cambie su contenido.
 
 El seguimiento está en la [issue de coordinación #10](https://github.com/estanislaomolina/information-guided-bpe/issues/10). `AGENTS.md`, importado por `CLAUDE.md`, establece qué leer y cómo actualizar las issues con evidencia y próximos pasos; la plantilla del repositorio estructura las tareas nuevas.
@@ -36,6 +38,8 @@ Los notebooks contienen las explicaciones, las decisiones operativas, las compro
 | [18 · Escala](notebooks/18_barrido_de_escala.ipynb) | Plan, circuito simulado y auditoría de 42 entrenamientos GPU con intervalos exploratorios |
 | [19 · Categorías, documentos y controles](notebooks/19_categorias_documentos_y_controles.ipynb) | Diagnóstico de seis semillas con BPE, BPE-A, información y tres controles aleatorios; protocolo y ejemplos reproducibles |
 | [20 · Categorías y documentos en Dolma](notebooks/20_dolma_categorias_y_documentos.ipynb) | Pérdidas de 42 modelos existentes, 28 contrastes, contribuciones por categoría y ejemplos con contexto |
+| [26 · Detectores H4 y H2](notebooks/26_detectores_h4_y_h2.ipynb) | Detectores de entidades poco frecuentes e idioma (reconocedor/clasificador inyectados, sin validar con datos reales) y H2 con intervalo; tabla de H2 de los 42 modelos Dolma |
+| [27 · Capacidades y cruce de reservas](notebooks/27_capacidades_y_cruce_de_reservas.ipynb) | Evaluador de BLiMP, reversión de cadenas con ajuste idéntico y control de azar, criterio de no inferioridad y cruce de copias con reservas (`scripts/audit_reserve_overlap.py`); comprobado con juguetes y datos sintéticos |
 
 Para entender el método, empezar por 01–03. Para revisar el avance experimental, leer 06–08. Los notebooks distinguen resultados ejecutados de tareas pendientes y conservan las limitaciones de cada etapa.
 
