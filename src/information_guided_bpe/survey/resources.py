@@ -7,13 +7,17 @@ equivale a cuota asignada; GPUs visibles no equivalen a slots autorizados.
 from __future__ import annotations
 
 import csv
+from contextlib import contextmanager, ExitStack
+from dataclasses import dataclass
 from datetime import datetime, timezone
 import math
 import os
 from pathlib import Path
 import platform
 import shutil
+import signal
 import subprocess
+import threading
 
 
 def execution_budget(max_seconds: float, now: datetime, *, stop_at: datetime | None = None,
@@ -35,6 +39,96 @@ def execution_budget(max_seconds: float, now: datetime, *, stop_at: datetime | N
     if budget <= 0:
         raise ValueError("No queda tiempo antes del mantenimiento con el margen indicado")
     return budget
+
+
+@dataclass
+class StopRequest:
+    """Petición cooperativa: no interrumpir AdamW a mitad de una actualización."""
+    signum: int | None = None
+
+    @property
+    def requested(self):
+        return self.signum is not None
+
+
+@contextmanager
+def stopping_signals():
+    """Convertir SIGINT/SIGTERM en una petición; restaurar los manejadores.
+
+    El llamador debe consultar `requested` en la frontera de batch mediante
+    `lm.train(should_stop=...)`. No protege frente a SIGKILL o pérdida eléctrica:
+    esos casos recuperan el último checkpoint periódico completo.
+    """
+    if threading.current_thread() is not threading.main_thread():
+        raise ValueError('Las señales cooperativas requieren el hilo principal')
+    state = StopRequest()
+    previous = {s: signal.getsignal(s) for s in (signal.SIGINT, signal.SIGTERM)}
+    def request(signum, frame):
+        state.signum = signum
+    try:
+        for s in previous:
+            signal.signal(s, request)
+        yield state
+    finally:
+        for s, handler in previous.items():
+            signal.signal(s, handler)
+
+
+def assigned_cells(config: dict, grids: list[str], workers: int = 1, worker_index: int = 0):
+    """Reparto estable de celdas completas, independiente de qué terminó ya.
+
+    Cada persona conserva `workers`/`worker_index` y lista de grillas entre
+    sesiones. El reparto no distribuye un modelo entre GPU ni cambia semillas.
+    Los alias de grillas deduplicadas conservan su celda canónica.
+    """
+    from .scale import expand_grids
+    if (type(workers) is not int or type(worker_index) is not int
+            or workers < 1 or not 0 <= worker_index < workers):
+        raise ValueError('Worker inválido')
+    known = {g['name'] for g in config['grids']}
+    if not grids or any(not isinstance(g, str) or g not in known for g in grids):
+        raise ValueError('Grillas desconocidas o vacías')
+    wanted = set(grids)
+    cells = [c for c in expand_grids(config)
+             if wanted.intersection({c['grid'], *filter(None, c.get('also_in', '').split(','))})]
+    return [c for i, c in enumerate(cells) if i % workers == worker_index]
+
+
+@contextmanager
+def worker_lock(root: Path, worker_index: int, workers: int):
+    """Un solo runner por GPU local y por índice de worker en este directorio.
+
+    Usa flock POSIX, no un PID viejo como prueba de actividad. No certifica
+    exclusión entre máquinas con copias independientes del directorio.
+    """
+    import fcntl
+    folder = Path(root)
+    folder.mkdir(parents=True, exist_ok=True)
+    if (type(workers) is not int or type(worker_index) is not int
+            or workers<1 or not 0<=worker_index<workers):
+        raise ValueError('Worker inválido para lock')
+    path = folder / f'.worker_{worker_index}_of_{workers}.lock'
+    # Este runner usa la primera GPU; dos índices distintos en el mismo
+    # host tampoco deben ocuparla simultáneamente dentro del experimento.
+    device_path=folder/f'.gpu0_{platform.node().replace("/","_")}.lock'
+    with ExitStack() as stack:
+        handles=[]
+        for target in (device_path,path):
+            handle=stack.enter_context(target.open('a+'))
+            try:
+                fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError as error:
+                raise ValueError('Ya hay un runner activo para este worker o GPU local') from error
+            handles.append(handle)
+            handle.seek(0)
+            handle.truncate()
+            handle.write(f'{platform.node()} pid={os.getpid()}\n')
+            handle.flush()
+        try:
+            yield path
+        finally:
+            for handle in reversed(handles):
+                fcntl.flock(handle, fcntl.LOCK_UN)
 
 
 def _memory() -> dict:
