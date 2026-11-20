@@ -25,6 +25,8 @@ def main():
     parser.add_argument('--config', type=Path, default=Path('configs/scale_main_preflight_v1.json'))
     parser.add_argument('--out-dir', type=Path, required=True)
     parser.add_argument('--probe', action='store_true')
+    parser.add_argument('--calibration-bundle', action='store_true',
+                        help='Preparar prefijos y tokenizadores para trasladar al laboratorio; no usa GPU')
     args = parser.parse_args()
     config_path = ROOT / args.config
     spec = json.loads(config_path.read_text())
@@ -51,6 +53,11 @@ def main():
         if args.probe:
             print('Codificando prefijos CPU comunes a cuatro reglas', flush=True)
             report['encoding_probe'] = scale_preflight.probe_encoding(ROOT, spec, output / 'streams', report['inputs'])
+        if args.calibration_bundle:
+            bundle = scale_preflight.prepare_calibration_bundle(ROOT, spec, output / 'calibration_bundle', report['inputs'])
+            report['calibration_bundle'] = {'path': str((output / 'calibration_bundle').relative_to(ROOT)),
+                                            'sha256': file_sha256(output / 'calibration_bundle/calibration_bundle.json'),
+                                            'samples': bundle['samples']}
         report['status'] = 'preflight_inputs_verified_principal_blocked'
         report['operational_decisions'] = spec['pending_operational_decisions']
         report['pending'] = {k: v for k, v in spec['pending_operational_decisions'].items()

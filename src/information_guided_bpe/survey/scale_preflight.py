@@ -214,3 +214,52 @@ def planning_scenario(root: Path, spec: dict, verified: dict) -> dict:
             'limits': ['No mide velocidad sostenida ni aprueba presupuesto/slots.',
                        'Compresión de desarrollo; no se codificó todo train para esta cuenta.',
                        'No incluye por separado codificación, evaluación final, checkpoints, fallos ni mantenimiento.']}
+
+
+def prepare_calibration_bundle(root: Path, spec: dict, output: Path, verified: dict) -> dict:
+    """Materializar solo prefijos identificados y dos tokenizadores para #13.
+
+    El llamador verifica primero todas las entradas con `check_inputs`. Este
+    bundle permite llevar la calibración al laboratorio sin transferir el
+    corpus completo. No es un nuevo split ni configura la corrida principal.
+    """
+    import shutil
+    validate_spec(spec)
+    if (verified.get('status') != 'inputs_verified_main_not_authorized'
+            or verified.get('manifest_sha256') != spec['manifest_sha256']
+            or verified.get('tokenizer_evidence_sha256') != spec['tokenizer_evidence_sha256']):
+        raise ValueError('Verificar las mismas entradas antes de preparar el bundle')
+    root, output = Path(root), Path(output)
+    plan = spec['gpu_calibration_plan']
+    if plan['rules'] != ['bpe', 'information']:
+        raise ValueError('La calibración acotada comprende BPE e información')
+    limits = {'train': plan['train_prefix_max_bytes'], 'model_dev': plan['model_dev_prefix_max_bytes']}
+    if any(type(v) is not int or v < 1 for v in limits.values()):
+        raise ValueError('Prefijos positivos en bytes')
+    output.mkdir(parents=True, exist_ok=False)
+    manifest = json.loads((root / spec['corpus_manifest']).read_text())
+    bundle = dict(status='bounded_calibration_only', main_launch_enabled=False,
+                  manifest_sha256=spec['manifest_sha256'],
+                  tokenizer_evidence_sha256=spec['tokenizer_evidence_sha256'],
+                  samples={}, files=[], source_split_sha256={})
+    for split, limit in limits.items():
+        docs, groups, _ = read_documents_prefix(root / spec['corpus_root'] / (split + '.jsonl'), 'en', limit)
+        bundle['samples'][split] = document_exposure(docs, groups)
+        bundle['source_split_sha256'][split] = manifest['splits'][split]['sha256']
+        with (output / (split + '.jsonl')).open('w', encoding='utf-8') as handle:
+            for text, group in zip(docs, groups):
+                handle.write(json.dumps({'texts': {'en': text}, 'group': group}, ensure_ascii=False) + '\n')
+    for item in verified['main_tokenizers']:
+        if item['rule'] not in plan['rules']:
+            continue
+        source = root / item['path']
+        if file_sha256(source) != item['sha256']:
+            raise ValueError('Tokenizador cambió después de verificar entradas')
+        target = output / (item['rule'] + '_32768.json')
+        shutil.copyfile(source, target)
+        if file_sha256(target) != item['sha256']:
+            raise ValueError('Copia incompatible')
+    for path in sorted(output.iterdir()):
+        bundle['files'].append(dict(path=path.name, bytes=path.stat().st_size, sha256=file_sha256(path)))
+    (output / 'calibration_bundle.json').write_text(json.dumps(bundle, ensure_ascii=False, indent=2) + '\n')
+    return bundle
