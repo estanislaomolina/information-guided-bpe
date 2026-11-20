@@ -1,0 +1,262 @@
+{
+  "format": "issue30_handoff_v1",
+  "status": "selection_verified_final_build_interrupted_by_user",
+  "execution_source_commit": "9bddc41df7a664e3420b302055dc715f2d05680f",
+  "selected_order": 5,
+  "selected_alpha": 0.8,
+  "identity": {
+    "manifest_sha256": "1eca11246dab4b944252eb5116ae4f1832c185175ffe687530efc1503e9dbc8f",
+    "train_sha256": "73e90cfc2136fbf100571c36d920cadf6d0943c8b3936727f2e997589cc8de61",
+    "signal_dev_sha256": "15ccf5772fc2f699b28c170644b41b26217a0f087246749cc58f542fa78a6ba0"
+  },
+  "samples": [
+    {
+      "documents": 11650,
+      "groups": 11118,
+      "text_bytes": 33553352,
+      "ordered_text_sha256": "97c954f4ea16b9cda5d48d69db2bb1994ea255357e3bef389d62abbd3242fb59",
+      "ordered_groups_sha256": "0ee5cc68891ca6edd1dd1be5059144333ea6355b45b4b6d493e4bf10990fe3b9"
+    },
+    {
+      "documents": 1421,
+      "groups": 1243,
+      "text_bytes": 4193602,
+      "ordered_text_sha256": "cac5eb77a3fa7ea52f50b5a80d6c965e45289cdb5d20cac56f3b9b17af86dcbc",
+      "ordered_groups_sha256": "980be41b48a92d41943a71307d316f4175f3fe4d2e17b1f0343c51aa73ae2503"
+    }
+  ],
+  "orders": [
+    {
+      "order": 3,
+      "nll_bits_per_byte": 3.037509016723937
+    },
+    {
+      "order": 5,
+      "nll_bits_per_byte": 2.189032471315452
+    }
+  ],
+  "alphas": [
+    {
+      "alpha": 0.8,
+      "complete": true,
+      "reversible": true,
+      "cv": 0.57901138358095,
+      "token_ratio": 1.000318872741767
+    },
+    {
+      "alpha": 0.9,
+      "complete": true,
+      "reversible": true,
+      "cv": 0.5799460356540428,
+      "token_ratio": 0.999977377271699
+    },
+    {
+      "alpha": 1.0,
+      "complete": true,
+      "reversible": true,
+      "cv": 0.5800363081068818,
+      "token_ratio": 0.999950445452293
+    }
+  ],
+  "selection_audit": {
+    "format": "dolma_disk_manifest_v1",
+    "splits": {
+      "train": {
+        "bytes": 7773977386,
+        "documents": 2675983,
+        "groups": 1182504
+      },
+      "signal_dev": {
+        "bytes": 67108810,
+        "documents": 22838,
+        "groups": 12961
+      },
+      "model_dev": {
+        "bytes": 67108823,
+        "documents": 23038,
+        "groups": 12590
+      }
+    },
+    "exact_duplicates": 0,
+    "shared_hosts": 0,
+    "shared_groups": 0,
+    "test_audited": false
+  },
+  "selection_audit_seconds": 1149.5791080210001,
+  "selection_wall_seconds_after_audit": 2508.780910015106,
+  "selection_jobs": [
+    {
+      "name": "order_3",
+      "status": "completed",
+      "returncode": 0,
+      "peak_rss_bytes": 1897803776,
+      "wall_seconds": 208.40135642099995,
+      "completion_evidence": null,
+      "returncode_observed": null
+    },
+    {
+      "name": "order_5",
+      "status": "completed",
+      "returncode": 0,
+      "peak_rss_bytes": 2785771520,
+      "wall_seconds": 366.0384221730001,
+      "completion_evidence": null,
+      "returncode_observed": null
+    },
+    {
+      "name": "alpha_0",
+      "status": "completed",
+      "returncode": 0,
+      "peak_rss_bytes": 2785959936,
+      "wall_seconds": 692.6035690690005,
+      "completion_evidence": null,
+      "returncode_observed": null
+    },
+    {
+      "name": "alpha_1",
+      "status": "completed",
+      "returncode": null,
+      "peak_rss_bytes": 2785964032,
+      "wall_seconds": 626.8408167362213,
+      "completion_evidence": "verified_summary_after_parent_sigterm",
+      "returncode_observed": false
+    },
+    {
+      "name": "alpha_2",
+      "status": "completed",
+      "returncode": 0,
+      "peak_rss_bytes": 2785869824,
+      "wall_seconds": 593.8039944099983,
+      "completion_evidence": null,
+      "returncode_observed": null
+    }
+  ],
+  "recovery": {
+    "reason": "parent_exit_143_SIGTERM",
+    "parent_pid": 31528,
+    "orphan_pid": 38183,
+    "conservative_selection_start_epoch": 1795122352.5459104,
+    "deadline_epoch": 1795125952.5459104,
+    "resource_limit_unchanged": true,
+    "code_changed": false,
+    "note": "Todos los candidatos deben terminar; no seleccionar por supervivencia.",
+    "status": "completed",
+    "entry_hashes_revalidated": true,
+    "all_candidates_verified": true,
+    "orphan_returncode_observed": false
+  },
+  "final_audit": {
+    "format": "dolma_disk_manifest_v1",
+    "splits": {
+      "train": {
+        "bytes": 7773977386,
+        "documents": 2675983,
+        "groups": 1182504
+      },
+      "signal_dev": {
+        "bytes": 67108810,
+        "documents": 22838,
+        "groups": 12961
+      },
+      "model_dev": {
+        "bytes": 67108823,
+        "documents": 23038,
+        "groups": 12590
+      }
+    },
+    "exact_duplicates": 0,
+    "shared_hosts": 0,
+    "shared_groups": 0,
+    "test_audited": false
+  },
+  "final_audit_seconds": 1221.5775591229994,
+  "final_attempt": {
+    "stopped_at_utc": "2026-11-19T22:14:54.314242+00:00",
+    "reason": "Pedido del usuario de cerrar y documentar para continuar después",
+    "selection_status": "selected",
+    "selected_order": 5,
+    "selected_alpha": 0.8,
+    "final_build_status": "incomplete",
+    "final_build_error": "KeyboardInterrupt: ",
+    "final_wall_seconds_after_audit": 312.8385069619999,
+    "owned_parent_pid": 43215,
+    "owned_worker_pids": [
+      47586
+    ],
+    "owned_processes_active": false,
+    "gpu_used": false,
+    "test_opened": false,
+    "interrupted_attempt": "outputs/tokenizers_main_selection_v1/interrupted_final_20261119T221454Z",
+    "final_artifacts_completed": 0
+  },
+  "T1_selection_diagnostic_32k": [
+    {
+      "rule": "bpe",
+      "vocabulary_size": 32768,
+      "pretokenization": "gpt2",
+      "build_seconds_largest": 36.40060302299935,
+      "tokens": 928270,
+      "bytes": 4193602,
+      "bytes_per_token": 4.5176532689842395,
+      "tokens_per_byte": 0.22135386238369784,
+      "share_whitespace_tokens": 0.01538345524470251,
+      "share_whitespace_parts": 0.01680529702012958,
+      "tokens_per_part": 1.1012956628927415,
+      "vocabulary_whitespace_pieces": 6,
+      "information_cv": 0.5804737666106458,
+      "median_admissible": null,
+      "steps_with_single_candidate": null,
+      "reversible_documents": 1421,
+      "tokenizer_sha256": "65ba6b71be5d862e362639da2bbd6a57c86d7ff0c265c281017a948665226c28",
+      "intrinsic_evaluation_seconds": 29.829323325999212,
+      "file": "outputs/tokenizers_main_selection_v1/alpha_0/bpe_32768.json"
+    },
+    {
+      "rule": "information",
+      "vocabulary_size": 32768,
+      "pretokenization": "gpt2",
+      "build_seconds_largest": 193.52359942899966,
+      "tokens": 928566,
+      "bytes": 4193602,
+      "bytes_per_token": 4.516213171707773,
+      "tokens_per_byte": 0.22142444609669681,
+      "share_whitespace_tokens": 0.015361320573874125,
+      "share_whitespace_parts": 0.01680529702012958,
+      "tokens_per_part": 1.1016468360602643,
+      "vocabulary_whitespace_pieces": 6,
+      "information_cv": 0.57901138358095,
+      "median_admissible": 702.0,
+      "steps_with_single_candidate": 20,
+      "reversible_documents": 1421,
+      "tokenizer_sha256": "c21c4b385ddb0a9e8cbe9238a2358ae1b9dc10f602c0fd2b56329fa8291907dd",
+      "intrinsic_evaluation_seconds": 31.53990345099919,
+      "file": "outputs/tokenizers_main_selection_v1/alpha_0/information_32768.json"
+    }
+  ],
+  "final_matrix": {
+    "expected_artifacts": 14,
+    "completed_artifacts": 0,
+    "status": "pending"
+  },
+  "sigterm_fix": {
+    "status": "prototype_verified_not_applied",
+    "candidate": "outputs/tokenizers_main_selection_v1/sigterm_fix_candidate.py",
+    "checks": "Padre sale 143, worker propio terminado y manejador anterior restaurado; prototipo temporal, no código del experimento."
+  },
+  "delivery": {
+    "status": "prepared_for_manual_upload_by_user",
+    "team_folder": "https://drive.google.com/drive/folders/1JSQLIb0DiNxYFZGjCDSyI8a3SSpHXknx",
+    "archive": "outputs/traspaso_dolma_v1/issue30_handoff_20261119.zip",
+    "bytes": 10148029,
+    "sha256": "5386f10c03f5a3ee15391a9483218b3c85a33e68c1d83a43a7e5d87387dd364d",
+    "members": 30,
+    "crc_and_member_hashes": "verified",
+    "persistent_results": "outputs/tokenizers_main_selection_v1"
+  },
+  "limits": [
+    "signal_dev fue usado para seleccionar: no es evidencia independiente de H1.",
+    "No hay matriz final de tokenizadores, Transformers, GPU ni test.",
+    "Independencia externa de reservas pendiente en #31.",
+    "Alpha 0.9: código de salida desconocido; resumen, artefactos, entradas y código verificados."
+  ]
+}

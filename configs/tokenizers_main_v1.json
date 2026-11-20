@@ -1,5 +1,5 @@
 {
-  "status": "selection_pending",
+  "status": "selected_final_build_pending",
   "corpus_manifest": "docs/datos/dolma_scale_main_v1_manifest.json",
   "train": "data/dolma_scale_main_v1/train.jsonl",
   "dev": "data/dolma_scale_main_v1/signal_dev.jsonl",
@@ -23,14 +23,14 @@
   ],
   "signal_seed": 17,
   "proposed_train_max_bytes": 268435456,
-  "selected_train_max_bytes": null,
-  "selected_dev_max_bytes": null,
-  "selected_order": null,
-  "selected_alpha": null,
-  "selection_evidence": null,
-  "notes": "Plantilla con protocolo finito registrado antes de medir; selección y valores finales pendientes. No es una configuración del runner ni una ejecución de selección. Los 256 MiB propuestos en notebook 25 se estimaron en ~12 GiB; esta máquina tiene ~8,5 GiB disponibles. Se propone 32 MiB por recursos (medidos antes a 2,40 GiB), sin extrapolarlo como suficiencia científica. No se usa test.",
+  "selected_train_max_bytes": 33554432,
+  "selected_dev_max_bytes": 4194304,
+  "selected_order": 5,
+  "selected_alpha": 0.8,
+  "selection_evidence": "docs/datos/tokenizers_main_v1_results.json",
+  "notes": "Selección completa: orden 5/alpha 0.8, muestra nominal 32 MiB/4 MiB por recursos. Construcción final pendiente; no es configuración ejecutada del Transformer. El registro exacto anterior se conserva en outputs/tokenizers_main_selection_v1/registered_config.json para --stage build.",
   "selection_protocol": {
-    "status": "registered_not_executed",
+    "status": "executed_selection_final_build_pending",
     "selection_train_max_bytes": 33554432,
     "selection_dev_max_bytes": 4194304,
     "candidate_orders": [
@@ -70,9 +70,9 @@
     "path": "outputs/traspaso_dolma_v1/dolma_scale_main_v1_snapshot.tar.zst",
     "bytes": 2947438179,
     "sha256": "0ec2abb775101c222b3f2a46ba0c3edc27abe6f842dc5008b168db4816d8c7ca",
-    "status": "local_integrity_verified_internal_audit_interrupted_by_user",
+    "status": "local_integrity_and_internal_audit_verified",
     "extracted_root": "data/dolma_scale_main_v1",
     "team_folder": "https://drive.google.com/drive/folders/1JSQLIb0DiNxYFZGjCDSyI8a3SSpHXknx",
-    "notes": "Tar y siete miembros verificados; manifiesto idéntico. Auditoría interna local interrumpida por pedido de Estanislao el 18/11/2026 19:47:18 UTC tras 1.833.472 documentos de 2.721.859; no se certifica como completa ni se reanuda desde ese contador. No comenzó selección; orden/alpha y vocabularios finales pendientes. Datos persistentes en el repositorio principal; checkout de #30 enlazado. Sin GPU ni reservas. Recibos locales en outputs/traspaso_dolma_v1/."
+    "notes": "Dos auditorías internas completas sin copias exactas/hosts/grupos compartidos. Selección terminada; construcción final interrumpida por pedido del usuario el 19/11/2026. Usar registered_config.json del traspaso para conservar identidad exacta del ejecutor. Reservas externas pendientes #31."
   }
 }
