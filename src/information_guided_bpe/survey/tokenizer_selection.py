@@ -7,6 +7,7 @@ la selección; no se elige entre los candidatos que sobrevivieron.
 """
 from __future__ import annotations
 
+from contextlib import contextmanager
 import json
 import math
 import os
@@ -14,7 +15,32 @@ from pathlib import Path
 import signal
 import subprocess
 import sys
+import threading
 import time
+
+
+@contextmanager
+def _sigterm_as_exception():
+    """Permitir limpieza y recibo incompleto ante SIGTERM en el hilo principal.
+
+    SIGTERM conserva su intención de detener el proceso (salida 143), pero
+    atraviesa los bloques finally antes de salir. Se restaura el manejador
+    del llamador; las llamadas anidadas del runner y el monitor son seguras.
+    Los hilos secundarios no pueden instalar manejadores de señales.
+    """
+    if threading.current_thread() is not threading.main_thread():
+        yield
+        return
+    previous = signal.getsignal(signal.SIGTERM)
+
+    def stop(signum, frame):
+        raise SystemExit(128 + signum)
+
+    signal.signal(signal.SIGTERM, stop)
+    try:
+        yield
+    finally:
+        signal.signal(signal.SIGTERM, previous)
 
 
 def write_json(path, value):
@@ -87,6 +113,7 @@ def choose_alpha(rows, expected, ratio_limit):
     return min(eligible, key=lambda r: (r['cv'], -r['alpha']))['alpha']
 
 
+@_sigterm_as_exception()
 def run_bounded(command, *, cwd, log_path, deadline, rss_limit_bytes):
     """Vigilar un worker propio en Linux y terminar su grupo al cortar.
 
@@ -136,6 +163,7 @@ def run_bounded(command, *, cwd, log_path, deadline, rss_limit_bytes):
             'wall_seconds': time.monotonic() - started, 'memory_source': 'proc_VmHWM_poll_50ms'}
 
 
+@_sigterm_as_exception()
 def run_selection(root, config, output, *, snapshot_root, fixture=False, final=False, final_seconds=None):
     """Ejecutar selección o construcción; guardar progreso aun ante fallos.
 

@@ -1,6 +1,6 @@
 {
   "format": "issue30_handoff_v1",
-  "status": "selection_verified_final_build_interrupted_by_user",
+  "status": "final_verified",
   "execution_source_commit": "9bddc41df7a664e3420b302055dc715f2d05680f",
   "selected_order": 5,
   "selected_alpha": 0.8,
@@ -169,26 +169,7 @@
     "shared_groups": 0,
     "test_audited": false
   },
-  "final_audit_seconds": 1221.5775591229994,
-  "final_attempt": {
-    "stopped_at_utc": "2026-11-19T22:14:54.314242+00:00",
-    "reason": "Pedido del usuario de cerrar y documentar para continuar después",
-    "selection_status": "selected",
-    "selected_order": 5,
-    "selected_alpha": 0.8,
-    "final_build_status": "incomplete",
-    "final_build_error": "KeyboardInterrupt: ",
-    "final_wall_seconds_after_audit": 312.8385069619999,
-    "owned_parent_pid": 43215,
-    "owned_worker_pids": [
-      47586
-    ],
-    "owned_processes_active": false,
-    "gpu_used": false,
-    "test_opened": false,
-    "interrupted_attempt": "outputs/tokenizers_main_selection_v1/interrupted_final_20261119T221454Z",
-    "final_artifacts_completed": 0
-  },
+  "final_audit_seconds": 1387.7026679240007,
   "T1_selection_diagnostic_32k": [
     {
       "rule": "bpe",
@@ -235,15 +216,32 @@
   ],
   "final_matrix": {
     "expected_artifacts": 14,
-    "completed_artifacts": 0,
-    "status": "pending"
+    "completed_artifacts": 14,
+    "status": "verified"
   },
   "sigterm_fix": {
-    "status": "prototype_verified_not_applied",
+    "status": "implemented_and_notebook_verified",
     "candidate": "outputs/tokenizers_main_selection_v1/sigterm_fix_candidate.py",
-    "checks": "Padre sale 143, worker propio terminado y manejador anterior restaurado; prototipo temporal, no código del experimento."
+    "checks": "Salida 143 del padre, worker terminado y manejador anterior restaurado; código corregido después de mediciones."
   },
   "delivery": {
+    "status": "final_package_prepared_for_manual_upload",
+    "team_folder": "https://drive.google.com/drive/folders/1JSQLIb0DiNxYFZGjCDSyI8a3SSpHXknx",
+    "archive": "outputs/traspaso_dolma_v1/tokenizers_main_final_v1_20261120.zip",
+    "bytes": 22712266,
+    "sha256": "5e7d75cc89614ad6f15902929f04490a1c4c6fb2e310dae12865a6218a611b29",
+    "members": 49,
+    "crc_and_member_hashes": "verified",
+    "persistent_results": "outputs/tokenizers_main_selection_v1"
+  },
+  "limits": [
+    "signal_dev fue usado para seleccionar: no es evidencia independiente de H1.",
+    "Independencia externa de reservas pendiente en #31.",
+    "Alpha 0.9: código de salida desconocido; resumen, artefactos, entradas y código verificados.",
+    "Una construcción por condición; tres semillas del control aleatorio no son réplicas neuronales.",
+    "Las comprobaciones contra referencia de ahorro/BPE-A son pequeñas; no se afirma referencia exhaustiva a 32K."
+  ],
+  "previous_handoff": {
     "status": "prepared_for_manual_upload_by_user",
     "team_folder": "https://drive.google.com/drive/folders/1JSQLIb0DiNxYFZGjCDSyI8a3SSpHXknx",
     "archive": "outputs/traspaso_dolma_v1/issue30_handoff_20261119.zip",
@@ -251,12 +249,567 @@
     "sha256": "5386f10c03f5a3ee15391a9483218b3c85a33e68c1d83a43a7e5d87387dd364d",
     "members": 30,
     "crc_and_member_hashes": "verified",
-    "persistent_results": "outputs/tokenizers_main_selection_v1"
+    "persistent_results": "outputs/tokenizers_main_selection_v1",
+    "upload_reported_by_user": true,
+    "remote_integrity_verified": false,
+    "confirmation": "https://github.com/estanislaomolina/information-guided-bpe/issues/30#issuecomment-7027703243"
   },
-  "limits": [
-    "signal_dev fue usado para seleccionar: no es evidencia independiente de H1.",
-    "No hay matriz final de tokenizadores, Transformers, GPU ni test.",
-    "Independencia externa de reservas pendiente en #31.",
-    "Alpha 0.9: código de salida desconocido; resumen, artefactos, entradas y código verificados."
-  ]
+  "previous_final_attempt": {
+    "stopped_at_utc": "2026-11-19T22:14:54.314242+00:00",
+    "reason": "Pedido del usuario de cerrar y documentar para continuar después",
+    "selection_status": "selected",
+    "selected_order": 5,
+    "selected_alpha": 0.8,
+    "final_build_status": "incomplete",
+    "final_build_error": "KeyboardInterrupt: ",
+    "final_wall_seconds_after_audit": 312.8385069619999,
+    "owned_parent_pid": 43215,
+    "owned_worker_pids": [
+      47586
+    ],
+    "owned_processes_active": false,
+    "gpu_used": false,
+    "test_opened": false,
+    "interrupted_attempt": "outputs/tokenizers_main_selection_v1/interrupted_final_20261119T221454Z",
+    "final_artifacts_completed": 0
+  },
+  "previous_final_audit": {
+    "format": "dolma_disk_manifest_v1",
+    "splits": {
+      "train": {
+        "bytes": 7773977386,
+        "documents": 2675983,
+        "groups": 1182504
+      },
+      "signal_dev": {
+        "bytes": 67108810,
+        "documents": 22838,
+        "groups": 12961
+      },
+      "model_dev": {
+        "bytes": 67108823,
+        "documents": 23038,
+        "groups": 12590
+      }
+    },
+    "exact_duplicates": 0,
+    "shared_hosts": 0,
+    "shared_groups": 0,
+    "test_audited": false
+  },
+  "previous_final_audit_seconds": 1221.5775591229994,
+  "final_supervisor": {
+    "pid": 52747,
+    "command": [
+      "/home/estanislao/anaconda3/bin/python3",
+      "-u",
+      "scripts/select_main_tokenizers.py",
+      "--config",
+      "outputs/tokenizers_main_selection_v1/registered_config.json",
+      "--snapshot-root",
+      "data/dolma_scale_main_v1",
+      "--out-dir",
+      "outputs/tokenizers_main_selection_v1",
+      "--stage",
+      "build",
+      "--max-seconds",
+      "3600"
+    ],
+    "started_at_utc": "2026-11-20T01:43:48.826222+00:00",
+    "log": "outputs/tokenizers_main_selection_v1/final_supervisor_20261120T014348Z.log",
+    "scope": "Construcción final CPU: selección existente, 3600 s después de auditoría y 6 GiB por worker."
+  },
+  "T1_final_signal_dev": [
+    {
+      "rule": "bpe",
+      "vocabulary_size": 16384,
+      "pretokenization": "gpt2",
+      "build_seconds_largest": 31.936974288000783,
+      "tokens": 986032,
+      "bytes": 4193602,
+      "bytes_per_token": 4.253008015967027,
+      "tokens_per_byte": 0.23512770167507552,
+      "share_whitespace_tokens": 0.014611087672611031,
+      "share_whitespace_parts": 0.01680529702012958,
+      "tokens_per_part": 1.16982425918478,
+      "vocabulary_whitespace_pieces": 3,
+      "information_cv": 0.5658133612013748,
+      "median_admissible": null,
+      "steps_with_single_candidate": null,
+      "reversible_documents": 1421,
+      "tokenizer_sha256": "e56102d89d86832bb523249ca47842830032b77cee5501657f6f42e34cf09751",
+      "intrinsic_evaluation_seconds": 31.33404964100191,
+      "file": "outputs/tokenizers_main_selection_v1/final/bpe_16384.json"
+    },
+    {
+      "rule": "bpe",
+      "vocabulary_size": 32768,
+      "pretokenization": "gpt2",
+      "build_seconds_largest": 31.936974288000783,
+      "tokens": 928270,
+      "bytes": 4193602,
+      "bytes_per_token": 4.5176532689842395,
+      "tokens_per_byte": 0.22135386238369784,
+      "share_whitespace_tokens": 0.01538345524470251,
+      "share_whitespace_parts": 0.01680529702012958,
+      "tokens_per_part": 1.1012956628927415,
+      "vocabulary_whitespace_pieces": 6,
+      "information_cv": 0.5804737666106458,
+      "median_admissible": null,
+      "steps_with_single_candidate": null,
+      "reversible_documents": 1421,
+      "tokenizer_sha256": "709dc7cbfcf231e2bcdad8c2b860f306d5eefe8516931ce1af7d33fdfdc2152a",
+      "intrinsic_evaluation_seconds": 31.59852798299835,
+      "file": "outputs/tokenizers_main_selection_v1/final/bpe_32768.json"
+    },
+    {
+      "rule": "bpe_a",
+      "vocabulary_size": 16384,
+      "pretokenization": "gpt2",
+      "build_seconds_largest": 32.26507767899966,
+      "tokens": 986001,
+      "bytes": 4193602,
+      "bytes_per_token": 4.253141731093579,
+      "tokens_per_byte": 0.2351203094618898,
+      "share_whitespace_tokens": 0.014597348278551442,
+      "share_whitespace_parts": 0.01680529702012958,
+      "tokens_per_part": 1.169787480913857,
+      "vocabulary_whitespace_pieces": 2,
+      "information_cv": 0.5658133578711029,
+      "median_admissible": null,
+      "steps_with_single_candidate": null,
+      "reversible_documents": 1421,
+      "tokenizer_sha256": "d50a47c233c0ec5fbd8d95ef17c609e2cba49b1f143fc1630d590bc3d14e0c3b",
+      "intrinsic_evaluation_seconds": 20.027639413001452,
+      "file": "outputs/tokenizers_main_selection_v1/final/bpe_a_16384.json"
+    },
+    {
+      "rule": "bpe_a",
+      "vocabulary_size": 32768,
+      "pretokenization": "gpt2",
+      "build_seconds_largest": 32.26507767899966,
+      "tokens": 928266,
+      "bytes": 4193602,
+      "bytes_per_token": 4.517672736047642,
+      "tokens_per_byte": 0.22135290854973838,
+      "share_whitespace_tokens": 0.01537921242402501,
+      "share_whitespace_parts": 0.01680529702012958,
+      "tokens_per_part": 1.1012909173093965,
+      "vocabulary_whitespace_pieces": 5,
+      "information_cv": 0.5804743592279397,
+      "median_admissible": null,
+      "steps_with_single_candidate": null,
+      "reversible_documents": 1421,
+      "tokenizer_sha256": "719b332a5efd7c3ee327fa4746ae61ffd314a3551a6a182973e25012b12b2b4d",
+      "intrinsic_evaluation_seconds": 12.59215965399926,
+      "file": "outputs/tokenizers_main_selection_v1/final/bpe_a_32768.json"
+    },
+    {
+      "rule": "information",
+      "vocabulary_size": 16384,
+      "pretokenization": "gpt2",
+      "build_seconds_largest": 68.70642979200056,
+      "tokens": 986192,
+      "bytes": 4193602,
+      "bytes_per_token": 4.252318007041225,
+      "tokens_per_byte": 0.23516585503345333,
+      "share_whitespace_tokens": 0.014561059104109545,
+      "share_whitespace_parts": 0.01680529702012958,
+      "tokens_per_part": 1.170014082518576,
+      "vocabulary_whitespace_pieces": 2,
+      "information_cv": 0.5633643301963475,
+      "median_admissible": 306.5,
+      "steps_with_single_candidate": 18,
+      "reversible_documents": 1421,
+      "tokenizer_sha256": "ae1e5a402865349f2a050599d1489569562de04ccdc1b957401780a5e5bda15f",
+      "intrinsic_evaluation_seconds": 13.168834865999088,
+      "file": "outputs/tokenizers_main_selection_v1/final/information_16384.json"
+    },
+    {
+      "rule": "information",
+      "vocabulary_size": 32768,
+      "pretokenization": "gpt2",
+      "build_seconds_largest": 68.70642979200056,
+      "tokens": 928566,
+      "bytes": 4193602,
+      "bytes_per_token": 4.516213171707773,
+      "tokens_per_byte": 0.22142444609669681,
+      "share_whitespace_tokens": 0.015361320573874125,
+      "share_whitespace_parts": 0.01680529702012958,
+      "tokens_per_part": 1.1016468360602643,
+      "vocabulary_whitespace_pieces": 6,
+      "information_cv": 0.57901138358095,
+      "median_admissible": 702.0,
+      "steps_with_single_candidate": 20,
+      "reversible_documents": 1421,
+      "tokenizer_sha256": "faa9114750dbe0e2666e1cb9c5344a31f5c3e2c446b3c913585e8fcf7b589352",
+      "intrinsic_evaluation_seconds": 13.448918270001741,
+      "file": "outputs/tokenizers_main_selection_v1/final/information_32768.json"
+    },
+    {
+      "rule": "dispersion",
+      "vocabulary_size": 16384,
+      "pretokenization": "gpt2",
+      "build_seconds_largest": 220.53110075899895,
+      "tokens": 985896,
+      "bytes": 4193602,
+      "bytes_per_token": 4.2535946996437755,
+      "tokens_per_byte": 0.23509527132045435,
+      "share_whitespace_tokens": 0.014614117513409122,
+      "share_whitespace_parts": 0.01680529702012958,
+      "tokens_per_part": 1.1696629093510533,
+      "vocabulary_whitespace_pieces": 2,
+      "information_cv": 0.5658238427606778,
+      "median_admissible": 303.0,
+      "steps_with_single_candidate": 17,
+      "reversible_documents": 1421,
+      "tokenizer_sha256": "6c4be923110905c60bc01fc316854f2139556f32495b2da73e040bf3b6308320",
+      "intrinsic_evaluation_seconds": 13.472989723002684,
+      "file": "outputs/tokenizers_main_selection_v1/final/dispersion_16384.json"
+    },
+    {
+      "rule": "dispersion",
+      "vocabulary_size": 32768,
+      "pretokenization": "gpt2",
+      "build_seconds_largest": 220.53110075899895,
+      "tokens": 928173,
+      "bytes": 4193602,
+      "bytes_per_token": 4.51812539257229,
+      "tokens_per_byte": 0.22133073191018127,
+      "share_whitespace_tokens": 0.015381830757843634,
+      "share_whitespace_parts": 0.01680529702012958,
+      "tokens_per_part": 1.1011805824966276,
+      "vocabulary_whitespace_pieces": 5,
+      "information_cv": 0.5806827729959662,
+      "median_admissible": 603.0,
+      "steps_with_single_candidate": 19,
+      "reversible_documents": 1421,
+      "tokenizer_sha256": "aec80ea87a9c7c348e30e9396bdfffeca6418a2e439f05fb3b424490addaeb7d",
+      "intrinsic_evaluation_seconds": 13.746640035999008,
+      "file": "outputs/tokenizers_main_selection_v1/final/dispersion_32768.json"
+    },
+    {
+      "rule": "random_s17",
+      "vocabulary_size": 16384,
+      "pretokenization": "gpt2",
+      "build_seconds_largest": 39.91827195499718,
+      "tokens": 985605,
+      "bytes": 4193602,
+      "bytes_per_token": 4.254850574012916,
+      "tokens_per_byte": 0.23502587989990467,
+      "share_whitespace_tokens": 0.014639739043531637,
+      "share_whitespace_parts": 0.01680529702012958,
+      "tokens_per_part": 1.1693176681627118,
+      "vocabulary_whitespace_pieces": 2,
+      "information_cv": 0.5663588638737008,
+      "median_admissible": null,
+      "steps_with_single_candidate": null,
+      "reversible_documents": 1421,
+      "tokenizer_sha256": "c3a347bd753c59b0e06471bc4f14191f354217f5197eaa194541d2667a33a2ee",
+      "intrinsic_evaluation_seconds": 14.106632600000012,
+      "file": "outputs/tokenizers_main_selection_v1/final/random_s17_16384.json"
+    },
+    {
+      "rule": "random_s17",
+      "vocabulary_size": 32768,
+      "pretokenization": "gpt2",
+      "build_seconds_largest": 39.91827195499718,
+      "tokens": 928358,
+      "bytes": 4193602,
+      "bytes_per_token": 4.517225036031358,
+      "tokens_per_byte": 0.22137484673080565,
+      "share_whitespace_tokens": 0.015391691567261768,
+      "share_whitespace_parts": 0.01680529702012958,
+      "tokens_per_part": 1.1014000657263294,
+      "vocabulary_whitespace_pieces": 5,
+      "information_cv": 0.580462736315594,
+      "median_admissible": null,
+      "steps_with_single_candidate": null,
+      "reversible_documents": 1421,
+      "tokenizer_sha256": "05de06dea5ddf9f36d89230f383da986d2ca4e27473d55d09a65a55c56a2771b",
+      "intrinsic_evaluation_seconds": 14.647135117000289,
+      "file": "outputs/tokenizers_main_selection_v1/final/random_s17_32768.json"
+    },
+    {
+      "rule": "random_s29",
+      "vocabulary_size": 16384,
+      "pretokenization": "gpt2",
+      "build_seconds_largest": 40.26561306499934,
+      "tokens": 985652,
+      "bytes": 4193602,
+      "bytes_per_token": 4.254647684984152,
+      "tokens_per_byte": 0.23503708744892815,
+      "share_whitespace_tokens": 0.014592371344044348,
+      "share_whitespace_parts": 0.01680529702012958,
+      "tokens_per_part": 1.1693734287670143,
+      "vocabulary_whitespace_pieces": 2,
+      "information_cv": 0.5665230910141541,
+      "median_admissible": null,
+      "steps_with_single_candidate": null,
+      "reversible_documents": 1421,
+      "tokenizer_sha256": "35120fdf1985a5cf3d8ed4e16b31bab0c2e3b57f22f983b2e1ef2f910a8f2e9b",
+      "intrinsic_evaluation_seconds": 12.92213895900204,
+      "file": "outputs/tokenizers_main_selection_v1/final/random_s29_16384.json"
+    },
+    {
+      "rule": "random_s29",
+      "vocabulary_size": 32768,
+      "pretokenization": "gpt2",
+      "build_seconds_largest": 40.26561306499934,
+      "tokens": 928335,
+      "bytes": 4193602,
+      "bytes_per_token": 4.517336952716422,
+      "tokens_per_byte": 0.22136936218553882,
+      "share_whitespace_tokens": 0.015367297365713885,
+      "share_whitespace_parts": 0.01680529702012958,
+      "tokens_per_part": 1.1013727786220961,
+      "vocabulary_whitespace_pieces": 5,
+      "information_cv": 0.5807737897362356,
+      "median_admissible": null,
+      "steps_with_single_candidate": null,
+      "reversible_documents": 1421,
+      "tokenizer_sha256": "5df1c59ad0a9de88defd4a535c7f0211e8fab4e8cc349cbde9d38ae894b1bf19",
+      "intrinsic_evaluation_seconds": 13.656276019999495,
+      "file": "outputs/tokenizers_main_selection_v1/final/random_s29_32768.json"
+    },
+    {
+      "rule": "random_s43",
+      "vocabulary_size": 16384,
+      "pretokenization": "gpt2",
+      "build_seconds_largest": 36.45515609600261,
+      "tokens": 985635,
+      "bytes": 4193602,
+      "bytes_per_token": 4.254721068143887,
+      "tokens_per_byte": 0.23503303365460051,
+      "share_whitespace_tokens": 0.014587550158019956,
+      "share_whitespace_parts": 0.01680529702012958,
+      "tokens_per_part": 1.1693532600377985,
+      "vocabulary_whitespace_pieces": 2,
+      "information_cv": 0.5660509555298472,
+      "median_admissible": null,
+      "steps_with_single_candidate": null,
+      "reversible_documents": 1421,
+      "tokenizer_sha256": "4af978e50705369991178e2952553fea6a08b1c80ba4e0689b0b453351bab505",
+      "intrinsic_evaluation_seconds": 12.93791294499897,
+      "file": "outputs/tokenizers_main_selection_v1/final/random_s43_16384.json"
+    },
+    {
+      "rule": "random_s43",
+      "vocabulary_size": 32768,
+      "pretokenization": "gpt2",
+      "build_seconds_largest": 36.45515609600261,
+      "tokens": 928089,
+      "bytes": 4193602,
+      "bytes_per_token": 4.518534321600622,
+      "tokens_per_byte": 0.2213107013970329,
+      "share_whitespace_tokens": 0.015393997773920389,
+      "share_whitespace_parts": 0.01680529702012958,
+      "tokens_per_part": 1.1010809252463847,
+      "vocabulary_whitespace_pieces": 5,
+      "information_cv": 0.5806237105283095,
+      "median_admissible": null,
+      "steps_with_single_candidate": null,
+      "reversible_documents": 1421,
+      "tokenizer_sha256": "82679f147bf2ce3f8404deac20f17d7899b9782662f697a04835c789ef259327",
+      "intrinsic_evaluation_seconds": 13.762435771997843,
+      "file": "outputs/tokenizers_main_selection_v1/final/random_s43_32768.json"
+    }
+  ],
+  "final_artifacts": [
+    {
+      "file": "outputs/tokenizers_main_selection_v1/final/bpe_16384.json",
+      "bytes": 3608485,
+      "sha256": "e56102d89d86832bb523249ca47842830032b77cee5501657f6f42e34cf09751"
+    },
+    {
+      "file": "outputs/tokenizers_main_selection_v1/final/bpe_32768.json",
+      "bytes": 7275902,
+      "sha256": "709dc7cbfcf231e2bcdad8c2b860f306d5eefe8516931ce1af7d33fdfdc2152a"
+    },
+    {
+      "file": "outputs/tokenizers_main_selection_v1/final/bpe_a_16384.json",
+      "bytes": 3608534,
+      "sha256": "d50a47c233c0ec5fbd8d95ef17c609e2cba49b1f143fc1630d590bc3d14e0c3b"
+    },
+    {
+      "file": "outputs/tokenizers_main_selection_v1/final/bpe_a_32768.json",
+      "bytes": 7276045,
+      "sha256": "719b332a5efd7c3ee327fa4746ae61ffd314a3551a6a182973e25012b12b2b4d"
+    },
+    {
+      "file": "outputs/tokenizers_main_selection_v1/final/information_16384.json",
+      "bytes": 10048641,
+      "sha256": "ae1e5a402865349f2a050599d1489569562de04ccdc1b957401780a5e5bda15f"
+    },
+    {
+      "file": "outputs/tokenizers_main_selection_v1/final/information_32768.json",
+      "bytes": 20246756,
+      "sha256": "faa9114750dbe0e2666e1cb9c5344a31f5c3e2c446b3c913585e8fcf7b589352"
+    },
+    {
+      "file": "outputs/tokenizers_main_selection_v1/final/dispersion_16384.json",
+      "bytes": 7360441,
+      "sha256": "6c4be923110905c60bc01fc316854f2139556f32495b2da73e040bf3b6308320"
+    },
+    {
+      "file": "outputs/tokenizers_main_selection_v1/final/dispersion_32768.json",
+      "bytes": 14817799,
+      "sha256": "aec80ea87a9c7c348e30e9396bdfffeca6418a2e439f05fb3b424490addaeb7d"
+    },
+    {
+      "file": "outputs/tokenizers_main_selection_v1/final/random_s17_16384.json",
+      "bytes": 3608979,
+      "sha256": "c3a347bd753c59b0e06471bc4f14191f354217f5197eaa194541d2667a33a2ee"
+    },
+    {
+      "file": "outputs/tokenizers_main_selection_v1/final/random_s17_32768.json",
+      "bytes": 7276989,
+      "sha256": "05de06dea5ddf9f36d89230f383da986d2ca4e27473d55d09a65a55c56a2771b"
+    },
+    {
+      "file": "outputs/tokenizers_main_selection_v1/final/random_s29_16384.json",
+      "bytes": 3608757,
+      "sha256": "35120fdf1985a5cf3d8ed4e16b31bab0c2e3b57f22f983b2e1ef2f910a8f2e9b"
+    },
+    {
+      "file": "outputs/tokenizers_main_selection_v1/final/random_s29_32768.json",
+      "bytes": 7276276,
+      "sha256": "5df1c59ad0a9de88defd4a535c7f0211e8fab4e8cc349cbde9d38ae894b1bf19"
+    },
+    {
+      "file": "outputs/tokenizers_main_selection_v1/final/random_s43_16384.json",
+      "bytes": 3608817,
+      "sha256": "4af978e50705369991178e2952553fea6a08b1c80ba4e0689b0b453351bab505"
+    },
+    {
+      "file": "outputs/tokenizers_main_selection_v1/final/random_s43_32768.json",
+      "bytes": 7277145,
+      "sha256": "82679f147bf2ce3f8404deac20f17d7899b9782662f697a04835c789ef259327"
+    }
+  ],
+  "final_exposure": {
+    "tokenizer_fit": {
+      "documents": 11650,
+      "groups": 11118,
+      "text_bytes": 33553352,
+      "ordered_text_sha256": "97c954f4ea16b9cda5d48d69db2bb1994ea255357e3bef389d62abbd3242fb59",
+      "ordered_groups_sha256": "0ee5cc68891ca6edd1dd1be5059144333ea6355b45b4b6d493e4bf10990fe3b9"
+    },
+    "signal_crossfit": {
+      "selection": {
+        "documents": 11650,
+        "groups": 11118,
+        "text_bytes": 33553352,
+        "ordered_text_sha256": "97c954f4ea16b9cda5d48d69db2bb1994ea255357e3bef389d62abbd3242fb59",
+        "ordered_groups_sha256": "0ee5cc68891ca6edd1dd1be5059144333ea6355b45b4b6d493e4bf10990fe3b9"
+      },
+      "fold_bytes": [
+        16776676,
+        16776676
+      ],
+      "fold_documents": [
+        5807,
+        5843
+      ],
+      "fold_groups": [
+        5559,
+        5559
+      ],
+      "seed": 17,
+      "order": 5,
+      "mass": 16.0,
+      "unigram_smoothing": 0.5
+    },
+    "signal_evaluation_fit": {
+      "documents": 11650,
+      "groups": 11118,
+      "text_bytes": 33553352,
+      "ordered_text_sha256": "97c954f4ea16b9cda5d48d69db2bb1994ea255357e3bef389d62abbd3242fb59",
+      "ordered_groups_sha256": "0ee5cc68891ca6edd1dd1be5059144333ea6355b45b4b6d493e4bf10990fe3b9"
+    },
+    "intrinsic_evaluation": {
+      "documents": 1421,
+      "groups": 1243,
+      "text_bytes": 4193602,
+      "ordered_text_sha256": "cac5eb77a3fa7ea52f50b5a80d6c965e45289cdb5d20cac56f3b9b17af86dcbc",
+      "ordered_groups_sha256": "980be41b48a92d41943a71307d316f4175f3fe4d2e17b1f0343c51aa73ae2503"
+    },
+    "transformer": {
+      "status": "not_executed",
+      "source_train_sha256": "73e90cfc2136fbf100571c36d920cadf6d0943c8b3936727f2e997589cc8de61",
+      "executed_text_bytes": 0,
+      "available_unique_text_bytes": 7773977386
+    },
+    "scope": "Las huellas verifican identidad; no certifican deduplicación ni independencia de reservas."
+  },
+  "final_worker_environment": {
+    "python": "3.12.12",
+    "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.39"
+  },
+  "final_cost": {
+    "input_verification_including_audit_seconds": 1429.0362979269994,
+    "wall_seconds_after_verification": 1232.0865449890007,
+    "jobs": [
+      {
+        "name": "final",
+        "command": [
+          "/home/estanislao/anaconda3/bin/python3",
+          "/tmp/igbpe-tokenizer-exposure/scripts/build_pilot_tokenizers.py",
+          "--train",
+          "/tmp/igbpe-tokenizer-exposure/data/dolma_scale_main_v1/train.jsonl",
+          "--dev",
+          "/tmp/igbpe-tokenizer-exposure/data/dolma_scale_main_v1/signal_dev.jsonl",
+          "--language",
+          "en",
+          "--pretokenization",
+          "gpt2",
+          "--train-max-bytes",
+          "33554432",
+          "--dev-max-bytes",
+          "4194304",
+          "--order",
+          "5",
+          "--alpha",
+          "0.8",
+          "--signal-seed",
+          "17",
+          "--corpus-manifest",
+          "/tmp/igbpe-tokenizer-exposure/data/dolma_scale_main_v1/manifest.json",
+          "--out-dir",
+          "/tmp/igbpe-tokenizer-exposure/outputs/tokenizers_main_selection_v1/final",
+          "--sizes",
+          "16384",
+          "32768",
+          "--random-seeds",
+          "17",
+          "29",
+          "43",
+          "--rules",
+          "bpe",
+          "bpe_a",
+          "information",
+          "dispersion",
+          "random"
+        ],
+        "status": "completed",
+        "pid": 66377,
+        "returncode": 0,
+        "peak_rss_bytes": 3139072000,
+        "wall_seconds": 1232.0850431910003,
+        "memory_source": "proc_VmHWM_poll_50ms"
+      }
+    ],
+    "scope": "Pared de las fases del runner, sin QA del notebook ni empaquetado. Construcción 32K compartida con prefijo 16K; no sumar dos veces filas."
+  },
+  "recorded_execution_wall_seconds_total": 7928.051458298107,
+  "recorded_cost_scope": "Incluye selección, auditorías y ambos intentos finales; excluye pausas entre sesiones, QA y transferencia.",
+  "final_validation": {
+    "status": "notebook_executed_and_reviewed",
+    "artifacts": 14,
+    "reversible_documents_per_artifact": 1421,
+    "small_reference_comparisons": 10,
+    "small_merge_steps_verified": 240,
+    "determinism_scope": "BPE/information between selection and final; all rules in small fixtures; 16K prefixes and serialization checked",
+    "notebook": "notebooks/27_tokenizadores_regimen_principal.ipynb"
+  }
 }

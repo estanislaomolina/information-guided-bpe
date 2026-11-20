@@ -1,5 +1,5 @@
 {
-  "status": "selected_final_build_pending",
+  "status": "tokenizers_built",
   "corpus_manifest": "docs/datos/dolma_scale_main_v1_manifest.json",
   "train": "data/dolma_scale_main_v1/train.jsonl",
   "dev": "data/dolma_scale_main_v1/signal_dev.jsonl",
@@ -28,9 +28,9 @@
   "selected_order": 5,
   "selected_alpha": 0.8,
   "selection_evidence": "docs/datos/tokenizers_main_v1_results.json",
-  "notes": "Selección completa: orden 5/alpha 0.8, muestra nominal 32 MiB/4 MiB por recursos. Construcción final pendiente; no es configuración ejecutada del Transformer. El registro exacto anterior se conserva en outputs/tokenizers_main_selection_v1/registered_config.json para --stage build.",
+  "notes": "Selección y matriz final ejecutadas en CPU: orden 5/alpha 0.8, muestra nominal 32 MiB train/4 MiB signal_dev por recursos. Signal_dev participó en selección: H1 independiente sigue pendiente en model_dev/test. Los ocho Transformers principales no se ejecutaron. registered_config.json conserva la configuración exacta de la ejecución.",
   "selection_protocol": {
-    "status": "executed_selection_final_build_pending",
+    "status": "executed",
     "selection_train_max_bytes": 33554432,
     "selection_dev_max_bytes": 4194304,
     "candidate_orders": [
@@ -73,6 +73,8 @@
     "status": "local_integrity_and_internal_audit_verified",
     "extracted_root": "data/dolma_scale_main_v1",
     "team_folder": "https://drive.google.com/drive/folders/1JSQLIb0DiNxYFZGjCDSyI8a3SSpHXknx",
-    "notes": "Dos auditorías internas completas sin copias exactas/hosts/grupos compartidos. Selección terminada; construcción final interrumpida por pedido del usuario el 19/11/2026. Usar registered_config.json del traspaso para conservar identidad exacta del ejecutor. Reservas externas pendientes #31."
-  }
+    "notes": "Integridad y auditorías internas completas sin copias exactas/hosts/grupos compartidos. La independencia externa de reservas permanece en #31. El corte histórico del 19/11 se conserva junto a la continuación final; sin GPU ni test."
+  },
+  "final_artifact_root": "outputs/tokenizers_main_selection_v1/final",
+  "final_wall_limit_seconds": 3600
 }
