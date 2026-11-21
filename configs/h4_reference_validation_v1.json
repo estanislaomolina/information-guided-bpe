@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "status": "fixed_before_reference_scoring",
+  "purpose": "external_detector_development_validation_not_main_LM_test",
+  "wnut": {
+    "repository": "leondz/emerging_entities_17",
+    "revision": "e52a2d2a71ac1a051ca2d532eef28653c5c02603",
+    "file": "emerging.dev.conll",
+    "license": "CC-BY-4.0",
+    "split": "development",
+    "representation": "tokens joined by one ASCII space; BIO spans mapped to corresponding character/UTF8 offsets",
+    "spacy_shared_labels": [
+      "PERSON",
+      "ORG",
+      "GPE",
+      "LOC",
+      "FAC",
+      "PRODUCT",
+      "WORK_OF_ART"
+    ],
+    "gold_labels": [
+      "person",
+      "location",
+      "group",
+      "creative-work",
+      "corporation",
+      "product"
+    ],
+    "comparison": "binary entity span detection within shared taxonomy; report byte and exact-span metrics"
+  },
+  "flores": {
+    "repository": "facebook/flores",
+    "revision": "71abf77d8b7beb5cfef59898d6b24d92ab7654fc",
+    "license": "CC-BY-SA-4.0",
+    "split": "dev",
+    "languages": {
+      "eng_Latn": "en",
+      "spa_Latn": "es",
+      "fra_Latn": "fr",
+      "deu_Latn": "de",
+      "rus_Cyrl": "ru",
+      "arb_Arab": "ar",
+      "zho_Hans": "zh"
+    },
+    "max_sentences_per_language": 997,
+    "unit": "independent monolingual sentence; no claim of intra-sentence switch detection",
+    "archive_url": "https://dl.fbaipublicfiles.com/nllb/flores200_dataset.tar.gz",
+    "archive_sha256": "b8b0b76783024b85797e5cc75064eb83fc5288b41e9654dabc7be6ae944011f6",
+    "acquisition_note": "HF parquet endpoint returned401; used public original archive linked by official FLORES documentation. Same fixed dev languages/997rows; no devtest extracted or scored."
+  },
+  "quality_floor": {
+    "min_byte_precision": 0.8,
+    "min_byte_recall": 0.8,
+    "min_gold_bytes": 1000,
+    "fixed_before_scoring": true
+  },
+  "detector_config": "configs/h4_models_preparation_v1.json",
+  "limitations": [
+    "Different domain from Dolma; does not replace in-domain annotated sample",
+    "Reference development labels independent of detector outputs; no main LM evaluated",
+    "Seven languages not all75; monolingual sentences not mixed short spans",
+    "Shared NER taxonomy excludes labels unannotated by WNUT; not validation of all H4 labels"
+  ],
+  "main_test_predictively_opened": false
+}
