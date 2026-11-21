@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "name": "pipeline_main_v1",
+  "main_scale_config": "configs/scale_main_v1.json",
+  "evaluation_protocol": "configs/evaluation_main_v1.json",
+  "analysis": {
+    "baseline": "bpe",
+    "split": "model_dev",
+    "required_seeds": {
+      "information": [
+        0,
+        1,
+        2
+      ],
+      "bpe_a": [
+        0
+      ],
+      "dispersion": [
+        0
+      ]
+    },
+    "bootstrap": {
+      "replicates": 10000,
+      "confidence": 0.95,
+      "seed": 20261121,
+      "min_clusters": 5
+    }
+  },
+  "receipts": {
+    "required": [
+      "run_id",
+      "manifest_sha256",
+      "split",
+      "policy",
+      "seeds",
+      "text_bytes",
+      "cost",
+      "status",
+      "artifact_sha256"
+    ],
+    "missing_policy": "not_executed",
+    "zero_policy": "observed_zero_only",
+    "verification": "scale_audit required before verified; existence is executed_unverified"
+  },
+  "tables": [
+    "t1_tokenizers",
+    "t2_variants",
+    "t2_h2_loss_cv",
+    "t3_categories",
+    "t4_correlation",
+    "t5_cost"
+  ],
+  "H1": "information_cv on independent model_dev/final_test only; signal_dev is selection descriptive",
+  "H2": "loss_cv paired by model seed; group uncertainty requires additive token-loss moments",
+  "policies": [
+    "equal_exposure",
+    "bpe_checkpoint_v1"
+  ],
+  "policy_identity": "tidy experiment suffix __bpe_checkpoint_v1 keeps comparisons separate",
+  "secondary_panels": "separate OPUS, multilingual, embeddings and scaffold; no pooled replication",
+  "limitations": [
+    "Main/final rows require #17/#18",
+    "H4 real labels require #32",
+    "Single-seed controls descriptive; incomplete declared seeds cannot support contrast"
+  ]
+}
