@@ -1,6 +1,6 @@
 # Borrador del paper: método, evidencia y límites
 
-**Estado:** borrador de integración (#40), 18 de noviembre de 2026. Escribe el método y la evidencia **ya obtenida** y deja marcados con **[PENDIENTE]** los resultados que dependen de corridas todavía no hechas. No incorpora ningún resultado del régimen principal (~100M), de ByteSpan, de BLiMP, de reversión de cadenas ni de la evaluación final, porque no existen. Las cifras citadas provienen de los notebooks 06–26 y de `docs/datos/`; cada una indica su origen. Este archivo es una guía de redacción en español; la propuesta vigente sigue siendo el [survey](propuesta/Survey_NLP_formato_ACL.pdf).
+**Estado:** borrador de integración (#40), actualizado el 21 de noviembre de 2026. Incorpora método congelado, resultados históricos reconstruidos, comparación intrínseca ByteSpan y pilotos de capacidades CPU. No contiene resultados de los ocho modelos principales ni evaluación predictiva final, todavía no ejecutados. Las cifras nuevas remiten a recibos pequeños en docs/datos y a las secciones ejecutadas de notebooks 21/27/32/33. El [survey](propuesta/Survey_NLP_formato_ACL.pdf) continúa siendo la propuesta vigente.
 
 **Argumento único (plan §1).** Estudiamos cómo la selección de fusiones de BPE cambia el aprendizaje y la eficiencia. La regla de información busca repartir más uniformemente la información por token; sus resultados predictivos son hasta ahora heterogéneos. El paper se escribe como una investigación de **mecanismos y límites**, no como la afirmación de una mejora.
 
@@ -36,10 +36,10 @@ La segmentación de BPE no considera cuán predecible es el fragmento que fusion
 
 - **Historia del desarrollo (OPUS / libros y noticias, inglés/español, modelos `xs`).** Notebooks 05–11: de la primera comparación de 24 modelos a 168 modelos evaluados, con desarrollo y reserva, control de inicialización por identidad de pieza (72 modelos) y réplica con seis semillas (84 modelos nuevos). Las reservas ya consultadas no recuperan independencia.
 - **Piloto Dolma v1.7 (inglés).** Notebooks 13, 15, 18, 20: documentos relacionados agrupados antes de dividir, deduplicación, 40 tokenizadores hasta 32K y **42 modelos pequeños** entrenados en GPU (cinco vocabularios y una extensión de datos ×2/×4, tres semillas, Transformer `xs` de 2 capas y 128 de contexto). Auditoría de firmas, hashes de entradas/código/checkpoints y cobertura de bytes antes de analizar.
-- **Corpus principal (preparado, notebook 25).** 144 prefijos elegidos por hash; train de 7.773.977.386 bytes en 2.675.983 documentos y 1.182.504 grupos; dos desarrollos de 64 MiB; sin copias exactas, hosts ni grupos compartidos entre particiones. Las fuentes reservadas siguen sin auditar (#31).
-- **Régimen principal propuesto.** `xl` con vocabulario 32K: 110.532.864 parámetros totales (84.973.056 no embebidos). La estimación de ~7,24 GiB de texto único usa una heurística de 20 tokens por parámetro no embebido y 4,574 bytes/token del piloto; es planificación, no un umbral empírico. Detalle en el [protocolo](protocolo-escala-principal.md).
-- **Evaluación.** BPB (menor es mejor, mismos bytes); razón de totales; bootstrap cruzado e IC t entre semillas con intervalo conservador (notebook 17). Contexto histórico como medida principal y sensibilidad con contexto comparable en bytes (notebook 22).
-- Reglas de higiene: no usar test para seleccionar hiperparámetros; α y orden de señal solo con train y desarrollo; los valores del piloto (orden 3, α = 0,9) no son una selección final.
+- **Corpus principal (preparado, notebook 25).** 144 prefijos elegidos por hash; train de 7.773.977.386 bytes en 2.675.983 documentos y 1.182.504 grupos; dos desarrollos de 64 MiB; sin copias exactas, hosts ni grupos compartidos entre particiones. La cohorte externa ya fue auditada contra el principal y seis particiones Dolma históricas (#31): 60.762 documentos, 111.662.507 bytes y 30.939 grupos de pes2o/StackExchange/MegaWika; Wikipedia fue excluida por host histórico compartido. El cruce posterior detectó cero coincidencias exactas/aproximadas/host, sin certificar ausencia de paráfrasis ni representatividad. El texto se abrió para integridad, no para pérdidas predictivas (docs/datos/dolma_final_accepted_v1_manifest.json).
+- **Régimen principal congelado, sin ejecutar.** `xl` con vocabulario 32K: 110.532.864 parámetros totales (84.973.056 no embebidos). La estimación de ~7,24 GiB de texto único usa una heurística de 20 tokens por parámetro no embebido y 4,574 bytes/token del piloto; es planificación, no un umbral empírico. Una época completa, contexto512, batch8, FP32, misma inicialización por piezas y seeds0/1/2 para BPE/información; BPE-A/dispersión seed0, ocho modelos. Final e igual cómputo se reportan por separado, sin extender controles que no alcancen el presupuesto. Detalle y configuración ejecutable en el [protocolo](protocolo-escala-principal.md).
+- **Evaluación.** BPB (menor es mejor, mismos bytes); razón de totales; bootstrap cruzado e IC t entre semillas con intervalo conservador (notebook 17). Ventanas consecutivas de 512 tokens como principal xl, distintas de 128del piloto; sensibilidad predeclarada 128/256 bytes, muestreo por hash hasta 64 documentos de desarrollo y límites explícitos (notebook22 y protocolo).
+- Reglas de higiene: no usar test para seleccionar hiperparámetros; α y orden de señal solo con train y desarrollo; selección final de #30: orden 5 y α=0,8 sobre  33.553.352 bytes train/4.193.602signal_dev, sin test. Esa T1 es descriptiva de selección, no confirmación independiente H1 (docs/datos/tokenizers_main_v1_results.json).
 
 ## 4. Resultados disponibles
 
@@ -59,20 +59,27 @@ La segmentación de BPE no considera cuán predecible es el fragmento que fusion
 - **Contexto (nb 22, 32K/×1, seis checkpoints, 64 documentos).** La razón global casi no cambia entre políticas (1,0010 / 1,0009 / 1,0011) y los intervalos conservadores incluyen 1; por documento, igualar el contexto reduce cerca de un tercio la magnitud típica de las diferencias.
 - **Tokenizadores (nb 15).** A 16K/32K información tiene muchos candidatos para elegir, pero su diferencia de CV y compresión frente a BPE es pequeña; no se infiere mejora neuronal de esas métricas.
 
-### 4.3 Resultados que faltan **[PENDIENTE]**
+### 4.3 Preparación actual e intrínseca (21/11/2026)
 
-| Elemento | Depende de | Issue |
-| --- | --- | --- |
-| Comparación BPE/información a ~100M, 8 modelos, igual bytes e igual FLOPs | datos, calibración, GPU, protocolo | #12, #13, #15, #17 |
-| BLiMP y reversión de cadenas con márgenes del survey | checkpoints y BLiMP completo; los evaluadores existen (`survey/blimp.py`, `survey/reversal.py`) pero solo se probaron con juguetes | #33, #34 |
-| H4 completa (entidades, idioma) | detectores validados | #32 |
-| ByteSpan en el piloto de tokenizadores | implementación | — |
-| Evaluación final en grupos nuevos y test | auditoría de reservas | #31, #18 |
-| Tablas T1–T5 del protocolo principal | corridas principales | #36 |
+ByteSpan se construyó a 16K/32K sobre los mismos textos/señal que los tokenizadores finales de #30. En los 1.421 documentos signal_dev produce 1.253.844/1.219.673 tokens, razones frente a BPE 1,271606/1,313921 y CV de información 0,613813/0,621022. Reversibilidad y construcción determinista verificadas (notebook 32 §8, docs/datos/bytespan_main_v1_results.json). Cambia la codificación y usa un adaptador aproximado declarado: no se atribuye causalidad a la regla ni se presenta como reproducción del Transformer de bytes original. No se entrenaron modelos ByteSpan.
+
+BLiMP oficial está fijado por commit/hash/licencia (67.000 pares/67 paradigmas); siete pares idénticos se preservan con empate 0,5. Se verificó puntuación con probabilidades conocidas y seis checkpoints xs sobre ejemplos sintéticos, y cobertura de tokenización oficial (máximo 32 tokens, cero exclusiones). No se puntuó predictivamente BLiMP oficial. El azar aleatorio por pares es 0,5; el control por cantidad de tokens es un prior de longitud separado.
+
+Reversión V1 no aprendió la tarea (BPE 0/2/0% de exactitud dev). Una única revisión predeclarada separó caracteres con espacios, manteniendo familias, semillas y 300 actualizaciones: V2 BPE 100/92/100%, controles permutados 0 %, información 84/100/96%. Cada semilla BPE supera claramente su control en desarrollo; la diferencia media información−BPE es −4 pp y el IC conservador [−33,812;25,812] pp, por lo que **no demuestra no inferioridad**. Es una tarea restringida de 4 símbolos y longitudes 3–6; test de 200 familias no puntuado, generalización de longitud/Unicode exploratoria pendiente. Resultados de preparación en notebook 27 §10 y docs/datos/reversal_preparation_v{1,2}_results.json, distintos de capacidades finales xl.
+
+La reconstrucción de contratos/tablas produjo 113.376 filas históricas y 16 filas intrínsecas actuales, sin reentrenar (notebook 33 §3; docs/datos/results_contract_v1_summary.json). T4 ahora separa experimento, idioma, arquitectura, presupuesto de datos y política. La asociación entre CV de pérdida y BPB en el régimen xs/8 MiB es débil (Spearman 0,1030 en 10 puntos descriptivos); variar vocabulario altera parámetros embebidos, y no identifica un mecanismo causal. H2 agregada tiene incertidumbre entre semillas; sin momentos por grupos no incluye ese nivel de variación.
+
+### 4.4 Resultados que faltan **[PENDIENTE]**
+
+- Ocho modelos principales y sus comparaciones a igual exposición/cómputo: #17, con configuración ya congelada en #15.
+- Evaluación predictiva de la cohorte independiente y capacidades oficiales/finales, una única apertura registrada: #18 después de #17.
+- H4 completa: #32 ya tiene preparación CPU con NER/LID reales, versiones/SHA y 64 extractos de desarrollo ciegos (notebook 26; docs/datos/h4_real_model_preparation_v1_manifest.json). Sigue sin anotaciones independientes ni calidad medida, y falta frecuencia/política de entidades en train completo; las categorías históricas son parciales.
+- T1–T5 principales finales: consumidores y tablas disponibles completados en #36; filas principales dependen de #17/#18. Un faltante es no ejecutado/null, nunca cero.
+- El manuscrito final #40 y sus conclusiones requieren esos resultados; este borrador permanece abierto.
 
 ## 5. Costo y capacidades (T5)
 
-Medidos hasta ahora: exposición a bytes y FLOPs/tiempos de los 42 modelos pequeños (nb 18); infraestructura de codificación por bloques, reanudación exacta y comparación a igual cómputo, ejecutada en CPU (nb 21 y 23). Se separan construcción, búsqueda, entrenamiento y evaluación. **[PENDIENTE: costos del régimen principal y capacidades efectivamente evaluadas.]** La calibración `xl` en CUDA no está ejecutada.
+Medidos hasta ahora: exposición a bytes y FLOPs/tiempos de los 42 modelos pequeños (nb 18); infraestructura de codificación por bloques, reanudación exacta y comparación a igual cómputo, ejecutada en CPU (nb 21 y 23). Se separan construcción, búsqueda, entrenamiento y evaluación. **[PENDIENTE: costos del régimen principal y capacidades efectivamente evaluadas.]** La calibración corta xl/32K con tokenizadores finales sí se ejecutó previamente en RTX4090: 600 pasos por regla (100 calentamiento/500  medidos), aproximadamente 44.711/44.364 posiciones/s y pico asignado 5,542 GiB (notebook 21 §14). No es velocidad sostenida ni costo del experimento principal. Los flujos completos se prepararon en CPU y verificaron (~13,85 GB compartibles); el máximo desvío final de FLOPs es +0,0267724%, por debajo de la guarda de diseño del 1 % adoptada. Las ~89,54 h-GPU eran una proyección histórica, no presupuesto ni gasto observado. Sesiones de 1 h/checkpoint cada 300 s y respaldo externo, sin techo total obligatorio de horas. Reversión V1/V2 consumió 162,831/274,650 s de CPU; ByteSpan incluye costos e intentos fallidos del harness en su recibo. No se mezclan preparación, entrenamiento, evaluación y respaldo.
 
 ## 6. Extensión secundaria: Scaffold-BPE + SA-BPE (no ejecutada)
 
@@ -83,7 +90,7 @@ Pregunta: ¿controlar el uso residual de las piezas y su concentración entre fu
 1. **Todo lo observado es exploratorio y de desarrollo.** Sin ajuste por multiplicidad; los modelos son pequeños (`xs`, 2 capas) y el aumento de vocabulario o datos con `xs` no equivale a estudiar ~100M de parámetros.
 2. **Resultado mixto.** No se observa una ventaja general; la ganancia aislada se debilita al replicar; los controles aleatorios compiten con la regla. No se afirma que uniformar información cause ni explique mejoras.
 3. **Intervalos que incluyen 1 no demuestran equivalencia.** Con tres semillas el IC t es ancho y el bootstrap subestima la variabilidad entre semillas (nb 17).
-4. **Independencia.** Las reservas históricas abiertas no son test; las fuentes del nuevo corpus aún necesitan auditoría cruzada. La deduplicación es MinHash aproximado y agrupa por host completo.
+4. **Independencia.** Las reservas históricas abiertas no son test; la cohorte externa actual sí tiene cruce limitado documentado, pero MinHash es aproximado y los prefijos acotados no garantizan ausencia global de copias/paráfrasis. El registro distingue lectura de integridad de uso predictivo; no se vuelve a sellar exposición histórica.
 5. **Atribución local.** Las diferencias por documento mezclan efecto de la regla y de la ventana de contexto (nb 20, 22).
 6. **CV de la pérdida y categorías dependen de la segmentación.** «Tipos raros» no equivale a entidades raras; H4 completa necesita detectores validados.
 7. **El salto de escala cambia varias cosas a la vez** (capacidad y cantidad de datos). Sin controles adicionales, una diferencia en ~100M no se atribuye causalmente solo al tamaño del modelo.
@@ -94,14 +101,15 @@ Pregunta: ¿controlar el uso residual de las piezas y su concentración entre fu
 | Sección del paper | Notebooks | Tablas |
 | --- | --- | --- |
 | Método y propiedades | 01–03, 09, 12, 15 | T1 |
-| Datos y protocolo | 07, 13, 16, 21–25 | — |
+| Datos y protocolo | 07, 13, 16, 21–25, 27 | — |
 | Resultados libros/noticias | 05–11, 17 | T2, T4 |
 | Resultados Dolma, H2 | 18, 22, 26 | T2 |
 | Dónde cambia (H4) | 14, 19, 20, 26 | T3 |
-| Costo | 18, 21, 23 | T5 |
+| Costo y capacidades de preparación | 18, 21, 23, 27 | T5 |
+| ByteSpan y reconstrucción de tablas | 32, 33 | T1–T5 disponibles |
 
 ## 9. Siguiente paso de redacción
 
-1. Pasar las secciones 1–3 y 7 al formato ACL de `docs/propuesta/` solo cuando el equipo acepte la estructura; este borrador no duplica la propuesta.
+1. Mantener este borrador y el índice docs/datos/current_evidence_v1.json como fuentes de escritura; no crear guías paralelas ni modificar la propuesta para simular un manuscrito final.
 2. Reemplazar cada **[PENDIENTE]** únicamente con salidas auditadas; mientras no existan, el texto debe seguir diciendo que están pendientes.
-3. Revisar las cifras de este borrador contra los notebooks citados antes de cualquier circulación externa: se tomaron de sus observaciones generales y de `docs/datos/dolma_gpu_results.json`, sin reejecutar los notebooks 06–25.
+3. Revisar las cifras contra sus recibos/notebooks antes de circulación externa. La actualización 21/11 reconstruye tablas históricas y registra preparación, sin reejecutar los notebooks 06–25 ni alterar checkpoints. Integrar resultados de #17/#18 solo tras auditoría; #40 no se cierra con esta preparación.

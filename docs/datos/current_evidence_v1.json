@@ -1,0 +1,142 @@
+{
+  "entries": [
+    {
+      "artifact_sha256": "1eca11246dab4b944252eb5116ae4f1832c185175ffe687530efc1503e9dbc8f",
+      "claim": "Corpus principal preparado y auditado internamente",
+      "condition": "7773977386 bytes train; desarrollos separados",
+      "id": "corpus-main",
+      "limitation": "No demuestra suficiencia estadística ni independencia global",
+      "source": "docs/datos/dolma_scale_main_v1_manifest.json",
+      "status": "verified"
+    },
+    {
+      "artifact_sha256": "37276f8f98a7415604863c1fd5e8c70dce3156b9d2843259bc15e83a277d90b2",
+      "claim": "Selección y catorce tokenizadores finales verificados",
+      "condition": "Orden5/alpha0.8; train32MiB/signal_dev4MiB",
+      "id": "selection-final",
+      "limitation": "Signal_dev no es H1 independiente",
+      "source": "docs/datos/tokenizers_main_v1_results.json",
+      "status": "verified"
+    },
+    {
+      "artifact_sha256": "c3ffa4d2c62f5154ecad2212c40f1508d81c1c06070026b61fcd21ed1bee7d67",
+      "claim": "Cuatro flujos completos y cómputo verificados en CPU",
+      "condition": "Una época xl/32K; desvío máximo final +0.0267724%",
+      "id": "full-streams",
+      "limitation": "No entrenamiento principal ni velocidad sostenida",
+      "source": "docs/datos/main_streams_v1_results.json",
+      "status": "verified"
+    },
+    {
+      "artifact_sha256": "55a63e76d3376c4008fbf57d242687bc8560b6ce2302040a8a7010ee836ccc7b",
+      "claim": "Cohorte externa aceptada tras cruce limitado e histórico",
+      "condition": "60762 documentos/111662507bytes/30939grupos; cero coincidencias posteriores detectadas",
+      "id": "reserve-cohort",
+      "limitation": "Texto leído para integridad; no evaluación predictiva, MinHash aproximado",
+      "source": "docs/datos/dolma_final_accepted_v1_manifest.json",
+      "status": "verified"
+    },
+    {
+      "artifact_sha256": "c266f61d647f9d2bfc2b90a3808c9e73fa3a4c88935c74c9490e95111d673324",
+      "claim": "Protocolo/configuración principal e identidades comprobados",
+      "condition": "Ocho modelos, sesiones reanudables, inferencia conservadora y márgenes del survey",
+      "id": "protocol-main-current",
+      "limitation": "Verificación del diseño, no de resultados de las ocho corridas",
+      "source": "docs/datos/main_protocol_lock_v1.json",
+      "status": "verified"
+    },
+    {
+      "artifact_sha256": "0ccaabedbe98c88ab3cd6d6d7a375a25c233d833a1fe777825dcd6a3c4d7dc0b",
+      "claim": "BLiMP oficial fijado y evaluador probado con checkpoints históricos sintéticos",
+      "condition": "67mil pares adquiridos; solo cobertura/integridad oficial",
+      "id": "blimp-preparation",
+      "limitation": "No puntuación de modelos sobre BLiMP oficial",
+      "source": "docs/datos/blimp_preparation_v1_results.json",
+      "status": "verified"
+    },
+    {
+      "artifact_sha256": "e1d0c9ec2086157423d6d8fc79b92366a64065cdc77e15d181b9039468fd1ed2",
+      "claim": "Piloto V1 no superó azar en desarrollo",
+      "condition": "300updates y tres semillas xs",
+      "id": "reversal-v1-negative",
+      "limitation": "Aparente NI por efecto piso no interpretable al fallar aprendizaje",
+      "source": "docs/datos/reversal_preparation_v1_results.json",
+      "status": "verified"
+    },
+    {
+      "artifact_sha256": "e4fceb152ea0990dee6081265a5e584fb7e749a35c3e408f026603e97f908122",
+      "claim": "Revisión única V2 supera control de azar BPE en tres semillas",
+      "condition": "Misma exposición/updates; caracteres serializados con espacios",
+      "id": "reversal-v2",
+      "limitation": "No NI demostrada; tarea restringida, no evaluación final ni xl",
+      "source": "docs/datos/reversal_preparation_v2_results.json",
+      "status": "verified"
+    },
+    {
+      "artifact_sha256": "0d985411fc299745021b0dc28e87bdfa5a97fdec2782bcf8963c87906157160c",
+      "claim": "ByteSpan16K/32K construido y determinista con exposición común",
+      "condition": "1421 documentos reversibles; compresión peor que BPE",
+      "id": "bytespan-current",
+      "limitation": "Adaptador aproximado y codificación distinta; solo intrínseco",
+      "source": "docs/datos/bytespan_main_v1_results.json",
+      "status": "verified"
+    },
+    {
+      "artifact_sha256": "de40bf7175e451296682b4c1cc26b65d9b9b873fc8e033fdacf5e203b7a4a621",
+      "claim": "Contratos y T1–T5 históricas disponibles reconstruidos",
+      "condition": "113376 filas históricas,16intrínsecas actuales; no reentrenamiento",
+      "id": "tables-available",
+      "limitation": "Main y final pendientes; T3 parcial y T4 asociación",
+      "source": "docs/datos/results_contract_v1_summary.json",
+      "status": "verified"
+    },
+    {
+      "artifact_sha256": "fcc1c1745c5183d1e869f0d78923ff39af480500adb72a918e059cf6e96bb931",
+      "claim": "Ejecutar y auditar ocho modelos principales",
+      "condition": "Issue17; no se inició GPU en este encargo",
+      "id": "main-models",
+      "limitation": "No existen resultados principales",
+      "source": "configs/scale_main_v1.json",
+      "status": "planned"
+    },
+    {
+      "artifact_sha256": "71c9913ae7e89d6ddc5f748b87a98510d7fc9b028118481b7255d5fe5609182d",
+      "claim": "Abrir una sola vez evaluación predictiva final",
+      "condition": "Issue18 después de17 y dependencias específicas",
+      "id": "final-evaluation",
+      "limitation": "No pérdidas ni ajuste en la cohorte final durante preparación",
+      "source": "configs/evaluation_main_v1.json",
+      "status": "planned"
+    },
+    {
+      "artifact_sha256": "6262f4f77330772af6eeaf701bdf9cb6dbe45d41ea1504e299b891d597c08f56",
+      "claim": "Modelos reales y muestra ciega H4 preparados en CPU",
+      "condition": "64documentos, modelos fijados y rangos funcionales",
+      "id": "h4-model-preparation",
+      "limitation": "Cero anotaciones independientes; calidad null y frecuencia full-train pendiente",
+      "source": "docs/datos/h4_real_model_preparation_v1_manifest.json",
+      "status": "verified"
+    },
+    {
+      "artifact_sha256": "6d33f6531155adca9ccf8482ee41d80491ff8e7f574841a86cf288d79a760553",
+      "claim": "Adaptadores NER/LID con comprobaciones de rangos",
+      "condition": "Issue32, fixtures y preparación de modelos en continuidad",
+      "id": "h4-quality",
+      "limitation": "Faltan anotaciones independientes y validación real; no afirmar H4 completa",
+      "source": "src/information_guided_bpe/survey/detectors.py",
+      "status": "implemented"
+    },
+    {
+      "artifact_sha256": "83174d47da91a7edc3a104605d78d9ff0808057d476db36fd3753710a153ee54",
+      "claim": "Método y evidencia actual integrados en borrador",
+      "condition": "Issue40; no manuscrito final",
+      "id": "paper-current",
+      "limitation": "Conclusiones principales dependen de17/18 y H4",
+      "source": "docs/borrador-paper.md",
+      "status": "implemented"
+    }
+  ],
+  "main_models_executed": false,
+  "predictive_test_opened": false,
+  "recorded_at": "2026-11-21"
+}
