@@ -13,6 +13,11 @@ frecuencia del criterio de "entidades poco frecuentes"). El reconocedor de
 entidades y el clasificador de idioma del survey no están disponibles aquí
 (sin dependencias externas): se enchufan como cualquier detector, funciones
 `texto -> [(inicio_byte, fin_byte)]`; ver `foreign_script` para un ejemplo mínimo.
+
+Para T3 de H4, `h4_detector_set` arma los detectores reales en el orden de
+prioridad congelado y rechaza detectores no validados; `delta_bpb_by_category`
+descompone el ΔBPB total en contribuciones por categoría que lo reconstruyen
+exactamente, y `t3_seed_summary` las resume por semilla emparejada.
 """
 
 from __future__ import annotations
@@ -111,3 +116,100 @@ def aggregate_by_category(records: dict[str, np.ndarray], labels: Sequence[np.nd
         raise AssertionError("La agregación por categoría no conserva bytes y bits")
     return {name: {"bytes": int(b), "bits": float(t), "bpb": float(t / b) if b else None}
             for name, b, t in zip(names, totals_bytes, totals_bits)}
+
+
+# ---------------------------------------------------------------------------
+# Procedimiento T3 para H4 (#32): detectores en orden congelado y ΔBPB por
+# categoría. No abre test ni ejecuta modelos; recibe registros por token ya
+# medidos sobre el split autorizado.
+# ---------------------------------------------------------------------------
+
+H4_CATEGORIES = ("numbers", "rare_entities", "foreign_language")
+_H4_ACCEPTED = "detectors_accepted_after_independent_development_validation"
+
+
+def h4_detector_set(config: dict, *, rare_entities: Detector, foreign_language: Detector,
+                    allow_unvalidated: bool = False) -> dict[str, Detector]:
+    """Detectores de H4 en el orden de prioridad de `configs/h4_models_preparation_v1.json`.
+
+    El orden decide qué categoría gana en un byte cubierto por varias (por
+    ejemplo, un número dentro de una entidad queda en `numbers`) y debe ser el
+    mismo para todos los tokenizadores. Se toma del config para no duplicarlo.
+    Fuera de fixtures (`allow_unvalidated=True`) se exige que el config declare
+    detectores aceptados tras la validación independiente de desarrollo: hoy
+    #32 no la tiene, por lo que este procedimiento no puede usarse para T3 real.
+    """
+    priority = list(config["priority"])
+    if priority[-1:] != ["other"] or sorted(priority[:-1]) != sorted(H4_CATEGORIES):
+        raise ValueError("La prioridad debe ordenar números, entidades raras e idioma y terminar en other")
+    if not allow_unvalidated and config.get("status") != _H4_ACCEPTED:
+        raise ValueError("Detectores H4 sin validación independiente aceptada: estado " + str(config.get("status")))
+    available = {"numbers": numbers, "rare_entities": rare_entities, "foreign_language": foreign_language}
+    return {name: available[name] for name in priority[:-1]}
+
+
+def delta_bpb_by_category(base: dict[str, dict], variant: dict[str, dict]) -> dict:
+    """Descomponer ΔBPB = BPB(variante) − BPB(base) en contribuciones por categoría.
+
+    `base` y `variant` son salidas de `aggregate_by_category` sobre los mismos
+    documentos y las mismas etiquetas por byte. Como las etiquetas dependen solo
+    del texto, cada categoría debe tener exactamente los mismos bytes en ambas
+    reglas; si no, se mezclaron documentos o etiquetas y se rechaza.
+
+    Con B bytes totales, la contribución de la categoría c es
+    (bits_c^var − bits_c^base) / B = (B_c / B) · ΔBPB_c, y su suma reproduce
+    el ΔBPB total exactamente. Repartir la pérdida de un token entre sus bytes
+    es una atribución proporcional, no la sorpresa observada de cada byte.
+    """
+    if list(base) != list(variant):
+        raise ValueError("Las categorías difieren entre reglas")
+    for name in base:
+        if base[name]["bytes"] != variant[name]["bytes"]:
+            raise ValueError(f"Bytes distintos en la categoría {name}: etiquetas o documentos no comunes")
+    total_bytes = sum(v["bytes"] for v in base.values())
+    if total_bytes <= 0:
+        raise ValueError("Sin bytes para comparar")
+    bits_base = sum(v["bits"] for v in base.values())
+    bits_variant = sum(v["bits"] for v in variant.values())
+    total = {"bytes": total_bytes, "bpb_base": bits_base / total_bytes,
+             "bpb_variant": bits_variant / total_bytes, "delta_bpb": (bits_variant - bits_base) / total_bytes}
+    rows = []
+    for name in base:
+        b, v, nbytes = base[name], variant[name], base[name]["bytes"]
+        rows.append({"category": name, "bytes": nbytes, "byte_share": nbytes / total_bytes,
+                     "bits_base": b["bits"], "bits_variant": v["bits"],
+                     "bpb_base": b["bpb"], "bpb_variant": v["bpb"],
+                     "delta_bpb": None if not nbytes else v["bpb"] - b["bpb"],
+                     "contribution": (v["bits"] - b["bits"]) / total_bytes})
+    reconstructed = sum(r["contribution"] for r in rows)
+    if not np.isclose(reconstructed, total["delta_bpb"], rtol=1e-9, atol=1e-12):
+        raise AssertionError("Las contribuciones por categoría no reconstruyen el ΔBPB total")
+    return {"total": total, "categories": rows, "reconstructed_delta_bpb": reconstructed}
+
+
+def t3_seed_summary(decompositions: dict[int, dict]) -> list[dict]:
+    """Promediar por semilla emparejada las descomposiciones de `delta_bpb_by_category`.
+
+    Recibe {semilla: descomposición} con las mismas categorías y bytes. Solo
+    describe la media y el rango entre semillas; la incertidumbre por grupos de
+    documentos se calcula con `bootstrap` en el análisis, no aquí. Una sola
+    semilla queda marcada como descriptiva.
+    """
+    if not decompositions:
+        raise ValueError("Sin semillas emparejadas")
+    seeds = sorted(decompositions)
+    first = decompositions[seeds[0]]["categories"]
+    names = [r["category"] for r in first]
+    out = []
+    for i, name in enumerate(names):
+        rows = [decompositions[s]["categories"][i] for s in seeds]
+        if any(r["category"] != name or r["bytes"] != first[i]["bytes"] for r in rows):
+            raise ValueError("Las semillas no comparten categorías o bytes")
+        contributions = [r["contribution"] for r in rows]
+        deltas = [r["delta_bpb"] for r in rows if r["delta_bpb"] is not None]
+        out.append({"category": name, "bytes": first[i]["bytes"], "byte_share": first[i]["byte_share"],
+                    "seeds": seeds, "delta_bpb_mean": float(np.mean(deltas)) if deltas else None,
+                    "contribution_mean": float(np.mean(contributions)),
+                    "contribution_min": float(np.min(contributions)), "contribution_max": float(np.max(contributions)),
+                    "status": "descriptive_single_seed" if len(seeds) == 1 else "paired_seeds"})
+    return out
