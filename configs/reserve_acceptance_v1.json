@@ -1,0 +1,12 @@
+{
+  "format": "reserve_acceptance_v1",
+  "min_accepted_sources": 2,
+  "min_bytes_per_accepted_source": 1048576,
+  "min_total_text_bytes": 33554432,
+  "min_total_groups": 30,
+  "reference_scope": "main train/signal_dev/model_dev plus all locally identified historical Dolma train/development files",
+  "policy": "exclude whole candidate groups with any exact/near/host hit; never modify training data",
+  "quality_metrics_used": false,
+  "selection_after_predictive_evaluation": false,
+  "rationale": "Fixed feasibility floor for a bounded final cohort, not a statistical sufficiency guarantee. Parameters fixed before acceptance; no expansion driven by predictive results."
+}

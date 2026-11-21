@@ -1,0 +1,96 @@
+{
+  "status": "prefixes_acquired_not_yet_crossed",
+  "opened_at_utc": "2026-11-21T05:48:16.256984+00:00",
+  "identity": {
+    "config": {
+      "format": "reserve_preparation_v1",
+      "authorization": "Estanislao autorizó completar #31 autónomamente el 21/11/2026; apertura limitada de integridad, coherente con autorización de Sofía registrada en #31 el 18/11",
+      "purpose": "independence_audit_only_no_predictive_metrics",
+      "url_list": "https://huggingface.co/datasets/allenai/dolma/raw/main/urls/v1_7.txt",
+      "url_list_sha256": "9fa8c2f0eb57149ff7914b35ca2ffb8da221c02786d712bcba5f6c39d294b49e",
+      "selection_seed": 20261121,
+      "sources": [
+        "wiki",
+        "pes2o",
+        "redpajama-stackexchange",
+        "wikiref_megawika"
+      ],
+      "shards_per_source": 1,
+      "compressed_prefix_bytes_per_source": 33554432,
+      "max_decompressed_bytes_per_source": 1073741824,
+      "candidate_text_bytes_per_source": 67108864,
+      "min_document_bytes": 256,
+      "max_document_bytes": 65536,
+      "near_jaccard": 0.85,
+      "max_shingles": 2048,
+      "minhash_permutations": 16,
+      "minhash_bands": 4,
+      "contamination_policy": "exclude_candidate_groups_with_exact_near_or_shared_host; never modify main corpus",
+      "sampling_scope": "fixed bounded shard prefixes; not a representative or exhaustive audit of whole reserved sources",
+      "main_manifest_sha256": "1eca11246dab4b944252eb5116ae4f1832c185175ffe687530efc1503e9dbc8f"
+    },
+    "shards": [
+      {
+        "name": "megawika_0096",
+        "url": "https://olmo-data.org/dolma-v1_7/wikiref_megawika/megawika-0096.json.gz"
+      },
+      {
+        "name": "pes2o_0000",
+        "url": "https://olmo-data.org/dolma-v1_7/pes2o/pes2o-0000.json.gz"
+      },
+      {
+        "name": "stackexchange_0001",
+        "url": "https://olmo-data.org/dolma-v1_7/redpajama-stackexchange/stackexchange-0001.json.gz"
+      },
+      {
+        "name": "wiki_0001",
+        "url": "https://olmo-data.org/dolma-v1_7/wiki/wiki-0001.json.gz"
+      }
+    ]
+  },
+  "source_files": [
+    {
+      "source": "wikiref_megawika",
+      "url": "https://olmo-data.org/dolma-v1_7/wikiref_megawika/megawika-0096.json.gz",
+      "path": "wikiref_megawika.gz.prefix",
+      "bytes": 33554432,
+      "sha256": "fe61cc9208398a45c114e215df8a49b5a77649716aa1b34523ff1f506b3c773c",
+      "etag": "\"5b81b26cc6e5e70516d584f06c17ae34-23\"",
+      "range": "bytes=0-33554431",
+      "url_list_sha256": "9fa8c2f0eb57149ff7914b35ca2ffb8da221c02786d712bcba5f6c39d294b49e"
+    },
+    {
+      "source": "pes2o",
+      "url": "https://olmo-data.org/dolma-v1_7/pes2o/pes2o-0000.json.gz",
+      "path": "pes2o.gz.prefix",
+      "bytes": 33554432,
+      "sha256": "253d7c2bd5deade0e241ef020201650769f6b45ebecd9628684eb20c4f30f628",
+      "etag": "\"94b5362e7a25b79bbc5210b896bf6d5d-509\"",
+      "range": "bytes=0-33554431",
+      "url_list_sha256": "9fa8c2f0eb57149ff7914b35ca2ffb8da221c02786d712bcba5f6c39d294b49e"
+    },
+    {
+      "source": "redpajama-stackexchange",
+      "url": "https://olmo-data.org/dolma-v1_7/redpajama-stackexchange/stackexchange-0001.json.gz",
+      "path": "redpajama-stackexchange.gz.prefix",
+      "bytes": 33554432,
+      "sha256": "416a1514b627f57abf970ce1c2a9e6d886608d6b550bc70e53a806b3878cd600",
+      "etag": "\"6cc54b413d977f0b40bd6d232a30d806-122\"",
+      "range": "bytes=0-33554431",
+      "url_list_sha256": "9fa8c2f0eb57149ff7914b35ca2ffb8da221c02786d712bcba5f6c39d294b49e"
+    },
+    {
+      "source": "wiki",
+      "url": "https://olmo-data.org/dolma-v1_7/wiki/wiki-0001.json.gz",
+      "path": "wiki.gz.prefix",
+      "bytes": 33554432,
+      "sha256": "893110d3abf6adfa0f7edc60745d1b4d358b8b48af149064bda502e1a3fab3f7",
+      "etag": "\"a760cb1c9e323645e363d78ebf9b83b7-265\"",
+      "range": "bytes=0-33554431",
+      "url_list_sha256": "9fa8c2f0eb57149ff7914b35ca2ffb8da221c02786d712bcba5f6c39d294b49e"
+    }
+  ],
+  "purpose": "independence_audit_only_no_predictive_metrics",
+  "losses_computed": false,
+  "models_evaluated": false
+}
