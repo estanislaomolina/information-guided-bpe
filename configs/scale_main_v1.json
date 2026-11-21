@@ -1,0 +1,101 @@
+{
+  "name": "scale_main_v1",
+  "kind": "main_comparison",
+  "status": "frozen",
+  "main_launch_enabled": true,
+  "requires_explicit_main_session": true,
+  "protocol_lock": "docs/datos/main_protocol_lock_v1.json",
+  "output_root": "outputs/main_streams_v1",
+  "train_path": "data/dolma_scale_main_v1/train.jsonl",
+  "dev_path": "data/dolma_scale_main_v1/model_dev.jsonl",
+  "language": "en",
+  "pretokenization": "gpt2",
+  "tokenizer_dir": "outputs/tokenizers_main_selection_v1/final",
+  "base_train_bytes": 7773977386,
+  "epochs": 1,
+  "device": "cuda",
+  "threads": 4,
+  "batch_size": 8,
+  "learning_rates": {
+    "xl": 0.0003
+  },
+  "warmup_fraction": 0.02,
+  "weight_decay": 0.1,
+  "evaluations": 2,
+  "checkpoint_seconds": 300,
+  "encode_block_tokens": 1048576,
+  "compute_comparison": {
+    "policy": "bpe_checkpoint_v1",
+    "max_relative_gap": 0.01
+  },
+  "grids": [
+    {
+      "name": "main",
+      "vocab_sizes": [
+        32768
+      ],
+      "models": [
+        "xl"
+      ],
+      "pair_vocab_with_model": false,
+      "data_multipliers": [
+        1
+      ],
+      "rules": [
+        "bpe",
+        "information"
+      ],
+      "seeds": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "name": "controls",
+      "vocab_sizes": [
+        32768
+      ],
+      "models": [
+        "xl"
+      ],
+      "pair_vocab_with_model": false,
+      "data_multipliers": [
+        1
+      ],
+      "rules": [
+        "bpe_a",
+        "dispersion"
+      ],
+      "seeds": [
+        0
+      ]
+    }
+  ],
+  "session_policy": {
+    "default_max_seconds": 3600,
+    "mandatory_total_gpu_hours_cap": null,
+    "default_workers": 1,
+    "optional_workers": 3,
+    "backup_after_each_stopped_session": true,
+    "retain_backup_generations": 2
+  },
+  "resource_policy": {
+    "min_free_bytes_before_session": 68719476736,
+    "verified_host": "labo-s004-06 RTX4090",
+    "other_hosts_require_inventory": true,
+    "scratch_persistence_assumed": false
+  },
+  "selection": {
+    "signal_order": 5,
+    "alpha": 0.8,
+    "train_bytes": 33553352,
+    "signal_dev_bytes": 4193602,
+    "evidence": "docs/datos/tokenizers_main_v1_results.json"
+  },
+  "test_policy": {
+    "cohort_manifest": "docs/datos/dolma_final_accepted_v1_manifest.json",
+    "predictive_opening": "#18 after #17 and frozen evaluation dependencies",
+    "training_runner_must_not_read_final_test": true
+  }
+}
