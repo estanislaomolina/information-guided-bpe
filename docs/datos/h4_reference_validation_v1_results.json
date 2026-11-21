@@ -1,0 +1,385 @@
+{
+  "format": "h4_reference_validation_v1",
+  "status": "external_development_evaluated",
+  "config": {
+    "version": 1,
+    "status": "fixed_before_reference_scoring",
+    "purpose": "external_detector_development_validation_not_main_LM_test",
+    "wnut": {
+      "repository": "leondz/emerging_entities_17",
+      "revision": "e52a2d2a71ac1a051ca2d532eef28653c5c02603",
+      "file": "emerging.dev.conll",
+      "license": "CC-BY-4.0",
+      "split": "development",
+      "representation": "tokens joined by one ASCII space; BIO spans mapped to corresponding character/UTF8 offsets",
+      "spacy_shared_labels": [
+        "PERSON",
+        "ORG",
+        "GPE",
+        "LOC",
+        "FAC",
+        "PRODUCT",
+        "WORK_OF_ART"
+      ],
+      "gold_labels": [
+        "person",
+        "location",
+        "group",
+        "creative-work",
+        "corporation",
+        "product"
+      ],
+      "comparison": "binary entity span detection within shared taxonomy; report byte and exact-span metrics"
+    },
+    "flores": {
+      "repository": "facebook/flores",
+      "revision": "71abf77d8b7beb5cfef59898d6b24d92ab7654fc",
+      "license": "CC-BY-SA-4.0",
+      "split": "dev",
+      "languages": {
+        "eng_Latn": "en",
+        "spa_Latn": "es",
+        "fra_Latn": "fr",
+        "deu_Latn": "de",
+        "rus_Cyrl": "ru",
+        "arb_Arab": "ar",
+        "zho_Hans": "zh"
+      },
+      "max_sentences_per_language": 997,
+      "unit": "independent monolingual sentence; no claim of intra-sentence switch detection",
+      "archive_url": "https://dl.fbaipublicfiles.com/nllb/flores200_dataset.tar.gz",
+      "archive_sha256": "b8b0b76783024b85797e5cc75064eb83fc5288b41e9654dabc7be6ae944011f6",
+      "acquisition_note": "HF parquet endpoint returned401; used public original archive linked by official FLORES documentation. Same fixed dev languages/997rows; no devtest extracted or scored."
+    },
+    "quality_floor": {
+      "min_byte_precision": 0.8,
+      "min_byte_recall": 0.8,
+      "min_gold_bytes": 1000,
+      "fixed_before_scoring": true
+    },
+    "detector_config": "configs/h4_models_preparation_v1.json",
+    "limitations": [
+      "Different domain from Dolma; does not replace in-domain annotated sample",
+      "Reference development labels independent of detector outputs; no main LM evaluated",
+      "Seven languages not all75; monolingual sentences not mixed short spans",
+      "Shared NER taxonomy excludes labels unannotated by WNUT; not validation of all H4 labels"
+    ],
+    "main_test_predictively_opened": false
+  },
+  "source_manifest_sha256": "d5f22298a8115da3360edfbceffdd639caef3da88f817496915a14e2f5629f7d",
+  "NER": {
+    "byte_metrics": {
+      "tp_bytes": 3479,
+      "fp_bytes": 1304,
+      "fn_bytes": 3389,
+      "precision": 0.7273677608195693,
+      "recall": 0.5065521258008153,
+      "f1": 0.5972019569135697,
+      "gold_bytes": 6868,
+      "predicted_bytes": 4783,
+      "documents": 1009
+    },
+    "exact_span_counts": {
+      "tp": 367,
+      "fp": 277,
+      "fn": 469
+    },
+    "exact_span_precision": 0.5698757763975155,
+    "exact_span_recall": 0.43899521531100477,
+    "gold_entity_types": {
+      "location": 74,
+      "creative-work": 105,
+      "person": 470,
+      "product": 114,
+      "group": 39,
+      "corporation": 34
+    },
+    "passes_predeclared_byte_floor": false,
+    "global_detector_labels_not_covered_by_shared_taxonomy": [
+      "EVENT",
+      "LANGUAGE",
+      "LAW",
+      "NORP"
+    ]
+  },
+  "LID": {
+    "foreign_byte_metrics": {
+      "tp_bytes": 1014798,
+      "fp_bytes": 1098,
+      "fn_bytes": 10991,
+      "precision": 0.9989191807035366,
+      "recall": 0.9892853208603328,
+      "f1": 0.9940789103118258,
+      "gold_bytes": 1025789,
+      "predicted_bytes": 1015896,
+      "documents": 6979
+    },
+    "per_language": {
+      "en": {
+        "sentences": 997,
+        "accepted": 982,
+        "correct_accepted": 972,
+        "correct_raw": 980,
+        "short_abstentions": 0,
+        "coverage": 0.9849548645937813,
+        "raw_accuracy": 0.9829488465396189,
+        "accepted_accuracy": 0.9898167006109979
+      },
+      "es": {
+        "sentences": 997,
+        "accepted": 988,
+        "correct_accepted": 975,
+        "correct_raw": 981,
+        "short_abstentions": 0,
+        "coverage": 0.9909729187562688,
+        "raw_accuracy": 0.9839518555667001,
+        "accepted_accuracy": 0.9868421052631579
+      },
+      "fr": {
+        "sentences": 997,
+        "accepted": 993,
+        "correct_accepted": 988,
+        "correct_raw": 991,
+        "short_abstentions": 0,
+        "coverage": 0.995987963891675,
+        "raw_accuracy": 0.9939819458375125,
+        "accepted_accuracy": 0.9949647532729103
+      },
+      "de": {
+        "sentences": 997,
+        "accepted": 995,
+        "correct_accepted": 992,
+        "correct_raw": 993,
+        "short_abstentions": 0,
+        "coverage": 0.9979939819458375,
+        "raw_accuracy": 0.995987963891675,
+        "accepted_accuracy": 0.9969849246231156
+      },
+      "ru": {
+        "sentences": 997,
+        "accepted": 994,
+        "correct_accepted": 991,
+        "correct_raw": 991,
+        "short_abstentions": 0,
+        "coverage": 0.9969909729187563,
+        "raw_accuracy": 0.9939819458375125,
+        "accepted_accuracy": 0.9969818913480886
+      },
+      "ar": {
+        "sentences": 997,
+        "accepted": 997,
+        "correct_accepted": 997,
+        "correct_raw": 997,
+        "short_abstentions": 0,
+        "coverage": 1.0,
+        "raw_accuracy": 1.0,
+        "accepted_accuracy": 1.0
+      },
+      "zh": {
+        "sentences": 997,
+        "accepted": 920,
+        "correct_accepted": 920,
+        "correct_raw": 997,
+        "short_abstentions": 77,
+        "coverage": 0.9227683049147443,
+        "raw_accuracy": 1.0,
+        "accepted_accuracy": 1.0
+      }
+    },
+    "confusion": [
+      {
+        "gold": "ar",
+        "predicted": "ar",
+        "count": 997
+      },
+      {
+        "gold": "de",
+        "predicted": "abstain",
+        "count": 2
+      },
+      {
+        "gold": "de",
+        "predicted": "de",
+        "count": 992
+      },
+      {
+        "gold": "de",
+        "predicted": "la",
+        "count": 2
+      },
+      {
+        "gold": "de",
+        "predicted": "sn",
+        "count": 1
+      },
+      {
+        "gold": "en",
+        "predicted": "abstain",
+        "count": 15
+      },
+      {
+        "gold": "en",
+        "predicted": "cy",
+        "count": 2
+      },
+      {
+        "gold": "en",
+        "predicted": "en",
+        "count": 972
+      },
+      {
+        "gold": "en",
+        "predicted": "it",
+        "count": 1
+      },
+      {
+        "gold": "en",
+        "predicted": "la",
+        "count": 3
+      },
+      {
+        "gold": "en",
+        "predicted": "lg",
+        "count": 1
+      },
+      {
+        "gold": "en",
+        "predicted": "nl",
+        "count": 1
+      },
+      {
+        "gold": "en",
+        "predicted": "tl",
+        "count": 2
+      },
+      {
+        "gold": "es",
+        "predicted": "abstain",
+        "count": 9
+      },
+      {
+        "gold": "es",
+        "predicted": "es",
+        "count": 975
+      },
+      {
+        "gold": "es",
+        "predicted": "id",
+        "count": 1
+      },
+      {
+        "gold": "es",
+        "predicted": "it",
+        "count": 1
+      },
+      {
+        "gold": "es",
+        "predicted": "la",
+        "count": 6
+      },
+      {
+        "gold": "es",
+        "predicted": "lt",
+        "count": 1
+      },
+      {
+        "gold": "es",
+        "predicted": "nn",
+        "count": 1
+      },
+      {
+        "gold": "es",
+        "predicted": "pt",
+        "count": 3
+      },
+      {
+        "gold": "fr",
+        "predicted": "abstain",
+        "count": 4
+      },
+      {
+        "gold": "fr",
+        "predicted": "fr",
+        "count": 988
+      },
+      {
+        "gold": "fr",
+        "predicted": "it",
+        "count": 2
+      },
+      {
+        "gold": "fr",
+        "predicted": "la",
+        "count": 2
+      },
+      {
+        "gold": "fr",
+        "predicted": "nl",
+        "count": 1
+      },
+      {
+        "gold": "ru",
+        "predicted": "abstain",
+        "count": 3
+      },
+      {
+        "gold": "ru",
+        "predicted": "mk",
+        "count": 1
+      },
+      {
+        "gold": "ru",
+        "predicted": "ru",
+        "count": 991
+      },
+      {
+        "gold": "ru",
+        "predicted": "sr",
+        "count": 1
+      },
+      {
+        "gold": "ru",
+        "predicted": "uk",
+        "count": 1
+      },
+      {
+        "gold": "zh",
+        "predicted": "abstain",
+        "count": 77
+      },
+      {
+        "gold": "zh",
+        "predicted": "zh",
+        "count": 920
+      }
+    ],
+    "foreign_vs_english_counts": {
+      "tn": 987,
+      "fp": 10,
+      "tp": 5887,
+      "fn": 95
+    },
+    "foreign_precision": 0.9983042224860098,
+    "foreign_recall": 0.9841190237378803,
+    "scope": "monolingual sentences only, not mixed spans or all75languages"
+  },
+  "ner_seconds": 5.64593684799911,
+  "lid_seconds": 22.841892614000244,
+  "seconds": 28.48783444298897,
+  "peak_rss_bytes": 367398912,
+  "in_domain_independent_annotated_documents": 0,
+  "full_train_entity_frequency_completed": false,
+  "detector_accepted_for_final_H4": false,
+  "predictive_main_test_opened": false,
+  "gpu_used": false,
+  "interpretation": "External gold validation only; retain failed floors and all limitations. No model/threshold tuning from this report.",
+  "source_sha256": {
+    "src/information_guided_bpe/survey/h4_reference_validation.py": "453e00027c0e19d9b3358cbc0d77ab29b7db07c2f7dba2a76ba2c4c3d3ec50a6",
+    "src/information_guided_bpe/survey/detectors.py": "6d33f6531155adca9ccf8482ee41d80491ff8e7f574841a86cf288d79a760553"
+  },
+  "previous_attempt": {
+    "seconds": 3.7972366150061134,
+    "sha256": "4067ba1538f3e7b81129394fbece16e710d176126035a2597a7f0dcb4eb803ef",
+    "scope": "Initial classifier-only LID report; final report also evaluates actual foreign-language spans. Same inputs/models/thresholds."
+  }
+}

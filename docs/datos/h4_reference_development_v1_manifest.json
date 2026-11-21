@@ -1,0 +1,140 @@
+{
+  "format": "h4_reference_development_v1",
+  "config": {
+    "version": 1,
+    "status": "fixed_before_reference_scoring",
+    "purpose": "external_detector_development_validation_not_main_LM_test",
+    "wnut": {
+      "repository": "leondz/emerging_entities_17",
+      "revision": "e52a2d2a71ac1a051ca2d532eef28653c5c02603",
+      "file": "emerging.dev.conll",
+      "license": "CC-BY-4.0",
+      "split": "development",
+      "representation": "tokens joined by one ASCII space; BIO spans mapped to corresponding character/UTF8 offsets",
+      "spacy_shared_labels": [
+        "PERSON",
+        "ORG",
+        "GPE",
+        "LOC",
+        "FAC",
+        "PRODUCT",
+        "WORK_OF_ART"
+      ],
+      "gold_labels": [
+        "person",
+        "location",
+        "group",
+        "creative-work",
+        "corporation",
+        "product"
+      ],
+      "comparison": "binary entity span detection within shared taxonomy; report byte and exact-span metrics"
+    },
+    "flores": {
+      "repository": "facebook/flores",
+      "revision": "71abf77d8b7beb5cfef59898d6b24d92ab7654fc",
+      "license": "CC-BY-SA-4.0",
+      "split": "dev",
+      "languages": {
+        "eng_Latn": "en",
+        "spa_Latn": "es",
+        "fra_Latn": "fr",
+        "deu_Latn": "de",
+        "rus_Cyrl": "ru",
+        "arb_Arab": "ar",
+        "zho_Hans": "zh"
+      },
+      "max_sentences_per_language": 997,
+      "unit": "independent monolingual sentence; no claim of intra-sentence switch detection",
+      "archive_url": "https://dl.fbaipublicfiles.com/nllb/flores200_dataset.tar.gz",
+      "archive_sha256": "b8b0b76783024b85797e5cc75064eb83fc5288b41e9654dabc7be6ae944011f6",
+      "acquisition_note": "HF parquet endpoint returned401; used public original archive linked by official FLORES documentation. Same fixed dev languages/997rows; no devtest extracted or scored."
+    },
+    "quality_floor": {
+      "min_byte_precision": 0.8,
+      "min_byte_recall": 0.8,
+      "min_gold_bytes": 1000,
+      "fixed_before_scoring": true
+    },
+    "detector_config": "configs/h4_models_preparation_v1.json",
+    "limitations": [
+      "Different domain from Dolma; does not replace in-domain annotated sample",
+      "Reference development labels independent of detector outputs; no main LM evaluated",
+      "Seven languages not all75; monolingual sentences not mixed short spans",
+      "Shared NER taxonomy excludes labels unannotated by WNUT; not validation of all H4 labels"
+    ],
+    "main_test_predictively_opened": false
+  },
+  "files": [
+    {
+      "file": "flores_dev_eng_Latn.txt",
+      "archive_member": "./flores200_dataset/dev/eng_Latn.dev",
+      "bytes": 126287,
+      "sha256": "51a25f527fd81f428b6933d85a2f5e5544af92aa82042c7fbf0c4120327fba0a"
+    },
+    {
+      "file": "flores_dev_spa_Latn.txt",
+      "archive_member": "./flores200_dataset/dev/spa_Latn.dev",
+      "bytes": 153121,
+      "sha256": "9a99ddc459542da2d980b21cc049e799172545938cb02a5e7c92ebd8234b2121"
+    },
+    {
+      "file": "flores_dev_fra_Latn.txt",
+      "archive_member": "./flores200_dataset/dev/fra_Latn.dev",
+      "bytes": 155574,
+      "sha256": "7c1e1043b9d8cc6cb6fd4388ce068060f36518fd3597357a381cfdbe8ce5ab00"
+    },
+    {
+      "file": "flores_dev_deu_Latn.txt",
+      "archive_member": "./flores200_dataset/dev/deu_Latn.dev",
+      "bytes": 149933,
+      "sha256": "12fac774c6f79d966774a1829648a6e107700662e9e7b9e31ad08541382b97aa"
+    },
+    {
+      "file": "flores_dev_rus_Cyrl.txt",
+      "archive_member": "./flores200_dataset/dev/rus_Cyrl.dev",
+      "bytes": 253295,
+      "sha256": "3cad8426c208a2d5f5ccb1bbf5b5284129ffc30636cff4f4421f5f6f31d891a5"
+    },
+    {
+      "file": "flores_dev_arb_Arab.txt",
+      "archive_member": "./flores200_dataset/dev/arb_Arab.dev",
+      "bytes": 201592,
+      "sha256": "abf6f8ae0a4a93e0a6855b9a42bc5a772fa0c72d11baaa0ff1c8650bea42fd6c"
+    },
+    {
+      "file": "flores_dev_zho_Hans.txt",
+      "archive_member": "./flores200_dataset/dev/zho_Hans.dev",
+      "bytes": 118256,
+      "sha256": "ae677073476a27d6d11db642df5c18b86ca5dfcbbeefeba7d99ec93b7f5bd177"
+    },
+    {
+      "file": "wnut_dev.conll",
+      "bytes": 114749,
+      "sha256": "e053b752b8155113ca66e7db08af5f2f5f43ab993694e4774f1ec5bad42312d8"
+    },
+    {
+      "file": "WNUT_README.md",
+      "bytes": 2341,
+      "sha256": "7dba67f5d6f7789af3b36af9cbea54b73705f86df100002ae202a9c2f5750157"
+    },
+    {
+      "file": "FLORES_README.md",
+      "bytes": 431345,
+      "sha256": "614d257b248eef811a752106e228a154cb863be6caa3a24cf89248032b9f7246"
+    },
+    {
+      "file": "flores200_dataset.tar.gz",
+      "bytes": 25585843,
+      "sha256": "b8b0b76783024b85797e5cc75064eb83fc5288b41e9654dabc7be6ae944011f6"
+    },
+    {
+      "file": "flores_dev.jsonl",
+      "bytes": 1521132,
+      "sha256": "7266f30067eec81b789748b3f72ea07a0857f6f1db0861fe7f118268e824c2bf"
+    }
+  ],
+  "acquisition_only": true,
+  "models_evaluated": false,
+  "main_test_predictively_opened": false
+}
