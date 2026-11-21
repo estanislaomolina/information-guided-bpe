@@ -37,8 +37,9 @@ def backup(source:Path,destination:Path,*,config_path:Path|None=None,retain_gene
     if not cells:raise ValueError('No hay celdas con estado o resultado para respaldar')
     destination.mkdir(parents=True,exist_ok=True)
     latest=destination/'latest.json'
+    previous={}
     if latest.exists():
-        old=json.loads(latest.read_text())
+        old=json.loads(latest.read_text());previous=old
         if old.get('format')!=FORMAT or old.get('source')!=str(source):
             raise ValueError('Destino pertenece a otro contrato/origen')
     staging=Path(tempfile.mkdtemp(prefix='.backup_part_',dir=destination));entries=[]
@@ -65,7 +66,8 @@ def backup(source:Path,destination:Path,*,config_path:Path|None=None,retain_gene
             entries.append(dict(path='run_config.json',bytes=target.stat().st_size,sha256=file_sha256(target)))
         name='generation_'+datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')+'_'+uuid.uuid4().hex[:8]
         manifest=dict(format=FORMAT,created_at_utc=datetime.now(timezone.utc).isoformat(),source=str(source),
-                      generation=name,cells=len(cells),files=entries,restore='Copy generation files to a fresh run root; rebuild streams from pinned inputs if absent')
+                      generation=name,retained_generations=[name,*previous.get('retained_generations',[previous['generation']] if previous else [])][:retain_generations],
+                      cells=len(cells),files=entries,restore='Copy generation files to a fresh run root; rebuild streams from pinned inputs if absent')
         (staging/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n')
         staging.rename(destination/name)
         part=destination/'latest.json.part';part.write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n');part.replace(latest)
@@ -74,7 +76,11 @@ def backup(source:Path,destination:Path,*,config_path:Path|None=None,retain_gene
             if folder.is_symlink() or not (folder/'manifest.json').is_file():continue
             old=json.loads((folder/'manifest.json').read_text())
             if old.get('format')==FORMAT and old.get('source')==str(source):owned.append(folder)
-        for folder in sorted(owned)[:-retain_generations]:shutil.rmtree(folder)
+        # Orden de publicación, no orden lexicográfico de UUID/fecha.
+        # La generación recién confirmada nunca se elimina por empates de reloj.
+        retained=set(manifest['retained_generations'])
+        for folder in owned:
+            if folder.name not in retained:shutil.rmtree(folder)
         return manifest
     except BaseException:
         if staging.exists():shutil.rmtree(staging)
