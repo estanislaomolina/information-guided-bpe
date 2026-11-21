@@ -75,6 +75,43 @@ def make_task(seed: int, n_train: int, n_test: int, *, alphabet: str = DEFAULT_A
     return {"spec": spec, "train": strings[:n_train], "test": strings[n_train:]}
 
 
+def make_grouped_task(seed: int, n_train: int, n_dev: int, n_test: int, *,
+                      alphabet: str = "abcd", min_len: int = 3, max_len: int = 6) -> dict:
+    """Partir familias s/reverso(s) antes de separar ajuste/dev/test.
+
+    Conserva `make_task` para reproducir resultados históricos. Esta variante
+    evita que una cadena y su reverso caigan en particiones distintas. Muestrea
+    largos/caracteres uniformes y rechaza familias repetidas; la distribución
+    final queda condicionada a esa unicidad, que se registra en el contrato.
+    """
+    if (len(set(alphabet)) != len(alphabet) or len(alphabet) < 2
+            or SEPARATOR in alphabet or TERMINATOR in alphabet
+            or not 1 <= min_len <= max_len or min(n_train, n_dev, n_test) < 1):
+        raise ValueError("Alfabeto, largos y tamaños de partición válidos")
+    k = len(alphabet)
+    space = sum(k ** n for n in range(min_len, max_len + 1))
+    palindromes = sum(k ** ((n + 1) // 2) for n in range(min_len, max_len + 1))
+    capacity = (space + palindromes) // 2
+    total = n_train + n_dev + n_test
+    if total > capacity * 0.8:
+        raise ValueError("Demasiadas familias para el dominio; conservar margen de muestreo")
+    rng = np.random.default_rng(seed)
+    chosen, families = [], set()
+    while len(chosen) < total:
+        length = int(rng.integers(min_len, max_len + 1))
+        text = "".join(rng.choice(list(alphabet), size=length))
+        key = min(text, text[::-1])
+        if key in families:
+            continue
+        families.add(key);chosen.append(text)
+    return {"spec": {"seed": seed, "n_train": n_train, "n_dev": n_dev, "n_test": n_test,
+                     "alphabet": alphabet, "min_len": min_len, "max_len": max_len,
+                     "unit": "Unicode codepoint", "family": "min(s, reverse(s))",
+                     "sampling": "uniform length/characters conditioned on unique reversal family"},
+            "train": chosen[:n_train], "dev": chosen[n_train:n_train + n_dev],
+            "test": chosen[n_train + n_dev:]}
+
+
 def task_sha256(task: dict) -> str:
     return hashlib.sha256(json.dumps(task, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
 
@@ -168,7 +205,7 @@ def finetune(model, tokenizer, pairs: Sequence[tuple[str, str]], *, steps: int, 
             ids, start = encoded[i]
             x[row, :len(ids)] = torch.tensor(ids)
             target[row, start - 1:len(ids) - 1] = torch.tensor(ids[start:])
-        logits = model(x.to(device))[:, :-1].float()
+        logits = model(x[:, :-1].to(device)).float()
         loss = F.cross_entropy(logits.flatten(0, 1), target.flatten().to(device), ignore_index=-100)
         optimizer.zero_grad(set_to_none=True)
         loss.backward()

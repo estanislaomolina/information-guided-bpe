@@ -1,0 +1,15 @@
+{
+  "version":1,
+  "status":"dataset_and_procedure_frozen_evaluation_pending",
+  "implementation":"survey.blimp",
+  "dataset":{"root":"data/blimp_v1/data","manifest":"data/blimp_v1/manifest.json","repository":"https://github.com/alexwarstadt/blimp","revision":"3e56b06fcabca9b30822fc66435fca6b1aa40bb1","archive_sha256":"172a1a714d72e72a89e8384dd531483f3d0f8a9aee3d33dccaf7992d8cecbb73","license":"CC-BY-4.0","pairs":67000,"paradigms":67},
+  "development":"synthetic fixtures and historical model smoke only",
+  "official_pairs_predictively_evaluated":false,
+  "loader_options":{"allow_identical":true},
+  "identical_pair_policy":"preserve all seven upstream cases; force tie0.5 independently of batch numerical noise",
+  "scoring":{"bos":true,"eos":false,"context_tokens":512,"primary":"sum negative log2 probability over all sentence tokens","normalization":"none for primary accuracy; bits/byte only sensitivity","tie_credit":0.5,"chance_random_choice":0.5,"token_count_control":"separate length prior baseline, not random chance"},
+  "context_exclusion":"same pair mask for both tokenizers: exclude pair if either sentence exceeds512 in either tokenizer, fixed before model evaluation",
+  "inference":{"paired_seeds":[0,1,2],"clusters":"UID paradigm","replicates":10000,"confidence":0.95,"margin_pp":-2,"decision":"lower bound of union of crossed seed/paradigm bootstrap and paired-seed t interval > -2"},
+  "report":["accuracy_per_seed","accuracy_per_paradigm","macro_paradigm_accuracy","ties","length_prior_control","CPU_GPU_seconds","tokens","parameters","confidence_interval"],
+  "evaluation_dependency":"#17 checkpoints and #18 final opening; preparation does not claim no-inferiority"
+}

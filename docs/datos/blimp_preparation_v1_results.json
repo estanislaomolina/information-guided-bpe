@@ -1,0 +1,251 @@
+{
+  "status": "functional_smoke_verified",
+  "scope": "Historical xs models and synthetic pairs, not final BLiMP evaluation",
+  "rows": [
+    {
+      "rule": "bpe",
+      "seed": 0,
+      "checkpoint_sha256": "2a7c356de181f8e07f619d8487d0771887641c471a33d78122528fcfddb6b604",
+      "summary": {
+        "pairs": 10,
+        "accuracy": 0.5,
+        "accuracy_per_byte": 0.5,
+        "tie_fraction": 0.0,
+        "paradigm_accuracy": {
+          "synthetic_plural": 1.0,
+          "synthetic_singular": 0.0
+        },
+        "paradigm_macro_accuracy": 0.5,
+        "chance": 0.5,
+        "length_bias": 0.0
+      },
+      "correct": [
+        0.0,
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0
+      ],
+      "seconds": 0.04416796000441536,
+      "device": "cpu"
+    },
+    {
+      "rule": "bpe",
+      "seed": 1,
+      "checkpoint_sha256": "6ca961fd8afa29f72780828bb7448fd6d41c3b27491088f4fe2ffaccb93dd46f",
+      "summary": {
+        "pairs": 10,
+        "accuracy": 0.9,
+        "accuracy_per_byte": 0.5,
+        "tie_fraction": 0.0,
+        "paradigm_accuracy": {
+          "synthetic_plural": 0.8,
+          "synthetic_singular": 1.0
+        },
+        "paradigm_macro_accuracy": 0.9,
+        "chance": 0.5,
+        "length_bias": 0.0
+      },
+      "correct": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        0.0
+      ],
+      "seconds": 0.034625635991687886,
+      "device": "cpu"
+    },
+    {
+      "rule": "bpe",
+      "seed": 2,
+      "checkpoint_sha256": "1cc4aa95a34a486b5fb1d980cf44c91be738ed61b4e6857c23f10e2ee388769a",
+      "summary": {
+        "pairs": 10,
+        "accuracy": 0.5,
+        "accuracy_per_byte": 0.5,
+        "tie_fraction": 0.0,
+        "paradigm_accuracy": {
+          "synthetic_plural": 1.0,
+          "synthetic_singular": 0.0
+        },
+        "paradigm_macro_accuracy": 0.5,
+        "chance": 0.5,
+        "length_bias": 0.0
+      },
+      "correct": [
+        0.0,
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0
+      ],
+      "seconds": 0.035868962993845344,
+      "device": "cpu"
+    },
+    {
+      "rule": "information",
+      "seed": 0,
+      "checkpoint_sha256": "4d1f4ca3f23a0c6ed73e58f048225ab3a08b275fabce7a4148c863f4f7ad7973",
+      "summary": {
+        "pairs": 10,
+        "accuracy": 0.5,
+        "accuracy_per_byte": 0.5,
+        "tie_fraction": 0.0,
+        "paradigm_accuracy": {
+          "synthetic_plural": 1.0,
+          "synthetic_singular": 0.0
+        },
+        "paradigm_macro_accuracy": 0.5,
+        "chance": 0.5,
+        "length_bias": 0.0
+      },
+      "correct": [
+        0.0,
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0
+      ],
+      "seconds": 0.03765129900421016,
+      "device": "cpu"
+    },
+    {
+      "rule": "information",
+      "seed": 1,
+      "checkpoint_sha256": "2799edb6e2971f8707ffcef5e7a2c5f534b713ace62310796bcbde3fa0f2e5df",
+      "summary": {
+        "pairs": 10,
+        "accuracy": 0.7,
+        "accuracy_per_byte": 0.5,
+        "tie_fraction": 0.0,
+        "paradigm_accuracy": {
+          "synthetic_plural": 0.4,
+          "synthetic_singular": 1.0
+        },
+        "paradigm_macro_accuracy": 0.7,
+        "chance": 0.5,
+        "length_bias": 0.0
+      },
+      "correct": [
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        0.0
+      ],
+      "seconds": 0.0366021899972111,
+      "device": "cpu"
+    },
+    {
+      "rule": "information",
+      "seed": 2,
+      "checkpoint_sha256": "f1f413551016447cc234e5e09d848980ff4ebd9b21ada873ebefc8034b7ec90c",
+      "summary": {
+        "pairs": 10,
+        "accuracy": 0.5,
+        "accuracy_per_byte": 0.6,
+        "tie_fraction": 0.0,
+        "paradigm_accuracy": {
+          "synthetic_plural": 1.0,
+          "synthetic_singular": 0.0
+        },
+        "paradigm_macro_accuracy": 0.5,
+        "chance": 0.5,
+        "length_bias": 0.0
+      },
+      "correct": [
+        0.0,
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0
+      ],
+      "seconds": 0.03454568699817173,
+      "device": "cpu"
+    }
+  ],
+  "official_benchmark_scored": false,
+  "main_models_evaluated": false,
+  "gpu_used": false,
+  "margin_pp": -2,
+  "smoke_comparison_not_final": {
+    "mean_diff_pp": -6.666666666666667,
+    "per_seed_diff_pp": [
+      0.0,
+      -20.0,
+      0.0
+    ],
+    "variant_accuracy": 0.5666666666666667,
+    "baseline_accuracy": 0.6333333333333333,
+    "lower": -26.666666666666668,
+    "upper": 0.0,
+    "confidence": 0.95,
+    "replicates": 1000,
+    "seed": 0,
+    "n_seeds": 3,
+    "n_items": 10,
+    "n_clusters": 2,
+    "margin_pp": -2,
+    "warnings": [
+      "Solo 3 semilla(s): el remuestreo de semillas es burdo; mirar per_seed_diff_pp y seed_t.",
+      "Solo 2 conglomerado(s): el percentil del bootstrap es inestable.",
+      "No inferior no significa equivalente; el margen es una decisión del protocolo."
+    ],
+    "seed_t": {
+      "mean": -6.666666666666667,
+      "lower": -35.35333333333333,
+      "upper": 22.02,
+      "seeds": 3,
+      "wins": 3
+    },
+    "conservative": {
+      "lower": -35.35333333333333,
+      "upper": 22.02,
+      "noninferior": false
+    },
+    "noninferior": false,
+    "noninferior_bootstrap": false
+  },
+  "official_context_coverage": {
+    "bpe": {
+      "max_sentence_tokens": 32,
+      "sentences": 134000
+    },
+    "information": {
+      "max_sentence_tokens": 32,
+      "sentences": 134000
+    }
+  },
+  "official_pairs_excluded_by_context": 0
+}
