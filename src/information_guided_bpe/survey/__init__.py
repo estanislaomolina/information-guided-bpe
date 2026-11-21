@@ -14,6 +14,9 @@ hay aquí modifica esos módulos ni cambia sus resultados.
   aleatoria, dispersión, cohesión) para llegar a 16K/32K.
 - `reference`: referencias lentas para verificar el motor.
 - `token_losses`, `categories`: pérdida por token con rango de bytes y BPB por categoría.
+- `detectors`: detectores de entidades poco frecuentes e idioma para H4 completa (reconocedor y clasificador inyectados).
+- `h2`: razón de CV de la pérdida por token (hipótesis 2) con bootstrap por documentos e IC t entre semillas.
+- `noinferioridad`, `blimp`, `reversal`: capacidades del survey (BLiMP y reversión de cadenas) con decisión de no inferioridad; `reserve_overlap`: cruce de copias con reservas, sin pérdidas.
 - `io`: lectura de documentos.
 - `tidy`: archivo de resultados "una fila por modelo x split x grupo x metrica", con validacion.
 - `ledger`: registro de particiones quemadas (que grupos ya se usaron y para que).
