@@ -118,6 +118,24 @@
       "status": "verified"
     },
     {
+      "artifact_sha256": "7af0dd332ed5fe065fe7c8eabb55187f66ce017a450e3a454fab124f396bc528",
+      "claim": "Calidad externa medida con gold humano, incluido fallo NER",
+      "condition": "WNUT1009ejemplos y FLORES6979oraciones/7idiomas",
+      "id": "h4-external-quality",
+      "limitation": "NER no pasa piso; no sustituye validación in-domain de Dolma",
+      "source": "docs/datos/h4_reference_validation_v1_results.json",
+      "status": "verified"
+    },
+    {
+      "artifact_sha256": "980f2545f278864956d7bc3518f65bc70b1701995c53528cc00342d0f7c35aa4",
+      "claim": "Conteo NER reanudable detenido tras evidencia de calidad insuficiente",
+      "condition": "56320documentos/164229138bytes; DB íntegra y proceso terminado",
+      "id": "h4-frequency-partial",
+      "limitation": "No conteo completo ni frecuencia aceptada; no reanudar sin decidir detector",
+      "source": "docs/datos/h4_entity_frequency_partial_v1.json",
+      "status": "executed"
+    },
+    {
       "artifact_sha256": "6d33f6531155adca9ccf8482ee41d80491ff8e7f574841a86cf288d79a760553",
       "claim": "Adaptadores NER/LID con comprobaciones de rangos",
       "condition": "Issue32, fixtures y preparación de modelos en continuidad",
@@ -127,7 +145,7 @@
       "status": "implemented"
     },
     {
-      "artifact_sha256": "83174d47da91a7edc3a104605d78d9ff0808057d476db36fd3753710a153ee54",
+      "artifact_sha256": "046bdcea78db82ace0def459d62b5533a40da04c5f1f4f101fcdc00867916aac",
       "claim": "Método y evidencia actual integrados en borrador",
       "condition": "Issue40; no manuscrito final",
       "id": "paper-current",

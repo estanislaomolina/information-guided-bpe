@@ -69,6 +69,8 @@ Reversión V1 no aprendió la tarea (BPE 0/2/0% de exactitud dev). Una única re
 
 La reconstrucción de contratos/tablas produjo 113.376 filas históricas y 16 filas intrínsecas actuales, sin reentrenar (notebook 33 §3; docs/datos/results_contract_v1_summary.json). T4 ahora separa experimento, idioma, arquitectura, presupuesto de datos y política. La asociación entre CV de pérdida y BPB en el régimen xs/8 MiB es débil (Spearman 0,1030 en 10 puntos descriptivos); variar vocabulario altera parámetros embebidos, y no identifica un mecanismo causal. H2 agregada tiene incertidumbre entre semillas; sin momentos por grupos no incluye ese nivel de variación.
 
+**Validación externa de detectores H4 (continuación del 21/11).** Con gold humano de desarrollo WNUT-17 (1.009 ejemplos), NER obtiene precisión/recall por byte 0,727368/0,506552 y F1 0,597202: no supera el piso operativo predeclarado de 0,8/0,8. En FLORES-200 dev (6.979 oraciones, siete idiomas), el detector de rangos de idioma obtiene 0,998919/0,989285 y F1 0,994079; hay 77 abstenciones cortas en chino. Estos resultados externos no validan todas las etiquetas ni los fragmentos mixtos de Dolma. No se ajustaron umbrales para aprobar. Se detuvo el conteo NER full-train en 56.320 documentos/164.229.138 bytes al observar la calidad insuficiente, conservando DB y reanudación; no es frecuencia completa ni anotación gold. La muestra Dolma de 64 documentos sigue pendiente de anotación/revisión independiente (notebook 26; docs/datos/h4_reference_validation_v1_results.json y h4_entity_frequency_partial_v1.json).
+
 ### 4.4 Resultados que faltan **[PENDIENTE]**
 
 - Ocho modelos principales y sus comparaciones a igual exposición/cómputo: #17, con configuración ya congelada en #15.
