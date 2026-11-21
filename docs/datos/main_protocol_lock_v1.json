@@ -2,7 +2,7 @@
   "format": "main_protocol_lock_v1",
   "frozen_at": "2026-11-21",
   "authorization": "Encargo autónomo explícito de Estanislao del 21/11; sin ejecución GPU",
-  "config_sha256": "6c1c3f48b8c7467be5bb749918a4c39564184a2071c38d02fabf8f2c37b37398",
+  "config_sha256": "fcc1c1745c5183d1e869f0d78923ff39af480500adb72a918e059cf6e96bb931",
   "runtime": {
     "python": "3.12.3",
     "torch": "2.5.1+cu124",

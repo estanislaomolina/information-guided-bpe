@@ -97,5 +97,18 @@
     "cohort_manifest": "docs/datos/dolma_final_accepted_v1_manifest.json",
     "predictive_opening": "#18 after #17 and frozen evaluation dependencies",
     "training_runner_must_not_read_final_test": true
+  },
+  "audit": {
+    "grids": [
+      "main",
+      "controls"
+    ],
+    "reference": "bpe",
+    "variant": "information",
+    "controls": [
+      "bpe_a",
+      "dispersion"
+    ],
+    "conditions": null
   }
 }
