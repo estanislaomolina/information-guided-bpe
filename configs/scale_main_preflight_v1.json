@@ -1,0 +1,56 @@
+{
+  "status": "preflight_only",
+  "main_launch_enabled": false,
+  "corpus_manifest": "docs/datos/dolma_scale_main_v1_manifest.json",
+  "corpus_root": "data/dolma_scale_main_v1",
+  "manifest_sha256": "1eca11246dab4b944252eb5116ae4f1832c185175ffe687530efc1503e9dbc8f",
+  "tokenizer_evidence": "docs/datos/tokenizers_main_v1_results.json",
+  "tokenizer_evidence_sha256": "37276f8f98a7415604863c1fd5e8c70dce3156b9d2843259bc15e83a277d90b2",
+  "model": "xl",
+  "vocabulary_size": 32768,
+  "pretokenization": "gpt2",
+  "epochs_proposed": 1,
+  "probe_train_max_bytes": 1048576,
+  "probe_dev_max_bytes": 65536,
+  "historical_positions_per_second": 42178.93,
+  "historical_rate_source": "Notebook 21 sección 11; 100 pasos xl/32K con BPE histórico en e8f8c1b, 18/11/2026 UTC. Tasa corta redondeada, no medición nueva ni sostenida.",
+  "gpu_calibration_plan": {
+    "status": "proposed_not_executed",
+    "rules": [
+      "bpe",
+      "information"
+    ],
+    "model_seed": 0,
+    "model": "xl",
+    "context": 512,
+    "batch_size": 8,
+    "dtype": "float32",
+    "train_prefix_max_bytes": 67108864,
+    "model_dev_prefix_max_bytes": 4194304,
+    "warmup_updates_proposed": 100,
+    "measured_updates_proposed": 500,
+    "wall_limit_seconds_proposed": 600,
+    "notes": "Ensayo de infraestructura propuesto, no ejecutado. Medir actualizaciones, exposición única/repetida, evaluación y checkpoint por separado. El límite de pared puede cortar antes: no extrapolar resultados incompletos como velocidad sostenida. No ajustar hiperparámetros con model_dev."
+  },
+  "pending_operational_decisions": {
+    "gpu_count_authorized": null,
+    "gpu_hours_max_authorized": null,
+    "access_window_confirmed": "Todo el día salvo mantenimiento; confirmado por Estanislao en esta sesión",
+    "scratch_quota_bytes": null,
+    "scratch_persistence_confirmed": null,
+    "compute_comparison_policy": null,
+    "compute_comparison_max_relative_gap": null,
+    "external_reserves_verified": false,
+    "main_protocol_closed": false,
+    "gpu_count_authorized_per_person": 1,
+    "team_workers_proposed": 3
+  },
+  "notes": "Decisión operativa de preparación de #13. Este archivo se consume solo por prepare_scale_preflight.py: no es configuración del runner principal ni autoriza GPU. Las ocho celdas se derivan del survey, sin diagonal. Una época es propuesta hasta #15; la compresión de signal_dev y velocidad histórica solo actualizan el escenario aritmético.",
+  "session_plan": {
+    "workers_proposed": 3,
+    "checkpoint_seconds_proposed": 300,
+    "wall_seconds_per_session_proposed": 3600,
+    "assignment": "Matriz fija repartida por índice; mismo worker-index al retomar. Una GPU por persona, no paralelismo dentro de un modelo.",
+    "stop": "SIGINT/SIGTERM cooperativos: guardar en frontera de batch. Ante corte abrupto, recuperar último checkpoint periódico."
+  }
+}

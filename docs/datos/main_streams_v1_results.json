@@ -1,0 +1,382 @@
+{
+  "preparation": {
+    "status": "complete",
+    "recorded_at_utc": "2026-11-21T05:46:54.864162+00:00",
+    "inputs": {
+      "status": "inputs_verified_main_not_authorized",
+      "manifest_sha256": "1eca11246dab4b944252eb5116ae4f1832c185175ffe687530efc1503e9dbc8f",
+      "tokenizer_evidence_sha256": "37276f8f98a7415604863c1fd5e8c70dce3156b9d2843259bc15e83a277d90b2",
+      "internal_audit": "reused_after_all_member_hashes_match",
+      "external_reserves": "pending_issue_31",
+      "artifacts_verified": 14,
+      "main_tokenizers": [
+        {
+          "rule": "bpe",
+          "path": "outputs/tokenizers_main_selection_v1/final/bpe_32768.json",
+          "sha256": "709dc7cbfcf231e2bcdad8c2b860f306d5eefe8516931ce1af7d33fdfdc2152a",
+          "pieces": 32768
+        },
+        {
+          "rule": "bpe_a",
+          "path": "outputs/tokenizers_main_selection_v1/final/bpe_a_32768.json",
+          "sha256": "719b332a5efd7c3ee327fa4746ae61ffd314a3551a6a182973e25012b12b2b4d",
+          "pieces": 32768
+        },
+        {
+          "rule": "dispersion",
+          "path": "outputs/tokenizers_main_selection_v1/final/dispersion_32768.json",
+          "sha256": "aec80ea87a9c7c348e30e9396bdfffeca6418a2e439f05fb3b424490addaeb7d",
+          "pieces": 32768
+        },
+        {
+          "rule": "information",
+          "path": "outputs/tokenizers_main_selection_v1/final/information_32768.json",
+          "sha256": "faa9114750dbe0e2666e1cb9c5344a31f5c3e2c446b3c913585e8fcf7b589352",
+          "pieces": 32768
+        }
+      ],
+      "matrix": [
+        {
+          "grid": "main",
+          "vocab_size": 32768,
+          "model": "xl",
+          "data_multiplier": 1,
+          "rule": "bpe",
+          "model_seed": 0
+        },
+        {
+          "grid": "main",
+          "vocab_size": 32768,
+          "model": "xl",
+          "data_multiplier": 1,
+          "rule": "bpe",
+          "model_seed": 1
+        },
+        {
+          "grid": "main",
+          "vocab_size": 32768,
+          "model": "xl",
+          "data_multiplier": 1,
+          "rule": "bpe",
+          "model_seed": 2
+        },
+        {
+          "grid": "main",
+          "vocab_size": 32768,
+          "model": "xl",
+          "data_multiplier": 1,
+          "rule": "information",
+          "model_seed": 0
+        },
+        {
+          "grid": "main",
+          "vocab_size": 32768,
+          "model": "xl",
+          "data_multiplier": 1,
+          "rule": "information",
+          "model_seed": 1
+        },
+        {
+          "grid": "main",
+          "vocab_size": 32768,
+          "model": "xl",
+          "data_multiplier": 1,
+          "rule": "information",
+          "model_seed": 2
+        },
+        {
+          "grid": "controls",
+          "vocab_size": 32768,
+          "model": "xl",
+          "data_multiplier": 1,
+          "rule": "bpe_a",
+          "model_seed": 0
+        },
+        {
+          "grid": "controls",
+          "vocab_size": 32768,
+          "model": "xl",
+          "data_multiplier": 1,
+          "rule": "dispersion",
+          "model_seed": 0
+        }
+      ],
+      "parameters": {
+        "embedding": 25166592,
+        "position": 393216,
+        "non_embedding": 84973056,
+        "total": 110532864
+      },
+      "train_available": {
+        "bytes": 7773977386,
+        "documents": 2675983,
+        "groups": 1182504
+      },
+      "tokenizer_exposure": [
+        {
+          "documents": 11650,
+          "groups": 11118,
+          "text_bytes": 33553352,
+          "ordered_text_sha256": "97c954f4ea16b9cda5d48d69db2bb1994ea255357e3bef389d62abbd3242fb59",
+          "ordered_groups_sha256": "0ee5cc68891ca6edd1dd1be5059144333ea6355b45b4b6d493e4bf10990fe3b9"
+        },
+        {
+          "documents": 1421,
+          "groups": 1243,
+          "text_bytes": 4193602,
+          "ordered_text_sha256": "cac5eb77a3fa7ea52f50b5a80d6c965e45289cdb5d20cac56f3b9b17af86dcbc",
+          "ordered_groups_sha256": "980be41b48a92d41943a71307d316f4175f3fe4d2e17b1f0343c51aa73ae2503"
+        }
+      ],
+      "main_exposure_status": "not_executed",
+      "selected_order": 5,
+      "selected_alpha": 0.8,
+      "seconds": 17.235569290001877
+    },
+    "python": "3.12.12",
+    "commit": "d9511c9537586fe8b0900bcbd28f11065b913954",
+    "source_sha256": {
+      "scripts/prepare_main_streams.py": "d99b3907ba03c68eed1e6ed1aae118379785a4581f0148c33a2ca017f23fb448",
+      "src/information_guided_bpe/__init__.py": "8c550b93353a77318cc2de122b6593a7c0b8bb359bfcfd7a992fc79f3e419b3c",
+      "src/information_guided_bpe/analysis.py": "cc10659212f70cada923798ffa96c60b4dbe7a13761044f1d07614c0dc5084b9",
+      "src/information_guided_bpe/bpe.py": "29c01a38ecc114f7e479a5666822a0da6fee4468639577ba6a89e91d5594a93f",
+      "src/information_guided_bpe/bpe_a.py": "45151aeba28f811c1b473e5401ee33babf1a707d63b40c24db667344cc8cbda2",
+      "src/information_guided_bpe/bpe_cohesion.py": "ce668ce230c9ae15278d20279f040441a0277eaf4517c05fe03bf57b21e6e86e",
+      "src/information_guided_bpe/bpe_information.py": "873d23c1e7d794b196ea7e1e985461459ea9f2abacc51f3c0868e428a0763aeb",
+      "src/information_guided_bpe/bpe_random.py": "466164e15b56130e94aa82dd3105ff4360e8362f85fdf52336e9bce6f98ddeb8",
+      "src/information_guided_bpe/cohesion_experiment.py": "f9ae8a9da8a39aa1f1377b68ab7728b25df8f8f480bdc4d616987e189266bb3a",
+      "src/information_guided_bpe/corpora.py": "236e7c02caa548916676e816c3061cc920955ba490b6c0c13c9594dc46f6cf33",
+      "src/information_guided_bpe/experiment.py": "356d2fcd4b959be76fc04400783c802d82daa76fe37c7692b2a8f46633a1011b",
+      "src/information_guided_bpe/incremental.py": "0468e5144d82e70c4707419b215a32d79b642b1ec0af89235ed054e0ac1bafb8",
+      "src/information_guided_bpe/information.py": "fb9c9194fd605e02a8b3d23733ed24fff9ff06cf790a3c311d68962373b56106",
+      "src/information_guided_bpe/iteration.py": "fb3b4e1fb0e92ccf9b10518c216bd0b0ecf749214ad2eefc09070c7f946cf056",
+      "src/information_guided_bpe/iteration_analysis.py": "6c691a508648ca0d1774624797917abd27d502215452b51996f0956ba05ef817",
+      "src/information_guided_bpe/iteration_data.py": "f2449ecc5a8e788a09642e2cd32f38a22423d2c6f8cb35758f95e2e5b0bba58e",
+      "src/information_guided_bpe/lm.py": "c8dd20abe4ded52b8d830fdbd46795074ee75fb1a991973e5fe28b4fe130b080",
+      "src/information_guided_bpe/merge_diagnostics.py": "e6f51483ea63440ac4177bdc0449c04657a97383b1ff9e1f82adec9003a3a611",
+      "src/information_guided_bpe/replication.py": "e7c60b4124f252e8766440ba66994e5f8b7b69aab719bb9b531fc0894906aaff",
+      "src/information_guided_bpe/stability.py": "fc6e2bab700553a9eb5762c25b334de759af9c627981bbaf96df8a41cef4af12",
+      "src/information_guided_bpe/survey/__init__.py": "fb03b2e1518d6b83988ea9c55d07db08cab593ac93a303b97853a31655dcbce5",
+      "src/information_guided_bpe/survey/blimp.py": "cb68e0a8c92a6262fe0551aa94a21389a84f78602e4edb42d132781b96d6bbc0",
+      "src/information_guided_bpe/survey/bootstrap.py": "5754295cbac4f85b1b174fe97a14ce3a789e6414cda21715d68a0b03bae732ef",
+      "src/information_guided_bpe/survey/categories.py": "0c26a41df6c0fe2f989843ce91d0fbe9e966581baebcd97e0795773f7af43e97",
+      "src/information_guided_bpe/survey/category_diagnostics.py": "56387c6eeb465ca00f78093fa1a368602646001a3f03be6eb172523675c080eb",
+      "src/information_guided_bpe/survey/cohesion.py": "aa7017045bfdd468905240b710e3147c4e2481e06d4bc97a5a959dcdf5589088",
+      "src/information_guided_bpe/survey/context_eval.py": "e8993289e26de96159fc80f5504deb5ac75ad9faf3f57baedc9646605b228b8d",
+      "src/information_guided_bpe/survey/detectors.py": "67c90db693b0c5cc8915d288f484b8853d459be6152ae464e961312fc182c1bf",
+      "src/information_guided_bpe/survey/dolma_disk.py": "b700860227e9a6ccf52a663d94dfffaf96e028ddb84a5202ac4229e7486e6bb9",
+      "src/information_guided_bpe/survey/dolma_pilot.py": "6794259ddcdd7bfb343f75c1819b352f543f16ad93ff065ff8b5caaf69936a06",
+      "src/information_guided_bpe/survey/dryrun.py": "876972695a454dd243966126127c2660069d8a11e429baceb49df1221875826a",
+      "src/information_guided_bpe/survey/engine.py": "2936f972fc39c8febdf2f299887f1436a4ea571fb8f61c4f79f9aba46fd8e90c",
+      "src/information_guided_bpe/survey/h2.py": "e5a4b36a45ea6dc5dea1769265be908e966f80b657a5f814aac79dd0b5d5841b",
+      "src/information_guided_bpe/survey/information.py": "21df097e1d8c23b6cfac3c492f7cdc6c15ebdf332e6270b3ff7ee4939543aec8",
+      "src/information_guided_bpe/survey/io.py": "41bf019626e83e1d6e609b6f4be8faf4b77c3bca5c6dd352b7e65bb2c9c8c0e6",
+      "src/information_guided_bpe/survey/ledger.py": "ee7ef6ccedbb8b5b3bd7a8b7ed7c8037369e818a33be259e2043f319221e8022",
+      "src/information_guided_bpe/survey/noinferioridad.py": "3adbe9abaa0f7d837cbc21948f9961eb585641a12bba858e135440527667d350",
+      "src/information_guided_bpe/survey/pipeline.py": "64c9fc0e1e8888bb40ee41860693bfb768814e167758498f49dcb28c0b10780c",
+      "src/information_guided_bpe/survey/pretokenization.py": "ebde96ea3aa1acfec550417808a3984c09a7ad914dd527b81d7e1b0c23951ff6",
+      "src/information_guided_bpe/survey/reference.py": "4d7e2fa20e0ceedbcdc93a1ae8decc96c5152ba9843859a024e0c5fc72f21cad",
+      "src/information_guided_bpe/survey/reserve_overlap.py": "1072183989e3e35ab7a39242798c00d6801811207ed31c2631d27bcaeb0cc4ba",
+      "src/information_guided_bpe/survey/resources.py": "a29b6e07a1c6055eeeb463b3778df3a2381ba84d429cce27aa4432698479f1c3",
+      "src/information_guided_bpe/survey/reversal.py": "f0cad6b440223fc4d6b063441d759e13eb078af19664796d4e08b2e3a8844b3f",
+      "src/information_guided_bpe/survey/scale.py": "0fc3f8fea1f93a0065c02218b5bc5b407d5a045947b2138f4e0bedaa29e6a849",
+      "src/information_guided_bpe/survey/scale_audit.py": "a33ba180b99b525f4fbc5f2e33268f8715f2d884b7c0e3c368b12437544fba30",
+      "src/information_guided_bpe/survey/scale_categories.py": "fab515eb19a206f94a33fca36c29cd0bb30c636bba02e6df1b89217c2d156cd2",
+      "src/information_guided_bpe/survey/scale_preflight.py": "e8b06843b1cc7b459e49e69505ce6c63025e3e6d46446705fc4d6ec4acae11fb",
+      "src/information_guided_bpe/survey/scale_run.py": "2cf6796489a6afda4e334a169c928e2cc286cbf79dafd1690cd7594cb28258bc",
+      "src/information_guided_bpe/survey/tidy.py": "10661500b5884fb8498736e41429ce54c8c30b8e24e5918eae08d5b6500ed3b1",
+      "src/information_guided_bpe/survey/token_losses.py": "58fc442e51081662f67bc0340437b5181a8cab46d7dd6480d03daeb2fa89f11f",
+      "src/information_guided_bpe/survey/tokenizer_selection.py": "fc6c2eda0dad0b4766f7bc7a46bd7c8bef62fce990863aae27e5b6305658f79c",
+      "src/information_guided_bpe/survey/tokenizers.py": "d0a06d94fe7683c46a92a5d09edcbf9423554c201e2f5926ab0fb87b75e60f91"
+    },
+    "scope": "Full-stream CPU accounting; no model training or predictive evaluation",
+    "rows": [
+      {
+        "rule": "bpe",
+        "status": "complete",
+        "manifest_sha256": "1eca11246dab4b944252eb5116ae4f1832c185175ffe687530efc1503e9dbc8f",
+        "train_sha256": "73e90cfc2136fbf100571c36d920cadf6d0943c8b3936727f2e997589cc8de61",
+        "tokenizer_sha256": "709dc7cbfcf231e2bcdad8c2b860f306d5eefe8516931ce1af7d33fdfdc2152a",
+        "train_unique_bytes": 7773977386,
+        "documents": 2675983,
+        "groups": 1182504,
+        "stream": {
+          "key": "1efbbb0d697d4b4fc6717ee5c64159790f5e6dec9d4b45b8d349b3628ef2e5a5",
+          "format": "token_stream_v1",
+          "dtype": "<u2",
+          "bos": 32768,
+          "tokens": 1730734523,
+          "documents": 2675983,
+          "text_bytes": 7773977386,
+          "sha256": "fcee9166d5db5086b911432b4f759869c6d11ff7ed62d258aca088b0cd313554",
+          "path": "/home/estanislao/Documents/Procesamiento del lenguaje natural/Research Project/outputs/main_streams_v1/_streams/1efbbb0d697d4b4fc6717ee5c64159790f5e6dec9d4b45b8d349b3628ef2e5a5.bin",
+          "reused": false,
+          "seconds": 2182.896836533997
+        },
+        "steps": 422543,
+        "positions": 1730734592,
+        "train_flops": 1192734774865428480,
+        "epochs": 1,
+        "context": 512,
+        "batch_size": 8,
+        "seconds": 2182.896999826,
+        "peak_rss_bytes": 270696448,
+        "device": "cpu",
+        "gpu_used": false,
+        "relative_flops_gap": 0.0
+      },
+      {
+        "rule": "information",
+        "status": "complete",
+        "manifest_sha256": "1eca11246dab4b944252eb5116ae4f1832c185175ffe687530efc1503e9dbc8f",
+        "train_sha256": "73e90cfc2136fbf100571c36d920cadf6d0943c8b3936727f2e997589cc8de61",
+        "tokenizer_sha256": "faa9114750dbe0e2666e1cb9c5344a31f5c3e2c446b3c913585e8fcf7b589352",
+        "train_unique_bytes": 7773977386,
+        "documents": 2675983,
+        "groups": 1182504,
+        "stream": {
+          "key": "72b392edb14a8d609edd19916175cfd2c6f6a0b74bfb7148afffa30452a71aab",
+          "format": "token_stream_v1",
+          "dtype": "<u2",
+          "bos": 32768,
+          "tokens": 1731197794,
+          "documents": 2675983,
+          "text_bytes": 7773977386,
+          "sha256": "c5d55b6ca785388ee3fcd28f5ed55f1c7d15bc313d05b5ab3ee64848d0a70bbd",
+          "path": "/home/estanislao/Documents/Procesamiento del lenguaje natural/Research Project/outputs/main_streams_v1/_streams/72b392edb14a8d609edd19916175cfd2c6f6a0b74bfb7148afffa30452a71aab.bin",
+          "reused": false,
+          "seconds": 2148.8524865090003
+        },
+        "steps": 422656,
+        "positions": 1731197952,
+        "train_flops": 1193054099149946880,
+        "epochs": 1,
+        "context": 512,
+        "batch_size": 8,
+        "seconds": 2148.852657601994,
+        "peak_rss_bytes": 297218048,
+        "device": "cpu",
+        "gpu_used": false,
+        "relative_flops_gap": 0.00026772446921774495
+      },
+      {
+        "rule": "bpe_a",
+        "status": "complete",
+        "manifest_sha256": "1eca11246dab4b944252eb5116ae4f1832c185175ffe687530efc1503e9dbc8f",
+        "train_sha256": "73e90cfc2136fbf100571c36d920cadf6d0943c8b3936727f2e997589cc8de61",
+        "tokenizer_sha256": "719b332a5efd7c3ee327fa4746ae61ffd314a3551a6a182973e25012b12b2b4d",
+        "train_unique_bytes": 7773977386,
+        "documents": 2675983,
+        "groups": 1182504,
+        "stream": {
+          "key": "92aff31da8237c1b4c47f2d439e64922f1d92923a936b133746254cc4ad9fa96",
+          "format": "token_stream_v1",
+          "dtype": "<u2",
+          "bos": 32768,
+          "tokens": 1730725028,
+          "documents": 2675983,
+          "text_bytes": 7773977386,
+          "sha256": "9078740f26d1bb64aee5a05a3a33f8a80b0ace803e77c61a2d94e80bff0a0056",
+          "path": "/home/estanislao/Documents/Procesamiento del lenguaje natural/Research Project/outputs/main_streams_v1/_streams/92aff31da8237c1b4c47f2d439e64922f1d92923a936b133746254cc4ad9fa96.bin",
+          "reused": false,
+          "seconds": 2158.0526197040017
+        },
+        "steps": 422541,
+        "positions": 1730725376,
+        "train_flops": 1192728423664189440,
+        "epochs": 1,
+        "context": 512,
+        "batch_size": 8,
+        "seconds": 2158.052785199994,
+        "peak_rss_bytes": 271761408,
+        "device": "cpu",
+        "gpu_used": false,
+        "relative_flops_gap": -5.3249065701255205e-06
+      },
+      {
+        "rule": "dispersion",
+        "status": "complete",
+        "manifest_sha256": "1eca11246dab4b944252eb5116ae4f1832c185175ffe687530efc1503e9dbc8f",
+        "train_sha256": "73e90cfc2136fbf100571c36d920cadf6d0943c8b3936727f2e997589cc8de61",
+        "tokenizer_sha256": "aec80ea87a9c7c348e30e9396bdfffeca6418a2e439f05fb3b424490addaeb7d",
+        "train_unique_bytes": 7773977386,
+        "documents": 2675983,
+        "groups": 1182504,
+        "stream": {
+          "key": "f0ae27373dfee0ea51092dc2fb33cc7a79f87a11c5ae417ec4068e91402c14d6",
+          "format": "token_stream_v1",
+          "dtype": "<u2",
+          "bos": 32768,
+          "tokens": 1730612621,
+          "documents": 2675983,
+          "text_bytes": 7773977386,
+          "sha256": "420e623e831e0fafb09156aa7249274a843dcc70051c10acc0e00311ad39c385",
+          "path": "/home/estanislao/Documents/Procesamiento del lenguaje natural/Research Project/outputs/main_streams_v1/_streams/f0ae27373dfee0ea51092dc2fb33cc7a79f87a11c5ae417ec4068e91402c14d6.bin",
+          "reused": false,
+          "seconds": 2170.2005014629976
+        },
+        "steps": 422513,
+        "positions": 1730612736,
+        "train_flops": 1192650797871267840,
+        "epochs": 1,
+        "context": 512,
+        "batch_size": 8,
+        "seconds": 2170.2006851080077,
+        "peak_rss_bytes": 288808960,
+        "device": "cpu",
+        "gpu_used": false,
+        "relative_flops_gap": -7.040709798211697e-05
+      }
+    ],
+    "gpu_used": false
+  },
+  "verification": {
+    "status": "verified_cpu_complete_streams",
+    "manifest_sha256": "1eca11246dab4b944252eb5116ae4f1832c185175ffe687530efc1503e9dbc8f",
+    "rows": [
+      {
+        "rule": "bpe",
+        "tokens_including_bos": 1730734523,
+        "positions": 1730734592,
+        "train_flops": 1192734774865428480,
+        "relative_flops_gap": 0.0,
+        "planned_checkpoint": "reachable",
+        "stream_sha256": "fcee9166d5db5086b911432b4f759869c6d11ff7ed62d258aca088b0cd313554"
+      },
+      {
+        "rule": "information",
+        "tokens_including_bos": 1731197794,
+        "positions": 1731197952,
+        "train_flops": 1193054099149946880,
+        "relative_flops_gap": 0.00026772446921774495,
+        "planned_checkpoint": "reachable",
+        "stream_sha256": "c5d55b6ca785388ee3fcd28f5ed55f1c7d15bc313d05b5ab3ee64848d0a70bbd"
+      },
+      {
+        "rule": "bpe_a",
+        "tokens_including_bos": 1730725028,
+        "positions": 1730725376,
+        "train_flops": 1192728423664189440,
+        "relative_flops_gap": -5.3249065701255205e-06,
+        "planned_checkpoint": "not_reached_at_planned_exposure",
+        "stream_sha256": "9078740f26d1bb64aee5a05a3a33f8a80b0ace803e77c61a2d94e80bff0a0056"
+      },
+      {
+        "rule": "dispersion",
+        "tokens_including_bos": 1730612621,
+        "positions": 1730612736,
+        "train_flops": 1192650797871267840,
+        "relative_flops_gap": -7.040709798211697e-05,
+        "planned_checkpoint": "not_reached_at_planned_exposure",
+        "stream_sha256": "420e623e831e0fafb09156aa7249274a843dcc70051c10acc0e00311ad39c385"
+      }
+    ],
+    "compute_policy": "bpe_checkpoint_v1",
+    "max_relative_gap": 0.01,
+    "epochs": 1,
+    "models_created": false,
+    "gpu_used": false,
+    "source_receipt_sha256": "3a23e0706944fd805d14056a0134ddf90b9048ca859ece31fb2192c34229375b"
+  },
+  "provenance_note": "La preparación se ejecutó con orquestador nuevo todavía sin commit: HEAD es referencia, no afirmación de checkout limpio. Los hashes explícitos identifican las fuentes; las dependencias de codificación/cómputo se revalidaron. No se crearon modelos."
+}
