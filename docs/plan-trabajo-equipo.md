@@ -192,6 +192,8 @@ Las entradas 1 y 2 son parte del principal; 3 y 4 son secundarias y se reportan 
 
 Aplicación queda como posibilidad posterior con pregunta y presupuesto propios. El análisis de embeddings pasó a ser un pedido de los profesores posterior a este plan: se sigue en #26 como tarea secundaria que no bloquea estos hitos. Ya existe control de inicialización por pieza y el modelo comparte pesos de entrada/salida.
 
+**Decisión operativa #41 (21/11/2026): postergar la aplicación.** Usuario potencial: equipo investigador y personas que inspeccionen segmentaciones; una demostración podría mostrar piezas y costos, pero no demostraría utilidad predictiva. No hay todavía una tarea externa, evidencia de beneficio ni recursos propios que justifiquen construirla durante la preparación principal. Se cierra la decisión de alcance, no una aplicación implementada: no se crea código de producto, no se asigna costo de ejecución y no bloquea #13/#31/#15/#17. Reconsiderar después de #17/#18 únicamente con problema/usuario concretos y presupuesto separado; si se propone utilidad, fijar antes una métrica de la tarea real, sin confundir una visualización con evaluación científica. Esta postergación no cambia los entregables del survey.
+
 Registrar configuración, hashes, versiones, semillas, exposición y costos. Corpus, checkpoints y ejemplos quedan locales. Revisar salidas e interpretaciones al ejecutar notebooks. No se ejecutaron entrenamientos nuevos; regenerar el PDF si cambia el plan.
 
 ### Traspaso de insumos — 13 de noviembre de 2026
