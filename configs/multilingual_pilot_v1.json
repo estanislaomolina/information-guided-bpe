@@ -1,0 +1,276 @@
+{
+  "name": "multilingual_pilot_v1",
+  "root": "data/multilingual_pilot_v1",
+  "source": "allenai/c4, subconjunto multilingual",
+  "license": "ODC-BY 1.0 (tarjeta del dataset, consultada el 2026-11-17); rigen además los términos de las fuentes originales",
+  "listing": "https://huggingface.co/api/datasets/allenai/c4",
+  "listing_sha256": "5bb9d9ec67ead7cd46b9d83e171b6101a5b73065b7c19d1c119736c3a95390a0",
+  "shard_selection": {
+    "method": "multilingual_data.select_language_shards",
+    "seed": 20261117,
+    "shards_per_language": 4
+  },
+  "common": {
+    "prefix_bytes": 8388608,
+    "max_decompressed_bytes_per_source": 134217728,
+    "min_document_bytes": 256,
+    "max_document_bytes": 65536,
+    "seed": 20261117,
+    "near_jaccard": 0.85,
+    "minhash_permutations": 16,
+    "minhash_bands": 4,
+    "max_shingles": 2048,
+    "split_bytes": {
+      "train": 33554432,
+      "signal_dev": 4194304,
+      "model_dev": 4194304
+    },
+    "split_percentages": {
+      "train": 80,
+      "signal_dev": 10,
+      "model_dev": 10
+    },
+    "excluded_host_suffixes": [
+      "wikipedia.org",
+      "wikimedia.org",
+      "wiktionary.org",
+      "wikibooks.org",
+      "wikiquote.org",
+      "wikisource.org",
+      "wikiversity.org",
+      "wikivoyage.org",
+      "wikinews.org",
+      "stackexchange.com",
+      "stackoverflow.com",
+      "superuser.com",
+      "serverfault.com",
+      "askubuntu.com",
+      "mathoverflow.net",
+      "stackapps.com",
+      "semanticscholar.org",
+      "arxiv.org",
+      "ncbi.nlm.nih.gov",
+      "europepmc.org"
+    ]
+  },
+  "reserved_sources": [
+    "wiki",
+    "pes2o",
+    "redpajama-stackexchange",
+    "wikiref_megawika"
+  ],
+  "languages": {
+    "en": {
+      "description": "inglés, ancla y continuidad con el corpus principal",
+      "sources": [
+        {
+          "name": "c4_en_00969",
+          "url": "https://huggingface.co/datasets/allenai/c4/resolve/main/multilingual/c4-en.tfrecord-00969-of-11264.json.gz"
+        },
+        {
+          "name": "c4_en_02955",
+          "url": "https://huggingface.co/datasets/allenai/c4/resolve/main/multilingual/c4-en.tfrecord-02955-of-11264.json.gz"
+        },
+        {
+          "name": "c4_en_05473",
+          "url": "https://huggingface.co/datasets/allenai/c4/resolve/main/multilingual/c4-en.tfrecord-05473-of-11264.json.gz"
+        },
+        {
+          "name": "c4_en_08830",
+          "url": "https://huggingface.co/datasets/allenai/c4/resolve/main/multilingual/c4-en.tfrecord-08830-of-11264.json.gz"
+        }
+      ]
+    },
+    "es": {
+      "description": "español, romance; continuidad con los experimentos OPUS",
+      "sources": [
+        {
+          "name": "c4_es_00189",
+          "url": "https://huggingface.co/datasets/allenai/c4/resolve/main/multilingual/c4-es.tfrecord-00189-of-02048.json.gz"
+        },
+        {
+          "name": "c4_es_00443",
+          "url": "https://huggingface.co/datasets/allenai/c4/resolve/main/multilingual/c4-es.tfrecord-00443-of-02048.json.gz"
+        },
+        {
+          "name": "c4_es_00484",
+          "url": "https://huggingface.co/datasets/allenai/c4/resolve/main/multilingual/c4-es.tfrecord-00484-of-02048.json.gz"
+        },
+        {
+          "name": "c4_es_00923",
+          "url": "https://huggingface.co/datasets/allenai/c4/resolve/main/multilingual/c4-es.tfrecord-00923-of-02048.json.gz"
+        }
+      ]
+    },
+    "de": {
+      "description": "alemán, germánica con composición productiva",
+      "sources": [
+        {
+          "name": "c4_de_00109",
+          "url": "https://huggingface.co/datasets/allenai/c4/resolve/main/multilingual/c4-de.tfrecord-00109-of-02048.json.gz"
+        },
+        {
+          "name": "c4_de_00122",
+          "url": "https://huggingface.co/datasets/allenai/c4/resolve/main/multilingual/c4-de.tfrecord-00122-of-02048.json.gz"
+        },
+        {
+          "name": "c4_de_01522",
+          "url": "https://huggingface.co/datasets/allenai/c4/resolve/main/multilingual/c4-de.tfrecord-01522-of-02048.json.gz"
+        },
+        {
+          "name": "c4_de_02040",
+          "url": "https://huggingface.co/datasets/allenai/c4/resolve/main/multilingual/c4-de.tfrecord-02040-of-02048.json.gz"
+        }
+      ]
+    },
+    "fi": {
+      "description": "finés, urálica aglutinante",
+      "sources": [
+        {
+          "name": "c4_fi_00323",
+          "url": "https://huggingface.co/datasets/allenai/c4/resolve/main/multilingual/c4-fi.tfrecord-00323-of-01024.json.gz"
+        },
+        {
+          "name": "c4_fi_00504",
+          "url": "https://huggingface.co/datasets/allenai/c4/resolve/main/multilingual/c4-fi.tfrecord-00504-of-01024.json.gz"
+        },
+        {
+          "name": "c4_fi_00701",
+          "url": "https://huggingface.co/datasets/allenai/c4/resolve/main/multilingual/c4-fi.tfrecord-00701-of-01024.json.gz"
+        },
+        {
+          "name": "c4_fi_00973",
+          "url": "https://huggingface.co/datasets/allenai/c4/resolve/main/multilingual/c4-fi.tfrecord-00973-of-01024.json.gz"
+        }
+      ]
+    },
+    "tr": {
+      "description": "turco, túrquica aglutinante",
+      "sources": [
+        {
+          "name": "c4_tr_00726",
+          "url": "https://huggingface.co/datasets/allenai/c4/resolve/main/multilingual/c4-tr.tfrecord-00726-of-01024.json.gz"
+        },
+        {
+          "name": "c4_tr_00733",
+          "url": "https://huggingface.co/datasets/allenai/c4/resolve/main/multilingual/c4-tr.tfrecord-00733-of-01024.json.gz"
+        },
+        {
+          "name": "c4_tr_00754",
+          "url": "https://huggingface.co/datasets/allenai/c4/resolve/main/multilingual/c4-tr.tfrecord-00754-of-01024.json.gz"
+        },
+        {
+          "name": "c4_tr_00784",
+          "url": "https://huggingface.co/datasets/allenai/c4/resolve/main/multilingual/c4-tr.tfrecord-00784-of-01024.json.gz"
+        }
+      ]
+    },
+    "ru": {
+      "description": "ruso, eslava en cirílico",
+      "sources": [
+        {
+          "name": "c4_ru_01676",
+          "url": "https://huggingface.co/datasets/allenai/c4/resolve/main/multilingual/c4-ru.tfrecord-01676-of-04096.json.gz"
+        },
+        {
+          "name": "c4_ru_02135",
+          "url": "https://huggingface.co/datasets/allenai/c4/resolve/main/multilingual/c4-ru.tfrecord-02135-of-04096.json.gz"
+        },
+        {
+          "name": "c4_ru_02584",
+          "url": "https://huggingface.co/datasets/allenai/c4/resolve/main/multilingual/c4-ru.tfrecord-02584-of-04096.json.gz"
+        },
+        {
+          "name": "c4_ru_03642",
+          "url": "https://huggingface.co/datasets/allenai/c4/resolve/main/multilingual/c4-ru.tfrecord-03642-of-04096.json.gz"
+        }
+      ]
+    },
+    "eu": {
+      "description": "euskera, aislada aglutinante; poca presencia en la web (64 shards)",
+      "sources": [
+        {
+          "name": "c4_eu_00000",
+          "url": "https://huggingface.co/datasets/allenai/c4/resolve/main/multilingual/c4-eu.tfrecord-00000-of-00064.json.gz"
+        },
+        {
+          "name": "c4_eu_00015",
+          "url": "https://huggingface.co/datasets/allenai/c4/resolve/main/multilingual/c4-eu.tfrecord-00015-of-00064.json.gz"
+        },
+        {
+          "name": "c4_eu_00023",
+          "url": "https://huggingface.co/datasets/allenai/c4/resolve/main/multilingual/c4-eu.tfrecord-00023-of-00064.json.gz"
+        },
+        {
+          "name": "c4_eu_00030",
+          "url": "https://huggingface.co/datasets/allenai/c4/resolve/main/multilingual/c4-eu.tfrecord-00030-of-00064.json.gz"
+        }
+      ]
+    },
+    "sw": {
+      "description": "suajili, bantú aglutinante con prefijos; poca presencia en la web (32 shards)",
+      "sources": [
+        {
+          "name": "c4_sw_00002",
+          "url": "https://huggingface.co/datasets/allenai/c4/resolve/main/multilingual/c4-sw.tfrecord-00002-of-00032.json.gz"
+        },
+        {
+          "name": "c4_sw_00009",
+          "url": "https://huggingface.co/datasets/allenai/c4/resolve/main/multilingual/c4-sw.tfrecord-00009-of-00032.json.gz"
+        },
+        {
+          "name": "c4_sw_00016",
+          "url": "https://huggingface.co/datasets/allenai/c4/resolve/main/multilingual/c4-sw.tfrecord-00016-of-00032.json.gz"
+        },
+        {
+          "name": "c4_sw_00023",
+          "url": "https://huggingface.co/datasets/allenai/c4/resolve/main/multilingual/c4-sw.tfrecord-00023-of-00032.json.gz"
+        }
+      ]
+    }
+  },
+  "tokenizers": {
+    "pretokenization": "gpt2",
+    "rules": [
+      "bpe",
+      "information"
+    ],
+    "sizes": [
+      8192,
+      16384
+    ],
+    "alpha": 0.9,
+    "order": 3,
+    "train_max_bytes": 33554432,
+    "note": "α y orden comunes a todos los idiomas, tomados del piloto Dolma en inglés; no se seleccionan por idioma"
+  },
+  "proposed_model_matrix": {
+    "status": "propuesta para #38, no ejecutada",
+    "model": "xs",
+    "vocabulary_size": 8192,
+    "train_bytes": 33554432,
+    "rules": [
+      "bpe",
+      "information"
+    ],
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "models": 48,
+    "data_axis": "propuesta adicional: repetir uno o dos idiomas con 2, 8 y 32 MiB de train para estudiar el régimen de poco texto"
+  },
+  "_alcance": "Extensión multilingüe secundaria (#37), no comprometida por el survey, que es monolingüe en inglés. Decisiones operativas del 17 de noviembre de 2026: ocho idiomas (los seis iniciales más euskera y suajili, agregados antes de medir ninguna comparación entre reglas), modelos separados por idioma, misma fuente y preparador que el corpus inglés, 32 MiB de train y dos desarrollos de 4 MiB por idioma. Estudio exploratorio de desarrollo: no define ni abre test, y no usa las reservas de OPUS.",
+  "diagnostic_languages": {
+    "ja": {
+      "description": "japonés, sin espacios entre palabras: solo diagnóstico de la pretokenización, fuera del experimento",
+      "sources": [
+        {
+          "name": "c4_ja_00716",
+          "url": "https://huggingface.co/datasets/allenai/c4/resolve/main/multilingual/c4-ja.tfrecord-00716-of-01024.json.gz"
+        }
+      ]
+    }
+  }
+}
