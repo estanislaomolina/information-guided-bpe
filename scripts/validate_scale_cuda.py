@@ -52,8 +52,8 @@ def main() -> int:
     output = Path(tempfile.mkdtemp(prefix=f'validacion_{args.device}_{stamp}_',
                                   dir=_output_parent()))
     tempfile.tempdir = str(output)
-    # El notebook 21 original es una sección de 06_regimen_principal (unificación del 29/11/2026).
-    notebook_path = ROOT / 'notebooks/06_regimen_principal.ipynb'
+    # El notebook 21 original es una sección de 07_regimen_principal (unificación del 29/11/2026).
+    notebook_path = ROOT / 'notebooks/07_regimen_principal.ipynb'
     original = json.loads(notebook_path.read_text(encoding='utf-8'))
     selected = {}
     for cell in original['cells']:
