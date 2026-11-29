@@ -1,0 +1,80 @@
+{
+  "status": "tokenizers_built",
+  "corpus_manifest": "docs/datos/dolma_scale_main_v1_manifest.json",
+  "train": "data/dolma_scale_main_v1/train.jsonl",
+  "dev": "data/dolma_scale_main_v1/signal_dev.jsonl",
+  "language": "en",
+  "pretokenization": "gpt2",
+  "rules": [
+    "bpe",
+    "bpe_a",
+    "information",
+    "dispersion",
+    "random"
+  ],
+  "sizes": [
+    16384,
+    32768
+  ],
+  "random_seeds": [
+    17,
+    29,
+    43
+  ],
+  "signal_seed": 17,
+  "proposed_train_max_bytes": 268435456,
+  "selected_train_max_bytes": 33554432,
+  "selected_dev_max_bytes": 4194304,
+  "selected_order": 5,
+  "selected_alpha": 0.8,
+  "selection_evidence": "docs/datos/tokenizers_main_v1_results.json",
+  "notes": "Selección y matriz final ejecutadas en CPU: orden 5/alpha 0.8, muestra nominal 32 MiB train/4 MiB signal_dev por recursos. Signal_dev participó en selección: H1 independiente sigue pendiente en model_dev/test. Los ocho Transformers principales no se ejecutaron. registered_config.json conserva la configuración exacta de la ejecución.",
+  "selection_protocol": {
+    "status": "executed",
+    "selection_train_max_bytes": 33554432,
+    "selection_dev_max_bytes": 4194304,
+    "candidate_orders": [
+      3,
+      5
+    ],
+    "candidate_alphas": [
+      0.8,
+      0.9,
+      1.0
+    ],
+    "selection_vocabulary_size": 32768,
+    "signal_order_criterion": "Menor NLL media por byte en signal_dev sobre el mismo prefijo. Desempate exacto: menor orden. Ajuste cruzado solo en train; no se compara CV entre señales distintas.",
+    "alpha_criterion": "Con el orden elegido y la misma señal evaluadora, menor CV por ocurrencia entre candidatos que alcancen 32K, sean reversibles y usen <=1.03 veces los tokens de BPE sobre los mismos bytes de signal_dev. Desempate exacto: mayor alpha. Si ninguno es elegible, detener y documentar; no ampliar grilla.",
+    "compression_screen_ratio": 1.03,
+    "compression_screen_scope": "Filtro operativo intrínseco; no satisface ni reemplaza la prueba confirmatoria de no inferioridad del survey.",
+    "final_sample_policy": "Usar inicialmente la misma muestra de 32 MiB si la selección y el presupuesto pasan; registrar el cambio respecto de 256 MiB propuestos en notebook 25. No se elige tamaño buscando mejor CV/BPB. No ampliar automáticamente.",
+    "resource_plan": {
+      "peak_rss_limit_bytes": 6442450944,
+      "wall_limit_seconds": 3600,
+      "execution": "sequential_cpu",
+      "on_limit": "Interrumpir y conservar fallo; no elegir un candidato por haber sido el único que terminó.",
+      "monitor": "Linux /proc, sondeo VmRSS/VmHWM cada 50 ms y comprobación del máximo reportado por el worker; puede existir un exceso breve antes del corte."
+    },
+    "guards": [
+      "Recibir y verificar SHA-256 del snapshot y sus siete miembros contra #12/manifiesto.",
+      "Auditar los splits con el preparador existente antes de selección.",
+      "Usar solo train/signal_dev; no puntuar model_dev ni reservas.",
+      "Registrar configuración y resultados de todos los candidatos, incluidos fallos.",
+      "No ejecutar construcción principal ni seleccionar ganador si falta una etapa o falla el presupuesto."
+    ],
+    "alpha_interpretation": "Minimizar CV puede favorecer alpha pequeño al ampliar admisibles. Es una selección de intervención intrínseca, no evidencia independiente de H1 ni mejora de BPB.",
+    "h1_evaluation": "H1 se evalúa posteriormente en model_dev y/o test según #15; signal_dev se usa para selección y no prueba H1.",
+    "sample_limitation": "Se mantienen 32 MiB por el presupuesto CPU/RAM local registrado. La medición aislada de #29 sugiere que la muestra puede cambiar el tamaño del efecto de CV; no se afirma suficiencia. Aumentarla requiere registrar otro presupuesto antes de medir, sin elegir tamaño por CV/BPB."
+  },
+  "snapshot": {
+    "path": "outputs/traspaso_dolma_v1/dolma_scale_main_v1_snapshot.tar.zst",
+    "bytes": 2947438179,
+    "sha256": "0ec2abb775101c222b3f2a46ba0c3edc27abe6f842dc5008b168db4816d8c7ca",
+    "status": "local_integrity_and_internal_audit_verified",
+    "extracted_root": "data/dolma_scale_main_v1",
+    "team_folder": "https://drive.google.com/drive/folders/1JSQLIb0DiNxYFZGjCDSyI8a3SSpHXknx",
+    "notes": "Integridad y auditorías internas completas sin copias exactas/hosts/grupos compartidos. La independencia externa de reservas permanece en #31. El corte histórico del 19/11 se conserva junto a la continuación final; sin GPU ni test."
+  },
+  "final_artifact_root": "outputs/tokenizers_main_selection_v1/final",
+  "final_wall_limit_seconds": 3600
+}
