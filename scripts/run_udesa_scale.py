@@ -41,13 +41,27 @@ def main():
     parser.add_argument('--workers',type=int,default=1)
     parser.add_argument('--worker-index',type=int,default=0)
     parser.add_argument('--plan',action='store_true',help='Mostrar reparto sin consultar CUDA ni entrenar')
-    parser.add_argument('--max-seconds',type=int,default=1800)
+    parser.add_argument('--max-seconds',type=int)
+    parser.add_argument('--execute-main-session',action='store_true',help='Solicitar explícitamente una sesión principal; no se activa por elegir config')
     parser.add_argument('--checkpoint-seconds',type=float,help='Cadencia operativa; por defecto 300 s si no está en config')
     parser.add_argument('--stop-at',help='Mantenimiento: fecha ISO con zona horaria explícita')
     parser.add_argument('--maintenance-margin-seconds',type=int,default=300)
     args=parser.parse_args()
-    if args.limit<1 or args.max_seconds<1:parser.error('Límites positivos')
     config=json.loads((ROOT/args.config).read_text())
+    if args.max_seconds is None:
+        args.max_seconds=config.get('session_policy',{}).get('default_max_seconds',1800)
+    if args.limit<1 or args.max_seconds<1:parser.error('Límites positivos')
+    if config.get('kind')=='main_comparison':
+        if not args.plan and not args.execute_main_session:
+            parser.error('La matriz principal requiere --execute-main-session explícito')
+        from information_guided_bpe.survey.protocol_lock import validate
+        try:
+            protocol=validate(ROOT,args.config,execution=not args.plan)
+        except (ValueError,OSError) as error:
+            parser.error(str(error))
+        print(json.dumps({'main_protocol':protocol},ensure_ascii=False),flush=True)
+    elif args.execute_main_session:
+        parser.error('--execute-main-session exige configuración principal congelada')
     if config.get('status')=='preflight_only' or config.get('main_launch_enabled') is False:
         parser.error('Configuración de preflight: no autoriza entrenamiento; usar prepare_scale_preflight.py')
     checkpoint=args.checkpoint_seconds if args.checkpoint_seconds is not None else config.get('checkpoint_seconds',300)
