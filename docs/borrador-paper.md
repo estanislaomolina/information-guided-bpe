@@ -84,7 +84,28 @@ La reconstrucción de contratos/tablas produjo 113.376 filas históricas y 16 fi
 - `categories.delta_bpb_by_category` descompone ΔBPB en contribuciones (B_c/B)·ΔBPB_c que lo reconstruyen exactamente. Exige los mismos bytes por categoría entre reglas, verificados por identidad de documento y posición y no solo por conteo; `t3_seed_summary` exige además las mismas categorías y bytes en todas las semillas.
 - Verificado solo con fixtures sintéticos (notebook 26, sección «Procedimiento T3 para H4»). No hay resultados H4 de modelos principales.
 
-### 4.4 Resultados que faltan **[PENDIENTE]**
+### 4.4 Extensión a varios idiomas (notebooks 34–35, PRs #45/#46) — desarrollo, exploratorio
+
+Extensión secundaria que el survey, monolingüe en inglés, no compromete. Ocho idiomas de C4 multilingüe (inglés, español, alemán, finés, turco, ruso, euskera y suajili), con el mismo preparador que el corpus inglés y 32 MiB de train por idioma. Se usan tokenizadores BPE e información de 8.192 piezas, con α = 0,9 y orden 3 tomados del piloto inglés. Se entrenan modelos `xs` separados por idioma, con semillas 0–2: 84 modelos en CPU (6,2 h), con un eje de poco texto (2/8/32 MiB) en inglés, finés y ruso. A esto se suman 12 modelos rusos de control. La matriz se fijó antes de entrenar; no hay test.
+
+- **Intrínseco (H1).** Contra un control al azar dentro del mismo filtro, la regla de información baja el CV de la información por token en las 16 celdas (8 idiomas × 2 vocabularios). Las diferencias van de −0,0007 a −0,0061. Es chico pero sistemático, y separa al criterio de información del mero hecho de apartarse de BPE. BPE-A coincide con BPE en todos los idiomas.
+- **Predicción (H3).** En siete de ocho idiomas la razón de BPB información/BPE queda entre 0,994 y 1,011, todos los intervalos conservadores incluyen 1 y el signo cambia entre semillas. La razón no varía entre idiomas más que entre semillas: el desvío entre idiomas es 0,0079 y el desvío medio entre semillas, 0,0112. Tener poco texto no cambia el patrón.
+- **Ruso.** La razón es 0,984 y las tres parejas favorecen a información, pero el intervalo conservador incluye 1 (0,960–1,008). Con 2 y 8 MiB, en cambio, queda bajo 1 (0,970–0,995 y 0,972–0,988); las nueve parejas comparten el mismo par de tokenizadores. El control decide la atribución: el tokenizador al azar dentro del mismo filtro mejora igual o algo más (11 de 12 parejas azar/BPE bajo 1, frente a 4 de 12 parejas información/azar). La mejora no viene del criterio de información sino de no tomar la unión de máximo ahorro. En ruso eso lleva a un vocabulario de terminaciones que comprime alrededor de 1 % mejor.
+- **Hallazgo lateral: BPE es miope en ruso.** A igual cantidad de uniones, BPE usa menos tokens que los caminos alternativos hasta 128 uniones. A partir de 256 pierde, y entre 1.792 y 7.936 uniones los alternativos usan de 1,0 % a 1,4 % menos tokens. En inglés los cuatro caminos quedan a menos de 0,3 % entre sí. Por qué el desvío termina comprimiendo mejor no se midió.
+- **H2.** El CV de la pérdida no sigue al CV de información. En ruso, donde el BPB mejora, sube (0,3845 → 0,3924); en español baja (0,4585 → 0,4459) sin mejorar el BPB.
+- **Límites.** Modelos de 2 capas entrenados una época, con ruido entre semillas de hasta 1,8 % del BPB. Hay un tokenizador por regla e idioma, con α y orden no seleccionados por idioma, y la identificación de idioma de C4 es automática. Los controles del ruso se agregaron después de ver los resultados, y hay ocho comparaciones sin corrección por multiplicidad.
+
+### 4.5 Intervención en los embeddings de las piezas exclusivas (notebook 42, PR #42) — desarrollo, exploratorio
+
+La pregunta, pedida por los profesores, es si el modelo depende de lo aprendido en las piezas donde BPE e información difieren. Se usaron los seis checkpoints `xs` del piloto Dolma 32K/×1 (dos reglas × tres semillas), sin entrenar nada y sobre `model_dev`. Las piezas exclusivas se compararon con piezas compartidas de igual frecuencia de uso en train y longitud parecida, con el diseño fijado antes de medir.
+
+- Las reglas difieren en 1.812 de 32.768 piezas, que cubren cerca del 0,4 % de los tokens de desarrollo.
+- Sus embeddings se parecen a los de piezas compartidas de igual frecuencia, en norma y en dirección.
+- Borrar o intercambiar todas las exclusivas empeora el BPB menos de 0,07 %, de manera comparable a hacer lo mismo con piezas compartidas igual de raras.
+- **Lectura.** La parte del vocabulario que distingue a las reglas es demasiado poco usada para explicar por sí sola una diferencia de BPB. Es coherente con el límite de atribución local de §4.2: si las reglas producen modelos distintos, la diferencia habría que buscarla en cómo cambia la segmentación del resto del texto. Es una interpretación, no algo medido.
+- **Límites.** Modelos de 2 capas con 8 MiB. La salida comparte pesos con la entrada, así que cada perturbación afecta a la pieza en los dos roles. El control no iguala cobertura en desarrollo ni contenido, y se corrigió después de una primera ejecución, lo que quedó documentado. Repetirlo en los modelos `xl` de #17 queda como pregunta abierta, sin presupuesto asignado.
+
+### 4.6 Resultados que faltan **[PENDIENTE]**
 
 - Ocho modelos principales y sus comparaciones a igual exposición/cómputo: #17, con configuración ya congelada en #15.
 - Evaluación predictiva de la cohorte independiente y capacidades oficiales/finales, una única apertura registrada: #18 después de #17.
@@ -96,16 +117,27 @@ La reconstrucción de contratos/tablas produjo 113.376 filas históricas y 16 fi
 
 Medidos hasta ahora: exposición a bytes y FLOPs/tiempos de los 42 modelos pequeños (nb 18); infraestructura de codificación por bloques, reanudación exacta y comparación a igual cómputo, ejecutada en CPU (nb 21 y 23). Se separan construcción, búsqueda, entrenamiento y evaluación. **[PENDIENTE: costos del régimen principal y capacidades efectivamente evaluadas.]** La calibración corta xl/32K con tokenizadores finales sí se ejecutó previamente en RTX4090: 600 pasos por regla (100 calentamiento/500  medidos), aproximadamente 44.711/44.364 posiciones/s y pico asignado 5,542 GiB (notebook 21 §14). No es velocidad sostenida ni costo del experimento principal. Los flujos completos se prepararon en CPU y verificaron (~13,85 GB compartibles); el máximo desvío final de FLOPs es +0,0267724%, por debajo de la guarda de diseño del 1 % adoptada. Las ~89,54 h-GPU eran una proyección histórica, no presupuesto ni gasto observado. Sesiones de 1 h/checkpoint cada 300 s y respaldo externo, sin techo total obligatorio de horas. Reversión V1/V2 consumió 162,831/274,650 s de CPU; ByteSpan incluye costos e intentos fallidos del harness en su recibo. No se mezclan preparación, entrenamiento, evaluación y respaldo.
 
-## 6. Extensión secundaria: Scaffold-BPE + SA-BPE (no ejecutada)
+## 6. Extensión secundaria: Scaffold-BPE + SA-BPE (ejecutada como piloto; no se escala)
 
-Pregunta: ¿controlar el uso residual de las piezas y su concentración entre fuentes aporta algo distinto de uniformar información? Es un piloto acotado con decisión propia, **no** una condición de la comparación principal. Antecedentes: Scaffold-BPE (AAAI 2025) y SA-BPE (ACL 2026); Scaffold+BPE-Dropout ya fue publicado y SA propone eliminación de intermediarios, así que la novedad **no está confirmada** (plan, registro de búsqueda del 12 de noviembre). Scaffold cambia la codificación, algo que `SurveyBPE` no soporta con solo otra función de selección: ese cambio de alcance debe declararse. Si C justifica continuar, la matriz es cinco condiciones × tres semillas = quince modelos pequeños. **Diagnóstico de #14 (PR #68, ejecutado; pendiente de revisión e integración).**
+La pregunta es si controlar el uso residual de las piezas y su concentración entre fuentes aporta algo distinto de uniformar información. Es un piloto acotado con decisión propia, **no** una condición de la comparación principal.
+
+- **Antecedentes.** Scaffold-BPE (AAAI 2025) y SA-BPE (ACL 2026). Scaffold+BPE-Dropout ya fue publicado y SA propone eliminar intermediarios, así que la novedad **no está confirmada** (plan, registro de búsqueda del 12 de noviembre).
+- **Cambio de alcance.** Scaffold cambia la codificación, porque los andamios se deshacen en sus componentes. Por eso es una ampliación del survey y no otra función de selección dentro de `SurveyBPE`.
+
+**Diagnóstico (#14, PR #68, fusionado; notebook 37).**
 - Muestra: 32 MiB del corpus de ensayo, BPE a 32K.
 - Andamios: 8,74 % del vocabulario aprendido y 0,34 % de los tokens de desarrollo. Superan el criterio fijado antes de medir solo por el lado del vocabulario.
-- Piezas de un solo grupo (SA adaptado): 1,66 % / 0,009 %. No superan los umbrales.
-- Con la regla de información, los andamios son el 20,5 % del vocabulario, y el 78 % de sus piezas exclusivas son andamios. Esto es una asociación y no anticipa BPB.
-- La recomendación del PR es pilotear solo Scaffold (o Scaffold+información) y descartar SA en este corpus. **[PENDIENTE: decisión del equipo en #16.]**
+- Piezas de un solo grupo (SA adaptado, con R = hosts y L = familia de fuente): 1,66 % / 0,009 %. No superan los umbrales.
+- Con la regla de información, los andamios son el 20,5 % del vocabulario, y el 78 % de sus piezas exclusivas son andamios. Es una asociación.
+- **Decisión registrada en #16 antes de medir:** descartar SA en este corpus y pilotear Scaffold y Scaffold+información.
 
-No debe afectar el relato principal si se descarta.
+**Piloto (#16, PR #69, pendiente de revisión; notebook 38).** Scaffold-BPE (Algoritmo 1 de Lian et al.) no cambia qué pares se unen en train, solo qué piezas cuentan como vocabulario. Por eso se reprodujo sobre la secuencia de uniones de una construcción de 32K de la regla base, cortando en 16.384 piezas activas. La frecuencia seguida coincide exactamente con una recuenta completa del train, y el 6,6 % del vocabulario extendido de BPE queda en andamios, frente al 6,07 % del paper.
+- **Comparación intrínseca** a 16K sobre 2.834 documentos de desarrollo. Scaffold usa 0,35 % menos tokens que BPE y reduce las piezas sin uso en desarrollo de 238 a 111, y de 232 a 110 con información.
+- **CV de información.** Scaffold lo sube: 0,6155 frente a 0,6132 de BPE. Combinado con información anula la reducción de la regla: 0,6148 frente a 0,6105. Las dos intervenciones van en sentidos opuestos: la regla de información baja el CV gastando espacios en intermediarios poco usados, y Scaffold los recupera para palabras largas.
+- **BPB, 12 modelos `xs`** (cuatro variantes × tres semillas, CPU). Las razones son 0,99995 para Scaffold/BPE, 1,00022 para información/BPE, 0,99919 para Scaffold+información/información y 0,99941 para Scaffold+información/BPE. Ninguna cambia el BPB en más de 0,1 %. Scaffold+información frente a información favorece a la variante en las tres semillas, pero su intervalo conservador incluye 1 (0,99825–1,00014).
+- **Lectura.** Ni bajar el CV (información) ni subirlo (Scaffold) mueve el BPB más de una décima de punto porcentual. Es evidencia, a esta escala, de que la uniformidad de la información por token no es lo que limita al modelo. La interpretación es nuestra.
+- **Límites.** Una construcción por variante, entrenamiento de Scaffold reproducido sobre la base con un desempate propio, una sola muestra a 16K y modelos de 2 capas.
+- **Decisión (#39).** No escalar la extensión a modelos grandes y reportarla como estudio exploratorio de desarrollo. No afecta el relato principal.
 
 ## 6b. Trabajo relacionado (según el survey; ampliar solo con fuentes primarias)
 
@@ -147,6 +179,9 @@ No debe afectar el relato principal si se descarta.
 | Dónde cambia (H4) | 14, 19, 20, 26 | T3 |
 | Costo y capacidades de preparación | 18, 21, 23, 27 | T5 |
 | ByteSpan y reconstrucción de tablas | 32, 33 | T1–T5 disponibles |
+| Varios idiomas (extensión) | 34, 35 | panel secundario separado |
+| Embeddings de piezas exclusivas | 42 | T4 (fila resumida pendiente) |
+| Scaffold+SA (extensión) | 37, 38 | panel secundario separado |
 
 ## 9. Siguiente paso de redacción
 
