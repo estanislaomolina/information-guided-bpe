@@ -37,9 +37,11 @@ def main() -> int:
         utilization, memory = map(int, status.stdout.strip().split(','))
         if utilization > 10 or memory > 1024:
             parser.error(f'GPU ocupada ({utilization}% / {memory} MiB)')
-    source_path = ROOT / 'notebooks/23_comparacion_igual_computo.ipynb'
+    # El notebook 23 original es una sección de 02_medicion_e_inferencia (unificación del 29/11/2026).
+    source_path = ROOT / 'notebooks/02_medicion_e_inferencia.ipynb'
     original = json.loads(source_path.read_text(encoding='utf-8'))
-    cells = [c for c in original['cells'] if c['cell_type'] == 'code']
+    cells = [c for c in original['cells'] if c['cell_type'] == 'code'
+             and c.get('metadata', {}).get('origen') == '23_comparacion_igual_computo.ipynb']
     observations = [
         'Se construyó la matriz de ocho celdas de juguete. Sus etiquetas no verifican '
         'los selectores reales ni fijan la política experimental o su margen.',

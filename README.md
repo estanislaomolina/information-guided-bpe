@@ -4,7 +4,7 @@ Proyecto de investigación sobre cómo la selección de fusiones de BPE afecta l
 
 La etapa actual usa modelos chicos, inglés/español y dos dominios: libros y noticias. Los resultados documentados son mixtos y exploratorios; todavía no constituyen la evaluación confirmatoria del survey. Se completó también un piloto Dolma v1.7 en inglés con 42 modelos pequeños en GPU. Modelos de unos 100M de parámetros, ByteSpan, BLiMP, reversión de cadenas y evaluación confirmatoria siguen pendientes.
 
-El [plan de trabajo del equipo](docs/plan-trabajo-equipo.md) organiza una continuación única de los notebooks 01–20: cerrar medición y preparar datos/cómputo para BPE/información a mayor escala, con Scaffold-BPE + SA-BPE como extensión secundaria acotada. Define entregables, responsables por asignar y decisiones antes de entrenar o abrir test. El detalle técnico, los antecedentes y los límites de la propuesta están en la sección 8 del notebook 16.
+El [plan de trabajo del equipo](docs/plan-trabajo-equipo.md) organiza una continuación única de los notebooks originales 01–20: cerrar medición y preparar datos/cómputo para BPE/información a mayor escala, con Scaffold-BPE + SA-BPE como extensión secundaria acotada. Define entregables, responsables por asignar y decisiones antes de entrenar o abrir test. El detalle técnico, los antecedentes y los límites de la propuesta están en la sección 8 del notebook 16.
 
 La [propuesta de protocolo de la comparación principal](docs/protocolo-escala-principal.md) (#15) concreta matriz, inferencia, igual cómputo y capacidades, e identifica las decisiones que faltan; el [borrador del paper](docs/borrador-paper.md) (#40) integra método, evidencia existente y límites, con los resultados pendientes marcados.
 
@@ -16,32 +16,62 @@ El seguimiento está en la [issue de coordinación #10](https://github.com/estan
 
 Los notebooks contienen las explicaciones, las decisiones operativas, las comprobaciones esenciales y el análisis. Los algoritmos reutilizables están en `src/information_guided_bpe/`.
 
-| Notebook | Para qué sirve |
-| --- | --- |
-| [01 · BPE](notebooks/01_bpe_paso_a_paso.ipynb) | Entender el algoritmo y sus fusiones |
-| [02 · BPE-A](notebooks/02_bpe_a_paso_a_paso.ipynb) | Selección por ahorro sin superposición |
-| [03 · Comparación didáctica](notebooks/03_comparacion_bpe_bpe_a.ipynb) | Comparar reglas con ejemplos pequeños |
-| [04 · Modelo chico](notebooks/04_bpe_modelo_chico.ipynb) | Pipeline inicial con TinyStories; salidas históricas |
-| [05 · Baseline bilingüe](notebooks/05_baseline_bilingue.ipynb) | Primera ejecución BPE en libros inglés/español |
-| [06 · BPE e información](notebooks/06_comparacion_informacion_bilingue.ipynb) | Comparación exploratoria de 24 modelos en libros y noticias |
-| [07 · Desarrollo y reserva](notebooks/07_desarrollo_y_reserva.ipynb) | Selección en desarrollo y evaluación posterior; 36 modelos documentados |
-| [08 · Inicialización y réplicas](notebooks/08_control_inicializacion_y_replicas.ipynb) | Diagnóstico por identidad de pieza; 72 modelos completados y resultados comentados |
-| [09 · Diagnóstico de fusiones](notebooks/09_diagnostico_fusiones_y_tipos.ipynb) | Estados comunes de BPE/información y error por tipos; análisis de train sin nuevos modelos neuronales |
-| [10 · Cohesión predictiva](notebooks/10_cohesion_predictiva_piloto.ipynb) | Ablación de señal dentro de BPE; 12 modelos nuevos completados y resultados comentados |
-| [11 · Estabilidad](notebooks/11_estabilidad_semillas_y_grupos.ipynb) | Reglas fijas y seis semillas; 84 modelos nuevos y 168 evaluados, con resultados comentados |
-| [12 · Motor incremental](notebooks/12_motor_incremental_16k_32k.ipynb) | Mismas fusiones que la referencia, a escala 16K/32K; ensayo de bytes por token y CV de información sin modelos |
-| [13 · Pretokenización](notebooks/13_pretokenizacion.ipynb) | Comparación real OPUS/Dolma, decisión `gpt2` para nuevos pilotos y preparación reproducible |
-| [14 · Pérdida por token](notebooks/14_perdida_por_token.ipynb) | Rangos de bytes, cuatro checkpoints reales verificados y diferencias descriptivas por categoría/documento |
-| [15 · Dispersión y cohesión incremental](notebooks/15_dispersion_y_cohesion_incremental.ipynb) | Equivalencia sintética y 40 tokenizadores Dolma hasta 32K; reversibilidad y costos |
-| [16 · Pipeline y registro](notebooks/16_pipeline_tidy_y_registro.ipynb) | Ingesta real de los 168 modelos, particiones usadas y plan de evidencia desde las tablas finales |
-| [17 · Intervalos y calibración](notebooks/17_bootstrap_intervalos_y_calibracion.ipynb) | Simulaciones, comprobaciones de agrupación y dispersión real entre semillas para orientar el diseño |
-| [18 · Escala](notebooks/18_barrido_de_escala.ipynb) | Plan, circuito simulado y auditoría de 42 entrenamientos GPU con intervalos exploratorios |
-| [19 · Categorías, documentos y controles](notebooks/19_categorias_documentos_y_controles.ipynb) | Diagnóstico de seis semillas con BPE, BPE-A, información y tres controles aleatorios; protocolo y ejemplos reproducibles |
-| [20 · Categorías y documentos en Dolma](notebooks/20_dolma_categorias_y_documentos.ipynb) | Pérdidas de 42 modelos existentes, 28 contrastes, contribuciones por categoría y ejemplos con contexto |
-| [26 · Detectores H4 y H2](notebooks/26_detectores_h4_y_h2.ipynb) | Detectores de entidades poco frecuentes e idioma (reconocedor/clasificador inyectados, sin validar con datos reales) y H2 con intervalo; tabla de H2 de los 42 modelos Dolma |
-| [27 · Capacidades y cruce de reservas](notebooks/27_capacidades_y_cruce_de_reservas.ipynb) | Evaluador de BLiMP, reversión de cadenas con ajuste idéntico y control de azar, criterio de no inferioridad y cruce de copias con reservas (`scripts/audit_reserve_overlap.py`); comprobado con juguetes y datos sintéticos |
+Desde el 29 de noviembre de 2026 hay un notebook por tema. Cada uno reúne, sin reejecutarlos, varios notebooks anteriores como secciones. Cada sección conserva el número original en su título («18 · Subir la escala…»), sus salidas y sus observaciones. Por eso, cuando un documento, una issue o un commit dice «notebook 18», se refiere a la sección 18, que está en el notebook indicado en la tabla de correspondencia. Las versiones anteriores están en la etiqueta `notebooks-originales-2026-11-29`.
 
-Para entender el método, empezar por 01–03. Para revisar el avance experimental, leer 06–08. Los notebooks distinguen resultados ejecutados de tareas pendientes y conservan las limitaciones de cada etapa.
+| Notebook | Pregunta que responde | Secciones (número original) |
+| --- | --- | --- |
+| [01 · Tokenizadores](notebooks/01_tokenizadores.ipynb) | Cómo se construyen BPE, BPE-A, la regla de información y los controles, y qué propiedades cumplen (método, T1) | 01, 02, 03, 09, 12, 13, 15 |
+| [02 · Medición e inferencia](notebooks/02_medicion_e_inferencia.ipynb) | Pérdida por token, pipeline tidy, intervalos, contexto comparable, igual cómputo y tablas T1–T5 | 14, 16, 17, 22, 23, 33 |
+| [03 · Experimentos OPUS](notebooks/03_experimentos_opus.ipynb) | Historia de desarrollo con libros y noticias en inglés y español: controles, réplicas y reserva (H1/H3 exploratorias) | 04, 05, 06, 07, 08, 10, 11, 19 |
+| [04 · Datos Dolma](notebooks/04_datos_dolma.ipynb) | Preparación reproducible de Dolma y corpus del régimen principal | 24, 25 |
+| [05 · Piloto Dolma](notebooks/05_piloto_dolma.ipynb) | 42 modelos chicos: escala, dónde cambia la pérdida (H4 parcial) y embeddings de las piezas exclusivas | 18, 20, 42 |
+| [06 · Régimen principal](notebooks/06_regimen_principal.ipynb) | Tokenizadores finales, runner, calibración y protocolo congelado de los ocho modelos | 27 (tokenizadores), 21 |
+| [07 · Capacidades y H4](notebooks/07_capacidades_y_h4.ipynb) | BLiMP, reversión de cadenas, detectores de H4, H2 y cohorte de evaluación final | 26, 27 (capacidades y reservas) |
+| [08 · Varios idiomas](notebooks/08_extension_multilingue.ipynb) | Extensión secundaria en ocho idiomas | 34, 35 |
+| [09 · Otras construcciones de vocabulario](notebooks/09_extensiones_vocabulario.ipynb) | ByteSpan como comparador y la extensión Scaffold+SA | 32, 37 |
+
+Para entender el método, leer el 01. Para la evidencia exploratoria, el 03 y el 05. Para la comparación principal, el 06 y el 07.
+
+**Correspondencia de los números anteriores.** El 42 se llamaba 26 hasta el 28/11/2026.
+
+| Notebook anterior | Notebook actual |
+| --- | --- |
+| 01 · `01_bpe_paso_a_paso` | [01_tokenizadores](notebooks/01_tokenizadores.ipynb) |
+| 02 · `02_bpe_a_paso_a_paso` | [01_tokenizadores](notebooks/01_tokenizadores.ipynb) |
+| 03 · `03_comparacion_bpe_bpe_a` | [01_tokenizadores](notebooks/01_tokenizadores.ipynb) |
+| 04 · `04_bpe_modelo_chico` | [03_experimentos_opus](notebooks/03_experimentos_opus.ipynb) |
+| 05 · `05_baseline_bilingue` | [03_experimentos_opus](notebooks/03_experimentos_opus.ipynb) |
+| 06 · `06_comparacion_informacion_bilingue` | [03_experimentos_opus](notebooks/03_experimentos_opus.ipynb) |
+| 07 · `07_desarrollo_y_reserva` | [03_experimentos_opus](notebooks/03_experimentos_opus.ipynb) |
+| 08 · `08_control_inicializacion_y_replicas` | [03_experimentos_opus](notebooks/03_experimentos_opus.ipynb) |
+| 09 · `09_diagnostico_fusiones_y_tipos` | [01_tokenizadores](notebooks/01_tokenizadores.ipynb) |
+| 10 · `10_cohesion_predictiva_piloto` | [03_experimentos_opus](notebooks/03_experimentos_opus.ipynb) |
+| 11 · `11_estabilidad_semillas_y_grupos` | [03_experimentos_opus](notebooks/03_experimentos_opus.ipynb) |
+| 12 · `12_motor_incremental_16k_32k` | [01_tokenizadores](notebooks/01_tokenizadores.ipynb) |
+| 13 · `13_pretokenizacion` | [01_tokenizadores](notebooks/01_tokenizadores.ipynb) |
+| 14 · `14_perdida_por_token` | [02_medicion_e_inferencia](notebooks/02_medicion_e_inferencia.ipynb) |
+| 15 · `15_dispersion_y_cohesion_incremental` | [01_tokenizadores](notebooks/01_tokenizadores.ipynb) |
+| 16 · `16_pipeline_tidy_y_registro` | [02_medicion_e_inferencia](notebooks/02_medicion_e_inferencia.ipynb) |
+| 17 · `17_bootstrap_intervalos_y_calibracion` | [02_medicion_e_inferencia](notebooks/02_medicion_e_inferencia.ipynb) |
+| 18 · `18_barrido_de_escala` | [05_piloto_dolma](notebooks/05_piloto_dolma.ipynb) |
+| 19 · `19_categorias_documentos_y_controles` | [03_experimentos_opus](notebooks/03_experimentos_opus.ipynb) |
+| 20 · `20_dolma_categorias_y_documentos` | [05_piloto_dolma](notebooks/05_piloto_dolma.ipynb) |
+| 21 · `21_runner_escala_memoria_y_reanudacion` | [06_regimen_principal](notebooks/06_regimen_principal.ipynb) |
+| 22 · `22_contexto_comparable_bytes` | [02_medicion_e_inferencia](notebooks/02_medicion_e_inferencia.ipynb) |
+| 23 · `23_comparacion_igual_computo` | [02_medicion_e_inferencia](notebooks/02_medicion_e_inferencia.ipynb) |
+| 24 · `24_preparacion_dolma_sqlite` | [04_datos_dolma](notebooks/04_datos_dolma.ipynb) |
+| 25 · `25_corpus_principal_dolma` | [04_datos_dolma](notebooks/04_datos_dolma.ipynb) |
+| 26 · `26_detectores_h4_y_h2` | [07_capacidades_y_h4](notebooks/07_capacidades_y_h4.ipynb) |
+| 27 · `27_capacidades_y_cruce_de_reservas` | [07_capacidades_y_h4](notebooks/07_capacidades_y_h4.ipynb) |
+| 27 · `27_tokenizadores_regimen_principal` | [06_regimen_principal](notebooks/06_regimen_principal.ipynb) |
+| 32 · `32_bytespan_piloto` | [09_extensiones_vocabulario](notebooks/09_extensiones_vocabulario.ipynb) |
+| 33 · `33_tablas_principal_y_h2` | [02_medicion_e_inferencia](notebooks/02_medicion_e_inferencia.ipynb) |
+| 34 · `34_protocolo_multilingue` | [08_extension_multilingue](notebooks/08_extension_multilingue.ipynb) |
+| 35 · `35_resultados_multilingue` | [08_extension_multilingue](notebooks/08_extension_multilingue.ipynb) |
+| 37 · `37_diagnostico_scaffold_sa` | [09_extensiones_vocabulario](notebooks/09_extensiones_vocabulario.ipynb) |
+| 42 · `42_intervencion_embeddings` | [05_piloto_dolma](notebooks/05_piloto_dolma.ipynb) |
+
+**Cómo ejecutar.** Cada sección empieza con su propia celda de configuración y se ejecuta sola. No conviene ejecutar un notebook entero: muchas secciones necesitan artefactos locales fuera de Git y, sin ellos, reemplazan salidas válidas por avisos de «no ejecutado». Un trabajo nuevo se agrega como sección del notebook de su tema, no como un notebook aparte.
 
 ## Organización
 
@@ -66,7 +96,7 @@ python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 ```
 
-Seleccionar `.venv` como kernel en VS Code o Jupyter y ejecutar las celdas en orden. Reiniciar el kernel después de cambiar módulos. Para usar Jupyter en el navegador, instalar además JupyterLab o Notebook. Los notebooks 01–03 y los tokenizadores usan solo la biblioteca estándar; entrenar requiere PyTorch.
+Seleccionar `.venv` como kernel en VS Code o Jupyter y ejecutar, en orden, las celdas de la sección que se quiere reproducir. Reiniciar el kernel después de cambiar módulos. Para usar Jupyter en el navegador, instalar además JupyterLab o Notebook. Las secciones 01–03 y los tokenizadores usan solo la biblioteca estándar; entrenar requiere PyTorch.
 
 Las configuraciones corresponden a estas etapas:
 

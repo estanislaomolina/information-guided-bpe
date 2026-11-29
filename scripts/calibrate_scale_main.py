@@ -30,7 +30,8 @@ def main():
     bundle=args.bundle.resolve(strict=True)
     output=args.out_dir.resolve()
     output.mkdir(parents=True,exist_ok=False)
-    notebook=ROOT/'notebooks/21_runner_escala_memoria_y_reanudacion.ipynb'
+    # El notebook 21 original es una sección de 06_regimen_principal (unificación del 29/11/2026).
+    notebook=ROOT/'notebooks/06_regimen_principal.ipynb'
     source=json.loads(notebook.read_text())
     cells=[c for c in source['cells'] if 'calibrate_main_inputs_cuda' in c.get('metadata',{}).get('tags',[])]
     if len(cells)!=2:raise ValueError('Revisar estructura del notebook 21')
