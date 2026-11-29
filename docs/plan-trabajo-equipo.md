@@ -56,7 +56,13 @@ Preparar un subconjunto Dolma mayor, con documentos relacionados agrupados y ded
 
 Fijar la muestra de entrenamiento de tokenizadores y los parámetros de señal/α solo con train y desarrollo; orden 3 y α=0,9 del piloto no son una selección final ya concluida. Hacer calibración corta con la arquitectura y vocabulario objetivo: memoria, batch, velocidad, checkpoints y margen de disco/tiempo. Los tiempos de `xs` y los supuestos de `scale_v1.json` no son una medición válida del modelo grande.
 
-**Adecuaciones concretas del código antes de lanzar:** el runner actual codifica los flujos completos en memoria, guarda el checkpoint final y no pasa el presupuesto de comparación por FLOPs a `lm.train`, aunque el modelo de entrenamiento ya admite esa evaluación. Hay que medir RAM además de VRAM, decidir si hace falta lectura/codificación por bloques conservando orden y bytes, y conectar evaluación/guardado a igual cómputo. La auditoría actual está especializada en BPE/información del piloto: adaptar cobertura y controles al protocolo nuevo, con comprobaciones pequeñas en notebooks. Reutilizar la infraestructura no significa que el régimen principal ya sea ejecutable sin estos ajustes.
+**Adecuaciones identificadas al formular el plan:** el runner de entonces materializaba los flujos completos, guardaba solo el estado final y no conectaba el presupuesto de comparación por FLOPs. La auditoría tenía supuestos del piloto. Estas brechas se siguen en [#13](https://github.com/estanislaomolina/information-guided-bpe/issues/13).
+
+**Actualización de preparación al 20 de noviembre:** ya están implementados y comprobados los flujos por bloques, estados reanudables, evidencia opcional a igual cómputo y auditoría de la matriz con controles. Los tokenizadores finales de #30 se verificaron por hash; una fixture CPU de ocho celdas con los cuatro selectores reales de 32K conserva pesos/pérdidas al retomar entre procesos. El [notebook 21, secciones 13–14](../notebooks/21_runner_escala_memoria_y_reanudacion.ipynb), conserva comprobaciones, calibración corta BPE/información xl/32K con entradas finales, comandos y límites. Estanislao confirmó una GPU por persona y disponibilidad todo el día salvo mantenimiento; el reparto estable 3/3/2 sigue propuesto, sin inferir hardware idéntico entre personas.
+
+**Decisiones posteriores de Estanislao:** aprobó una época completa por modelo sobre los mismos textos, conservar el modelo final y el primer checkpoint que alcance los FLOPs de BPE (declarar «no alcanzado» sin extrapolar cuando corresponda), y sesiones de hasta una hora con checkpoints cada 300 s y guardado cooperativo al detenerse. Decidió no imponer un máximo total obligatorio de horas-GPU: el equipo revisará el consumo real por sesión y decidirá la continuidad; se retira la propuesta de techo de 110 horas.
+
+El umbral de diferencia relativa de FLOPs finales permanece sin adoptar: el 1 % fue una propuesta cuestionada, y corresponde calcular primero las razones sobre los flujos completos antes de acordarlo. Cuota/persistencia y ubicación del respaldo externo de checkpoints siguen pendientes, al igual que el cierre de #13/#15 y sus dependencias de reservas en #31. Esta preparación no habilita la matriz principal ni sustituye medición sostenida.
 
 **Entregable B:** manifiestos y auditoría de grupos, configuración nueva con rutas/valores reales, matriz de modelos, presupuesto y calibración. No crear una configuración aparentemente ejecutable con datos o tiempos inventados. Si ~100M no es viable, acordar un tamaño/presupuesto menor y documentar que cambia el alcance.
 
@@ -134,13 +140,57 @@ No son tres investigaciones independientes: trabajan sobre datos y medición aco
 
 **Próxima entrega conjunta:** protocolo de escala BPE/información con datos y presupuesto verificables, medición definida y decisión justificada sobre el piloto de la combinación. Esto organiza el salto pendiente del notebook 18 y la continuación del 20, mientras permite desarrollar la nueva propuesta sin desplazar el objetivo original.
 
+## 8. Qué se podrá concluir: escenarios y tablas (#27)
+
+**Decisión operativa del 16 de noviembre de 2026.** Esta sección no agrega análisis al survey: fija, antes de entrenar los ocho modelos de #17 y de abrir test, qué se reporta en cada resultado posible. La versión definitiva depende del protocolo (#15) y de la política de contexto (#11); hasta entonces es una propuesta de trabajo.
+
+### 8.1. Escenarios y qué se reporta
+
+| Resultado en test | Qué se afirma | Qué no se afirma |
+|---|---|---|
+| Límite superior del IC 95 % de la razón información/BPE menor que 1, la mejora se mantiene en el checkpoint a igual cómputo y se cumplen los tres márgenes | Mejora respaldada en este régimen (H3) | Que se deba al tamaño del modelo o que valga para otros corpus |
+| IC menor que 1 con igual exposición a bytes, pero no a igual cómputo | No se reporta como mejora, según el survey; se informan ambos contrastes | Ventaja de la regla |
+| Información no alcanza los FLOPs de BPE (`not_reached`) | El contraste a igual bytes ya le da a información, como mucho, el cómputo de BPE; se informa sin intervalo a igual cómputo | Un segundo contraste que no existe |
+| El IC incluye 1 | Resultado no concluyente, con el efecto mínimo detectable de la tabla de diseño | Equivalencia entre reglas |
+| Límite inferior del IC mayor que 1 | Información es peor que BPE en este régimen; H3 falsada aquí | Que la regla sea peor en general |
+| Mejora en BPB pero falla un margen (tokens por byte ≥ 1,03, BLiMP ≤ −2 pp, reversión ≤ −3 pp) | Mejora predictiva con costo declarado; no cumple la pregunta completa del survey | Mejora sin degradación |
+| Signos opuestos entre categorías o fuentes | Heterogeneidad descrita en T3, sin elegir la categoría favorable | H4 confirmada, salvo que estuviera fijada de antemano |
+| Corridas interrumpidas o menos de tres semillas por regla | Alcance exploratorio, con las semillas disponibles y su incertidumbre | El contraste confirmatorio |
+| Las fuentes reservadas no pasan la auditoría cruzada | Evaluación sobre grupos nuevos de las mismas fuentes, declarada como tal | Test de fuentes independientes |
+| El régimen de ~100M no es viable en S004 | Reducción de alcance acordada con los profesores antes de entrenar | Que el piloto sea la evaluación final |
+
+En todos los casos se reportan las tres semillas, el intervalo conservador y los controles BPE-A y dispersión como descriptivos (una semilla, sin intervalo).
+
+### 8.2. Diseño de las tablas
+
+Las columnas son las que ya produce `survey.pipeline.analyze`; lo nuevo es de qué corridas sale cada fila en el régimen principal.
+
+| Tabla | Pregunta | Filas | Columnas principales | Origen | Hipótesis |
+|---|---|---|---|---|---|
+| T1 Segmentación | ¿Cómo segmenta cada regla? | Seis reglas × 16K/32K en el piloto de tokenizadores; cuatro reglas a 32K en el principal | tokens por byte, CV de información en desarrollo, piezas usadas, costo de construcción | Tokenizadores sobre el train nuevo (#12) | H1; margen de eficiencia |
+| T2 Desempeño | ¿Información mejora el BPB frente a BPE? | Información, BPE-A y dispersión contra BPE; panel aparte para igual cómputo y para la extensión | BPB por regla, razón media, intervalos t, bootstrap y conservador, semillas, decisión | Ocho modelos de #17; test abierto una vez (#18) | H3 |
+| T3 Dónde cambia | ¿En qué textos difieren? | Categorías numéricas, entidades poco frecuentes, otros idiomas, y fuentes | razón por categoría, soporte en bytes, contribución al ΔBPB global | Detectores de #18 sobre las pérdidas alineadas a bytes | H4 |
+| T4 Mecanismo | ¿Por qué difieren? | Ver 8.3 | Ver 8.3 | Piloto, #11, #26 | H2 |
+| T5 Costo y capacidades | ¿A qué costo? | Las cuatro reglas | bytes y FLOPs de entrenamiento, segundos, construcción del tokenizador, BLiMP, reversión | Recibos de #17 y evaluación de #18 | Márgenes de no inferioridad |
+
+### 8.3. Qué falta para T4
+
+Con cuatro reglas a un solo vocabulario, la correlación entre métricas del tokenizador y BPB que hoy calcula T4 tiene cuatro puntos: es descriptiva y no identifica un mecanismo. Para que la tabla diga algo se necesitan cuatro entradas, cada una con su tarea:
+
+1. **H2:** CV de la pérdida por token de información contra BPE, con el mismo bootstrap que T2. Sale de las pérdidas por token de #17; falta implementarlo como fila de T4.
+2. **Sensibilidad al contexto:** las dos políticas de evaluación de #11 lado a lado, para separar el efecto de la regla del efecto de las posiciones de ventana.
+3. **Intervención en embeddings (#26):** cambio de BPB al perturbar piezas exclusivas de cada regla frente a piezas compartidas de igual frecuencia. Es la única entrada que interviene en vez de asociar.
+4. **Uso de piezas y fuentes:** frecuencia residual y concentración por fuente (#14), solo si la extensión sigue.
+
+Las entradas 1 y 2 son parte del principal; 3 y 4 son secundarias y se reportan aunque el resultado sea nulo.
+
 ## Fuentes, registro y temas secundarios
 
 - [Scaffold-BPE: método y experimentos](https://arxiv.org/html/2404.17808v3), [repositorio consultado](https://github.com/Aaron-LHR/Scaffold-BPE).
 - [SA-BPE: publicación](https://aclanthology.org/2026.acl-long.1812/), [método completo](https://arxiv.org/html/2604.14053v1), [código oficial](https://github.com/pchizhov/sa-bpe).
 - Fuentes del proyecto: notebooks 01–20, configuraciones vigentes y artefactos identificados. La cuenta de escala usa `survey.scale.parameter_counts`, `MODEL_LADDER['xl']` y bytes/token de `configs/scale_dolma_gpu_v1.json`; es planificación, no un entrenamiento nuevo.
 
-Embeddings y aplicación quedan como posibilidades posteriores con pregunta y presupuesto propios; no bloquean estos hitos. Ya existe control de inicialización por pieza y el modelo comparte pesos de entrada/salida.
+Aplicación queda como posibilidad posterior con pregunta y presupuesto propios. El análisis de embeddings pasó a ser un pedido de los profesores posterior a este plan: se sigue en #26 como tarea secundaria que no bloquea estos hitos. Ya existe control de inicialización por pieza y el modelo comparte pesos de entrada/salida.
 
 Registrar configuración, hashes, versiones, semillas, exposición y costos. Corpus, checkpoints y ejemplos quedan locales. Revisar salidas e interpretaciones al ejecutar notebooks. No se ejecutaron entrenamientos nuevos; regenerar el PDF si cambia el plan.
 

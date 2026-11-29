@@ -8,7 +8,8 @@ Etapas:
 - `ingest`: lee los resultados existentes (estabilidad, tokenizadores del piloto, barrido de
   escala) y escribe el archivo tidy (`survey.tidy`).
 - `ledger`: arma/actualiza el registro de particiones (`survey.ledger`).
-- `analyze`: tablas T1-T5 desde el tidy, con IC (`survey.bootstrap`) y tabla de diseño.
+- `analyze`: tablas T1-T5 desde el tidy, con IC (`survey.bootstrap`), tabla de diseño y la tabla
+  de H2 (`t2_h2_loss_cv`: razón de CV de la pérdida por token pareada por semilla, `survey.h2`).
 - `plan`: dimensiona el barrido de escala (`survey.scale`).
 - `train`: ejecuta celdas del barrido (`survey.scale_run`).
 """
@@ -22,7 +23,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import bootstrap, ledger as ledger_module, scale, scale_run, tidy
+from . import bootstrap, h2, ledger as ledger_module, scale, scale_run, tidy
 
 
 def _read(path: Path) -> dict:
@@ -152,7 +153,8 @@ def analyze(rows: list[dict], config: dict, ledger: dict | None = None, out_dir:
     if split == "confirmation":
         if ledger is None or not any(e["status"] == "opened" and e["split"] in ("confirmation", "final_test") for e in ledger["entries"]):
             raise ValueError("No se puede analizar confirmation sin una apertura registrada en el registro de particiones")
-    result = {"t1_tokenizers": [], "t2_variants": [], "t3_categories": [], "t4_correlation": [], "t5_cost": [], "design": []}
+    result = {"t1_tokenizers": [], "t2_variants": [], "t2_h2_loss_cv": [], "t3_categories": [], "t4_correlation": [],
+              "t5_cost": [], "design": []}
     # T1: tokenizadores
     for r in (x for x in rows if x["level"] == "tokenizer"):
         cell = next((c for c in result["t1_tokenizers"] if (c["corpus"], c["language"], c["variant"], c["vocab_size"], c["pretokenization"])
@@ -171,6 +173,8 @@ def analyze(rows: list[dict], config: dict, ledger: dict | None = None, out_dir:
         for r in subset:
             if r["split"] == split and r["group"] == tidy.ALL and r["metric"] == "bpb":
                 flows[(_label(r), r["model_seed"])] = r["value"]
+        cvs = {(_label(r), r["model_seed"]): r["value"] for r in subset
+               if r["split"] == split and r["group"] == tidy.ALL and r["metric"] == "loss_cv"}
         labels = sorted({k[0] for k in flows})
         if baseline not in labels:
             continue
@@ -228,6 +232,12 @@ def analyze(rows: list[dict], config: dict, ledger: dict | None = None, out_dir:
                 row["decision_interval"] = "t entre semillas"
                 row["decision_context"] = "flujo completo"
             result["t2_variants"].append(row)
+            # H2 (secundaria): razón de CV de la pérdida por token, pareada por semilla. Solo si ambas
+            # variantes tienen loss_cv; describe variación entre semillas, no entre documentos.
+            h2_row = h2.seed_ratio_summary({s: v for (name, s), v in cvs.items() if name == label},
+                                           {s: v for (name, s), v in cvs.items() if name == baseline})
+            if h2_row is not None:
+                result["t2_h2_loss_cv"].append({**where, "variant": label, "baseline": baseline, "split": split, **h2_row})
             if row.get("ratio_sd") is not None:
                 result["design"].append({**where, "variant": label, "seeds_observed": len(seeds), "seed_ratio_sd": row["ratio_sd"],
                                          **{f"mde_ratio_{s}_seeds": bootstrap.minimum_detectable_ratio(row["ratio_sd"], s) for s in (3, 6, 10, 20)}})
