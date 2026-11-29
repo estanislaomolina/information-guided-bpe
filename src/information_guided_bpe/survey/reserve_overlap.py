@@ -133,50 +133,100 @@ def _set_meta(db, key, value):
     db.execute("INSERT OR REPLACE INTO meta VALUES (?, ?)", (key, json.dumps(value, sort_keys=True)))
 
 
+def _sign_index_batch(batch, config):
+    """Firmar un lote fuera del escritor SQLite; salida ordenada y sin texto."""
+    signer = Signer(config)
+    result = []
+    for offset, line in batch:
+        row = json.loads(line)
+        sign = signer.sign(row["texts"]["en"])
+        result.append((offset, len(line), row["id"], row.get("host"), sign["exact"], sign["keys"]))
+    return result
+
+
 def index_prepared(db, folder: Path, manifest: dict, signer: Signer, splits, *, batch_size: int = 256,
-                   should_stop=None) -> dict:
-    """Indexa los documentos preparados (copias exactas, bandas, offsets y hosts). Reanudable."""
+                   should_stop=None, workers: int = 1) -> dict:
+    """Indexar en orden con firma paralela opcional y un único escritor SQLite.
+
+    Solo se confirma un lote después de escribirlo completamente; el offset
+    guardado corresponde al último registro confirmado, no a lectura adelantada.
+    El reparto no modifica firmas, orden ni selección. La cola tiene a lo sumo
+    dos lotes por worker. Cambiar workers al retomar no cambia la identidad.
+    """
+    from concurrent.futures import ProcessPoolExecutor
+    from collections import deque
+    import multiprocessing
+    if type(workers) is not int or workers < 1 or batch_size < 1:
+        raise ValueError("Workers y tamaño de lote positivos")
+    sign_config = {key: manifest["config"][key] for key in
+                   ("seed", "minhash_permutations", "minhash_bands", "near_jaccard", "max_shingles")}
     counts = {}
-    for split in splits:
-        entry = manifest["splits"][split]
-        path = folder / entry["path"]
-        position = _meta(db, f"index_offset:{split}", 0)
-        done = _meta(db, f"index_done:{split}", False)
-        if done:
-            counts[split] = _meta(db, f"index_count:{split}")
-            continue
-        count = _meta(db, f"index_count:{split}", 0)
-        with path.open("rb") as handle:
-            handle.seek(position)
-            offset = position
-            while True:
-                line = handle.readline()
-                if not line:
-                    break
-                row = json.loads(line)
-                sign = signer.sign(row["texts"]["en"])
-                doc_no = db.execute("INSERT INTO docs(split,offset,doc_id) VALUES (?,?,?)",
-                                    (split, offset, row["id"])).lastrowid
-                db.execute("INSERT OR IGNORE INTO exact VALUES (?,?)", (sign["exact"], doc_no))
-                db.executemany("INSERT OR IGNORE INTO buckets VALUES (?,?,?)",
-                               [(band, key, doc_no) for band, key in sign["keys"]])
-                if row.get("host"):
-                    db.execute("INSERT OR IGNORE INTO hosts VALUES (?,?)", (row["host"], split))
-                offset += len(line)
-                count += 1
-                if count % batch_size == 0:
-                    _set_meta(db, f"index_offset:{split}", offset)
+    executor = ProcessPoolExecutor(max_workers=workers, mp_context=multiprocessing.get_context("spawn")) if workers > 1 else None
+    try:
+        for split in splits:
+            entry = manifest["splits"][split]
+            path = folder / entry["path"]
+            position = _meta(db, f"index_offset:{split}", 0)
+            if _meta(db, f"index_done:{split}", False):
+                counts[split] = _meta(db, f"index_count:{split}")
+                continue
+            count = _meta(db, f"index_count:{split}", 0)
+            with path.open("rb") as handle:
+                handle.seek(position)
+                def batches():
+                    offset = position
+                    while True:
+                        batch = []
+                        for _ in range(batch_size):
+                            line = handle.readline()
+                            if not line:
+                                break
+                            batch.append((offset, line))
+                            offset += len(line)
+                        if not batch:
+                            return
+                        yield batch
+                def signed():
+                    if executor is None:
+                        for batch in batches():
+                            yield _sign_index_batch(batch, sign_config)
+                    else:
+                        iterator = iter(batches())
+                        pending = deque()
+                        for _ in range(2 * workers):
+                            batch = next(iterator, None)
+                            if batch is None:
+                                break
+                            pending.append(executor.submit(_sign_index_batch, batch, sign_config))
+                        while pending:
+                            yield pending.popleft().result()
+                            batch = next(iterator, None)
+                            if batch is not None:
+                                pending.append(executor.submit(_sign_index_batch, batch, sign_config))
+                for batch in signed():
+                    for offset, length, doc_id, host, exact, keys in batch:
+                        doc_no = db.execute("INSERT INTO docs(split,offset,doc_id) VALUES (?,?,?)", (split, offset, doc_id)).lastrowid
+                        db.execute("INSERT OR IGNORE INTO exact VALUES (?,?)", (exact, doc_no))
+                        db.executemany("INSERT OR IGNORE INTO buckets VALUES (?,?,?)", [(band, key, doc_no) for band, key in keys])
+                        if host:
+                            db.execute("INSERT OR IGNORE INTO hosts VALUES (?,?)", (host, split))
+                        position = offset + length
+                        count += 1
+                    _set_meta(db, f"index_offset:{split}", position)
                     _set_meta(db, f"index_count:{split}", count)
                     db.commit()
+                    if count % 65536 == 0:
+                        print(f"Índice de reservas: {split} {count} documentos", flush=True)
                     if should_stop is not None and should_stop(split, count):
                         raise InterruptedError(f"Indexación interrumpida en {split}: {count} documentos")
-        _set_meta(db, f"index_offset:{split}", offset)
-        _set_meta(db, f"index_count:{split}", count)
-        _set_meta(db, f"index_done:{split}", True)
-        db.commit()
-        if count != entry["fragments"]:
-            raise ValueError(f"{split}: se indexaron {count} documentos y el manifiesto declara {entry['fragments']}")
-        counts[split] = count
+            _set_meta(db, f"index_done:{split}", True)
+            db.commit()
+            if count != entry["fragments"]:
+                raise ValueError(f"{split}: se indexaron {count} documentos y el manifiesto declara {entry['fragments']}")
+            counts[split] = count
+    finally:
+        if executor is not None:
+            executor.shutdown(wait=True, cancel_futures=True)
     return counts
 
 
@@ -276,7 +326,7 @@ def scan_reserve(db, folder: Path, signer: Signer, source: str, path: Path, hits
 
 def audit_reserves(prepared: Path, reserves: dict, output: Path, *, authorization: str, splits=("train", "signal_dev", "model_dev"),
                    limit_bytes: int | None = None, batch_size: int = 256, max_record_bytes: int = 16 << 20,
-                   min_bytes: int = 0, should_stop=None) -> dict:
+                   min_bytes: int = 0, should_stop=None, workers: int = 1) -> dict:
     """Cruce completo. Devuelve el informe (también escrito en `output/reserve_overlap_report.json`).
 
     `prepared`: carpeta con `manifest.json` y los splits de `dolma_disk.prepare`.
@@ -286,6 +336,12 @@ def audit_reserves(prepared: Path, reserves: dict, output: Path, *, authorizatio
     """
     if not isinstance(authorization, str) or len(authorization.strip()) < 8:
         raise ValueError("Declarar la autorización de la apertura limitada (quién y cuándo) antes de leer las reservas")
+    if (type(workers) is not int or workers < 1 or type(batch_size) is not int or batch_size < 1
+            or type(min_bytes) is not int or min_bytes < 0
+            or (limit_bytes is not None and (type(limit_bytes) is not int or limit_bytes < 1))):
+        raise ValueError("Workers/lotes/límites positivos y min_bytes no negativo")
+    code_identity = {name: dolma_disk.sha(Path(__file__).parent / name)
+                     for name in ("reserve_overlap.py", "dolma_disk.py")}
     prepared, output = Path(prepared), Path(output)
     manifest = json.loads((prepared / "manifest.json").read_text(encoding="utf-8"))
     if manifest.get("format") != dolma_disk.FORMAT:
@@ -302,13 +358,20 @@ def audit_reserves(prepared: Path, reserves: dict, output: Path, *, authorizatio
     limit_bytes = limit_bytes or config["max_decompressed_bytes_per_source"]
     output.mkdir(parents=True, exist_ok=True)
     signer = Signer(config)
+    # Una reserva o filtro distinto no puede reutilizar resultados anteriores
+    # solo por coincidir el nombre de la fuente. Fijar identidad antes del cruce.
+    source_identity = {name: {"sha256": dolma_disk.sha(Path(path)),
+                              "bytes": Path(path).stat().st_size}
+                       for name, path in sorted(reserves.items())}
     identity = {"manifest_sha256": hashlib.sha256((prepared / "manifest.json").read_bytes()).hexdigest(),
-                "splits": sorted(splits), "format": REPORT_FORMAT}
+                "splits": sorted(splits), "format": REPORT_FORMAT,
+                "sources": source_identity, "limit_bytes": limit_bytes,
+                "min_bytes": min_bytes, "max_record_bytes": max_record_bytes}
     started = time.time()
     db = _open_db(output / "overlap_workspace.sqlite3", identity)
     try:
         _set_meta(db, "manifest_splits", {s: manifest["splits"][s] for s in manifest["splits"]})
-        indexed = index_prepared(db, prepared, manifest, signer, splits, batch_size=batch_size, should_stop=should_stop)
+        indexed = index_prepared(db, prepared, manifest, signer, splits, batch_size=batch_size, should_stop=should_stop, workers=workers)
         sources = {}
         for name in sorted(reserves):
             done = db.execute("SELECT stats FROM done_sources WHERE name=?", (name,)).fetchone()
@@ -328,6 +391,7 @@ def audit_reserves(prepared: Path, reserves: dict, output: Path, *, authorizatio
     finally:
         db.close()
     report = {"format": REPORT_FORMAT, "authorization": authorization.strip(),
+              "code_sha256": code_identity,
               "manifest_sha256": identity["manifest_sha256"], "corpus": manifest.get("corpus"), "splits_indexed": indexed,
               "method": {"normalization": "palabras \\w+ en minúsculas plegadas", "exact": "SHA-256 del texto normalizado",
                          "shingle_words": 5, "near_jaccard": config["near_jaccard"], "max_shingles": config["max_shingles"],

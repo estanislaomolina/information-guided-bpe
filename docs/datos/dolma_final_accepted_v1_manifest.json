@@ -1,0 +1,254 @@
+{
+  "format": "dolma_reserved_cohort_v1",
+  "status": "accepted_for_future_predictive_evaluation",
+  "recorded_at_utc": "2026-11-21T07:02:03.124815+00:00",
+  "main_manifest_sha256": "1eca11246dab4b944252eb5116ae4f1832c185175ffe687530efc1503e9dbc8f",
+  "opening_receipt_sha256": "73743f471f87ed30881da910c255f0a87446c473c7658142305023781f160ee0",
+  "policy": {
+    "format": "reserve_acceptance_v1",
+    "min_accepted_sources": 2,
+    "min_bytes_per_accepted_source": 1048576,
+    "min_total_text_bytes": 33554432,
+    "min_total_groups": 30,
+    "reference_scope": "main train/signal_dev/model_dev plus all locally identified historical Dolma train/development files",
+    "policy": "exclude whole candidate groups with any exact/near/host hit; never modify training data",
+    "quality_metrics_used": false,
+    "selection_after_predictive_evaluation": false,
+    "rationale": "Fixed feasibility floor for a bounded final cohort, not a statistical sufficiency guarantee. Parameters fixed before acceptance; no expansion driven by predictive results."
+  },
+  "source_selection": {
+    "format": "reserve_preparation_v1",
+    "authorization": "Estanislao autorizó completar #31 autónomamente el 21/11/2026; apertura limitada de integridad, coherente con autorización de Sofía registrada en #31 el 18/11",
+    "purpose": "independence_audit_only_no_predictive_metrics",
+    "url_list": "https://huggingface.co/datasets/allenai/dolma/raw/main/urls/v1_7.txt",
+    "url_list_sha256": "9fa8c2f0eb57149ff7914b35ca2ffb8da221c02786d712bcba5f6c39d294b49e",
+    "selection_seed": 20261121,
+    "sources": [
+      "wiki",
+      "pes2o",
+      "redpajama-stackexchange",
+      "wikiref_megawika"
+    ],
+    "shards_per_source": 1,
+    "compressed_prefix_bytes_per_source": 33554432,
+    "max_decompressed_bytes_per_source": 1073741824,
+    "candidate_text_bytes_per_source": 67108864,
+    "min_document_bytes": 256,
+    "max_document_bytes": 65536,
+    "near_jaccard": 0.85,
+    "max_shingles": 2048,
+    "minhash_permutations": 16,
+    "minhash_bands": 4,
+    "contamination_policy": "exclude_candidate_groups_with_exact_near_or_shared_host; never modify main corpus",
+    "sampling_scope": "fixed bounded shard prefixes; not a representative or exhaustive audit of whole reserved sources",
+    "main_manifest_sha256": "1eca11246dab4b944252eb5116ae4f1832c185175ffe687530efc1503e9dbc8f"
+  },
+  "reference_scope": {
+    "main": {
+      "train": 2675983,
+      "signal_dev": 22838,
+      "model_dev": 23038
+    },
+    "historical": {
+      "historical_dolma_scale_pilot_v1_train": {
+        "path": "/home/estanislao/Documents/Procesamiento del lenguaje natural/Research Project/data/dolma_scale_pilot_v1/train.jsonl",
+        "sha256": "6aff404e4e93905a625814768dcd7abaa185d902a2daa9f4dbb44ab52b9c8c90",
+        "fragments": 11164
+      },
+      "historical_dolma_scale_pilot_v1_signal_dev": {
+        "path": "/home/estanislao/Documents/Procesamiento del lenguaje natural/Research Project/data/dolma_scale_pilot_v1/signal_dev.jsonl",
+        "sha256": "0ed1dde933bad06331c80069f54a0d4ecb3939f0a69ba77a79de5b152e7b421c",
+        "fragments": 1360
+      },
+      "historical_dolma_scale_pilot_v1_model_dev": {
+        "path": "/home/estanislao/Documents/Procesamiento del lenguaje natural/Research Project/data/dolma_scale_pilot_v1/model_dev.jsonl",
+        "sha256": "1f1f8e8aad17374cf77421f715ca883dfab9274bb7f532c5f0e585a2df7c47c6",
+        "fragments": 1382
+      },
+      "historical_dolma_pilot_v1_train": {
+        "path": "/home/estanislao/Documents/Procesamiento del lenguaje natural/Research Project/data/dolma_pilot_v1/train.jsonl",
+        "sha256": "4dae5e2ebc348e7063b298430c3b26e451b1c0f9179f60b45d34e01797bcf39d",
+        "fragments": 5533
+      },
+      "historical_dolma_pilot_v1_signal_dev": {
+        "path": "/home/estanislao/Documents/Procesamiento del lenguaje natural/Research Project/data/dolma_pilot_v1/signal_dev.jsonl",
+        "sha256": "3d8ce7d59dd80283c4757175cffc96b4fa54459d7d627faca072d7cb267dd2ad",
+        "fragments": 684
+      },
+      "historical_dolma_pilot_v1_model_dev": {
+        "path": "/home/estanislao/Documents/Procesamiento del lenguaje natural/Research Project/data/dolma_pilot_v1/model_dev.jsonl",
+        "sha256": "1e308203cd05d524e91f12f497d981ee06910c4d3f671eb6151d51097b0f9119",
+        "fragments": 648
+      }
+    }
+  },
+  "raw_crossing": {
+    "wiki": {
+      "documents_scanned": 38558,
+      "documents_audited": 32925,
+      "documents_without_text": 5633,
+      "too_few_words": 0,
+      "exact_hits": 0,
+      "near_hits": 2,
+      "host_hits": 32925,
+      "hits_by_split": {
+        "train": 2
+      },
+      "documents_with_any_hit": 32925,
+      "hit_rate": 1.0
+    },
+    "pes2o": {
+      "documents_scanned": 30380,
+      "documents_audited": 30380,
+      "documents_without_text": 0,
+      "too_few_words": 0,
+      "exact_hits": 0,
+      "near_hits": 4,
+      "host_hits": 0,
+      "hits_by_split": {
+        "train": 4
+      },
+      "documents_with_any_hit": 4,
+      "hit_rate": 0.00013166556945358788
+    },
+    "redpajama-stackexchange": {
+      "documents_scanned": 41640,
+      "documents_audited": 41154,
+      "documents_without_text": 486,
+      "too_few_words": 0,
+      "exact_hits": 0,
+      "near_hits": 0,
+      "host_hits": 0,
+      "hits_by_split": {},
+      "documents_with_any_hit": 0,
+      "hit_rate": 0.0
+    },
+    "wikiref_megawika": {
+      "documents_scanned": 4743,
+      "documents_audited": 4743,
+      "documents_without_text": 0,
+      "too_few_words": 0,
+      "exact_hits": 0,
+      "near_hits": 3,
+      "host_hits": 4034,
+      "hits_by_split": {
+        "train": 3
+      },
+      "documents_with_any_hit": 4034,
+      "hit_rate": 0.850516550706304
+    }
+  },
+  "accepted_verification": {
+    "wiki": {
+      "documents_scanned": 0,
+      "documents_audited": 0,
+      "documents_without_text": 0,
+      "too_few_words": 0,
+      "exact_hits": 0,
+      "near_hits": 0,
+      "host_hits": 0,
+      "hits_by_split": {},
+      "documents_with_any_hit": 0,
+      "hit_rate": null
+    },
+    "pes2o": {
+      "documents_scanned": 30374,
+      "documents_audited": 30374,
+      "documents_without_text": 0,
+      "too_few_words": 0,
+      "exact_hits": 0,
+      "near_hits": 0,
+      "host_hits": 0,
+      "hits_by_split": {},
+      "documents_with_any_hit": 0,
+      "hit_rate": 0.0
+    },
+    "redpajama-stackexchange": {
+      "documents_scanned": 29696,
+      "documents_audited": 29696,
+      "documents_without_text": 0,
+      "too_few_words": 0,
+      "exact_hits": 0,
+      "near_hits": 0,
+      "host_hits": 0,
+      "hits_by_split": {},
+      "documents_with_any_hit": 0,
+      "hit_rate": 0.0
+    },
+    "wikiref_megawika": {
+      "documents_scanned": 692,
+      "documents_audited": 692,
+      "documents_without_text": 0,
+      "too_few_words": 0,
+      "exact_hits": 0,
+      "near_hits": 0,
+      "host_hits": 0,
+      "hits_by_split": {},
+      "documents_with_any_hit": 0,
+      "hit_rate": 0.0
+    }
+  },
+  "source_counts": {
+    "wiki": {
+      "excluded_documents": 27478,
+      "excluded_bytes": 67050358
+    },
+    "pes2o": {
+      "documents": 30374,
+      "text_bytes": 40117952,
+      "excluded_documents": 4,
+      "excluded_bytes": 4735
+    },
+    "redpajama-stackexchange": {
+      "documents": 29696,
+      "text_bytes": 67074051
+    },
+    "wikiref_megawika": {
+      "excluded_documents": 4006,
+      "excluded_bytes": 22375911,
+      "documents": 692,
+      "text_bytes": 4470504
+    }
+  },
+  "text_bytes": 111662507,
+  "documents": 60762,
+  "groups": 30939,
+  "blocked_groups": 1463,
+  "file": "final_test.jsonl",
+  "file_sha256": "4fde65198badf0fceea66b428db946bae8d7087bab58df1bba83f91dc902d6b2",
+  "file_bytes": 243710777,
+  "groups_file": "groups.json",
+  "groups_sha256": "3a762084c25d7956d1f4eafb962a870dc653eeb47b45581e58571ae2bb382508",
+  "source_files": {
+    "wiki": {
+      "file": "wiki.jsonl",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "pes2o": {
+      "file": "pes2o.jsonl",
+      "sha256": "8ac0723db63e280dc4e7e21d1ac52e863efcc7021e615d5a5185a95da9490918",
+      "bytes": 87177303
+    },
+    "redpajama-stackexchange": {
+      "file": "redpajama-stackexchange.jsonl",
+      "sha256": "b97ea9ba1e9b288222dd6a53c3552d2a025e61b894b87668d14133dd8e05274d",
+      "bytes": 147318003
+    },
+    "wikiref_megawika": {
+      "file": "wikiref_megawika.jsonl",
+      "sha256": "0dc58f0c03f35901333a0f330163b88fbbbb38484a425c541465f6ac7c255350",
+      "bytes": 9215471
+    }
+  },
+  "text_opened_for_integrity": true,
+  "predictive_test_opened": false,
+  "losses_computed": false,
+  "models_evaluated": false,
+  "limitations": [
+    "Prefijos acotados no representativos; no independencia global de las fuentes",
+    "MinHash aproximado; paráfrasis/recortes pueden pasar",
+    "Pocos hosts en algunas fuentes limitan inferencia por fuente",
+    "Campo text duplicado con texts.en para compatibilidad del auditor y lector; bytes cuentan una sola copia"
+  ]
+}
