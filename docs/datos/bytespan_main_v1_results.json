@@ -1,0 +1,126 @@
+{
+  "status": "complete",
+  "samples": [
+    {
+      "documents": 11650,
+      "groups": 11118,
+      "text_bytes": 33553352,
+      "ordered_text_sha256": "97c954f4ea16b9cda5d48d69db2bb1994ea255357e3bef389d62abbd3242fb59",
+      "ordered_groups_sha256": "0ee5cc68891ca6edd1dd1be5059144333ea6355b45b4b6d493e4bf10990fe3b9"
+    },
+    {
+      "documents": 1421,
+      "groups": 1243,
+      "text_bytes": 4193602,
+      "ordered_text_sha256": "cac5eb77a3fa7ea52f50b5a80d6c965e45289cdb5d20cac56f3b9b17af86dcbc",
+      "ordered_groups_sha256": "980be41b48a92d41943a71307d316f4175f3fe4d2e17b1f0343c51aa73ae2503"
+    }
+  ],
+  "signal_order": 5,
+  "signal_seed": 17,
+  "constraint": "combined",
+  "threshold_percentile": 30,
+  "failures": [],
+  "rows": [
+    {
+      "pretokenization": "gpt2",
+      "tokens": 1253844,
+      "bytes": 4193602,
+      "bytes_per_token": 3.3445962974660324,
+      "tokens_per_byte": 0.2989897467618529,
+      "share_whitespace_tokens": 0.011301246407049043,
+      "share_whitespace_parts": 0.01680529702012958,
+      "tokens_per_part": 1.4875553008759161,
+      "vocabulary_whitespace_pieces": 15,
+      "rule": "bytespan",
+      "vocabulary_size": 16384,
+      "information_cv": 0.6138128907485279,
+      "reversible_documents": 1421,
+      "tokenizer_sha256": "6cd05b7e3a29cd66c1397fce1725d7b311903250ac068f2655de7a9dcfba3d75",
+      "evaluation_split": "signal_dev_used_for_selection_not_independent_H1",
+      "coding": "bytespan_longest_prefix",
+      "source_order": 5,
+      "signal_seed": 17,
+      "alpha_not_applicable": true,
+      "tokens_ratio_to_bpe": 1.271605789670112
+    },
+    {
+      "pretokenization": "gpt2",
+      "tokens": 1219673,
+      "bytes": 4193602,
+      "bytes_per_token": 3.4383002657269612,
+      "tokens_per_byte": 0.29084138170479695,
+      "share_whitespace_tokens": 0.011617868067916565,
+      "share_whitespace_parts": 0.01680529702012958,
+      "tokens_per_part": 1.4470149687562657,
+      "vocabulary_whitespace_pieces": 18,
+      "rule": "bytespan",
+      "vocabulary_size": 32768,
+      "information_cv": 0.6210221640966079,
+      "reversible_documents": 1421,
+      "tokenizer_sha256": "c31990960136075c948b38f92df1d0bc66efd607983060112ef3b779615199bf",
+      "evaluation_split": "signal_dev_used_for_selection_not_independent_H1",
+      "coding": "bytespan_longest_prefix",
+      "source_order": 5,
+      "signal_seed": 17,
+      "alpha_not_applicable": true,
+      "tokens_ratio_to_bpe": 1.313920518814569
+    }
+  ],
+  "signal_seconds": 201.07074694699259,
+  "construction_and_determinism_seconds": 38.883321629997226,
+  "peak_rss_bytes": 2879418368,
+  "gpu_used": false,
+  "limitations": [
+    "Adaptador intrínseco; codificación diferente de BPE",
+    "signal_dev participó en selección; no es H1 independiente",
+    "Sin modelos neuronales ni test; no reproduce el Transformer de bytes del artículo"
+  ],
+  "previous_harness_attempts": [
+    {
+      "local_notebook": "/tmp/bytespan_final_executed.ipynb",
+      "outputs": [
+        {
+          "type": "stream",
+          "text": "Muestras finales verificadas: 11650 train y 1421 signal_dev; solo comparación intrínseca\n",
+          "error": ""
+        },
+        {
+          "type": "stream",
+          "text": "Señal común orden5/semilla17 preparada: 436.416 s\n",
+          "error": ""
+        },
+        {
+          "type": "error",
+          "text": "",
+          "error": ""
+        }
+      ]
+    },
+    {
+      "local_notebook": "/tmp/bytespan_final_verified_executed.ipynb",
+      "outputs": [
+        {
+          "type": "stream",
+          "text": "Muestras finales verificadas: 11650 train y 1421 signal_dev; solo comparación intrínseca\n",
+          "error": ""
+        },
+        {
+          "type": "stream",
+          "text": "Señal común orden5/semilla17 preparada: 553.282 s\n",
+          "error": ""
+        },
+        {
+          "type": "stream",
+          "text": "Tamaños construidos: [16384, 32768] | fallos: 0 | determinismo verificado\n",
+          "error": ""
+        },
+        {
+          "type": "error",
+          "text": "",
+          "error": "dict() got multiple values for keyword argument 'pretokenization'"
+        }
+      ]
+    }
+  ]
+}
