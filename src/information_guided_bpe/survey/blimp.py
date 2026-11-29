@@ -50,11 +50,14 @@ def _files(path: Path) -> list[Path]:
     return files
 
 
-def load_pairs(path: Path) -> list[dict]:
+def load_pairs(path: Path, *, allow_identical: bool = False) -> list[dict]:
     """Lee pares de un archivo o carpeta de `.jsonl` y valida el formato de BLiMP.
 
     Exige los campos `sentence_good`, `sentence_bad`, `UID` y `pairID`; cadenas no
-    vacías y distintas; `(UID, pairID)` único. Orden determinista: por archivo y línea.
+    vacías; `(UID, pairID)` único. Orden determinista: por archivo y línea.
+    Por defecto rechaza oraciones idénticas. El archivo oficial contiene esos
+    casos: `allow_identical=True` los conserva y el puntuador registra empate
+    (0,5), sin reparar textos ni elegir una etiqueta favorable.
     """
     pairs, seen = [], set()
     for file in _files(path):
@@ -69,7 +72,7 @@ def load_pairs(path: Path) -> list[dict]:
                 good, bad = row["sentence_good"], row["sentence_bad"]
                 if not (isinstance(good, str) and isinstance(bad, str) and good.strip() and bad.strip()):
                     raise ValueError(f"{file.name}:{number}: oraciones vacías o no textuales")
-                if good == bad:
+                if good == bad and not allow_identical:
                     raise ValueError(f"{file.name}:{number}: el par tiene oraciones idénticas")
                 key = (row["UID"], str(row["pairID"]))
                 if key in seen:
@@ -99,6 +102,10 @@ def score_pairs(scorer: Scorer, pairs: Sequence[dict]) -> dict:
     bad = np.asarray(scorer([p["bad"] for p in pairs]), dtype=np.float64)
     if good.shape != (len(pairs),) or bad.shape != good.shape or not (np.isfinite(good).all() and np.isfinite(bad).all()):
         raise ValueError("El puntuador debe devolver un puntaje finito por oración")
+    # El mismo texto tiene la misma probabilidad matemática. Conservar empate
+    # aun si dos lotes distintos introducen una mínima diferencia numérica.
+    identical = np.array([p["good"] == p["bad"] for p in pairs], dtype=bool)
+    bad[identical] = good[identical]
     good_bytes = np.array([len(p["good"].encode("utf-8")) for p in pairs], dtype=np.float64)
     bad_bytes = np.array([len(p["bad"].encode("utf-8")) for p in pairs], dtype=np.float64)
     return {"bits_good": good, "bits_bad": bad, "bytes_good": good_bytes, "bytes_bad": bad_bytes}
@@ -171,7 +178,9 @@ def gpt_scorer(model, tokenizer, device: str = "cpu", batch_size: int = 64) -> S
             for row, i in enumerate(idx):
                 x[row, :len(sequences[i])] = torch.tensor(sequences[i])
                 mask[row, :len(sequences[i]) - 1] = True
-            logits = model(x.to(device))[:, :-1].float()
+            # La última pieza es objetivo, no entrada: con exactamente context
+            # objetivos deben entrar BOS + las primeras context-1 piezas.
+            logits = model(x[:, :-1].to(device)).float()
             losses = F.cross_entropy(logits.flatten(0, 1), x[:, 1:].flatten().to(device), reduction="none")
             losses = losses.view(len(idx), width - 1).cpu().double() * mask
             out[idx] = (losses.sum(dim=1) / math.log(2)).numpy()
