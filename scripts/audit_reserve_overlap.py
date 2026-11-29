@@ -36,6 +36,7 @@ def main() -> int:
     parser.add_argument("--authorized-by", required=True, help="quién y cuándo autorizó la apertura limitada")
     parser.add_argument("--splits", nargs="+", default=["train", "signal_dev", "model_dev"])
     parser.add_argument("--batch-size", type=int, default=256)
+    parser.add_argument("--workers", type=int, default=1, help="Firmas CPU en paralelo; SQLite conserva orden y checkpoints")
     parser.add_argument("--limit-bytes", type=int, default=None, help="tope de descompresión por prefijo")
     parser.add_argument("--min-bytes", type=int, default=0, help="ignorar documentos de reserva más cortos")
     args = parser.parse_args()
@@ -47,7 +48,7 @@ def main() -> int:
         reserves[name] = Path(path)
     report = reserve_overlap.audit_reserves(args.prepared, reserves, args.output, authorization=args.authorized_by,
                                             splits=tuple(args.splits), limit_bytes=args.limit_bytes,
-                                            batch_size=args.batch_size, min_bytes=args.min_bytes)
+                                            batch_size=args.batch_size, min_bytes=args.min_bytes, workers=args.workers)
     print(json.dumps({"splits_indexed": report["splits_indexed"], "seconds": report["seconds"],
                       "sources": {k: {x: v[x] for x in ("documents_audited", "exact_hits", "near_hits", "host_hits",
                                                         "documents_with_any_hit", "hit_rate")}

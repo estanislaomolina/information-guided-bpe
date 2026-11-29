@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "status": "frozen_before_main_training",
+  "primary": {
+    "contrast": "information/bpe",
+    "estimand": "ratio of pooled total bits on identical bytes, paired seeds 0/1/2",
+    "clusters": "accepted host/copy groups",
+    "confidence": 0.95,
+    "replicates": 10000,
+    "bootstrap": "crossed paired seeds and groups",
+    "decision": "upper union(bootstrap percentile, paired-seed t interval) < 1",
+    "no_equivalence_from_null": true
+  },
+  "compute": {
+    "policy": "bpe_checkpoint_v1",
+    "report_final_and_first_crossing_separately": true,
+    "unreached": "report not reached; no extrapolation or extra epochs"
+  },
+  "token_noninferiority": {
+    "max_ratio": 1.03,
+    "same_texts": true
+  },
+  "blimp": "configs/blimp_eval_v1.json",
+  "reversal": "configs/reversal_eval_v2.json",
+  "h4": {
+    "status": "pending_independent_development_validation",
+    "issue": 32,
+    "blocks_H4_test_evaluation": true,
+    "do_not_replace_entities_or_language_with_type_or_script_proxies": true
+  },
+  "test": {
+    "manifest": "docs/datos/dolma_final_accepted_v1_manifest.json",
+    "historical_ledger": "configs/partition_ledger.json",
+    "integrity_ledger": "configs/main_reserve_ledger_v1.json",
+    "record_consume_before_predictive_read": true,
+    "opening_issue": 18
+  },
+  "secondary": {
+    "H1": "independent information CV, not signal_dev selected results",
+    "H2": "CV of model token losses, separately from H1",
+    "controls": "BPE-A/dispersion single seed descriptive only"
+  },
+  "failure_policy": [
+    "Resume identical state and RNG after cooperative stop",
+    "No replacement seeds, automatic LR changes, or selecting better loss checkpoints",
+    "Count every attempt, discarded work, evaluation and backup separately",
+    "On NaN/OOM/environment mismatch stop and document; protocol amendment before rerun",
+    "Incomplete paired seeds give incomplete result, not success or zero"
+  ],
+  "context": {
+    "primary": "consecutive windows 512 token targets, common BOS and coding",
+    "sensitivity": "common byte ranges, fixed budgets 128 and 256 bytes, deterministic hash sample up to64 model_dev documents; separate diagnostic, no confirmatory claim"
+  },
+  "scope": {
+    "gpu_main_runs_performed": false,
+    "scaffold_sa_included": false,
+    "application": "deferred #41"
+  }
+}

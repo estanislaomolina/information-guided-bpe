@@ -10,6 +10,7 @@
 - Conservar la pretokenización y codificación comunes al comparar las variantes de BPE. Controlar ahorro sin superposición, reversibilidad y determinismo.
 - No usar test para seleccionar hiperparámetros. Mantener documentos relacionados agrupados antes de dividir y registrar exposición a bytes y cómputo.
 - No versionar corpus, checkpoints, credenciales ni artefactos masivos. Usar `data/` y `outputs/` para contenido local.
+- Compartir los corpus, checkpoints y demás artefactos necesarios que quedan fuera de Git en la [carpeta de Drive del equipo](https://drive.google.com/drive/folders/1JSQLIb0DiNxYFZGjCDSyI8a3SSpHXknx). Registrar en la issue pertinente el enlace al archivo, tamaño, SHA-256, contenido y reconstrucción; verificar integridad al subir y al recibir. Si faltan acceso o permisos de escritura, informar el bloqueo y conservar la entrega como pendiente, sin afirmar que se transfirió. No subir credenciales ni secretos. Esta carpeta es el destino acordado; un enlace temporal en otra carpeta no sustituye la entrega allí.
 - Mantener las comprobaciones esenciales de propiedades y posibles fallos en celdas de los notebooks correspondientes, con ejemplos pequeños y explicados. Por preferencia del proyecto, no crear una carpeta ni una suite separada de tests. Conservar las validaciones necesarias dentro del código reutilizable.
 
 ## Colaboración y alcance

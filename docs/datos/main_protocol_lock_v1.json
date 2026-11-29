@@ -1,0 +1,38 @@
+{
+  "format": "main_protocol_lock_v1",
+  "frozen_at": "2026-11-21",
+  "authorization": "Encargo autónomo explícito de Estanislao del 21/11; sin ejecución GPU",
+  "config_sha256": "fcc1c1745c5183d1e869f0d78923ff39af480500adb72a918e059cf6e96bb931",
+  "runtime": {
+    "python": "3.12.3",
+    "torch": "2.5.1+cu124",
+    "numpy": "1.26.4"
+  },
+  "source_sha256": {
+    "src/information_guided_bpe/lm.py": "c8dd20abe4ded52b8d830fdbd46795074ee75fb1a991973e5fe28b4fe130b080",
+    "src/information_guided_bpe/bpe.py": "29c01a38ecc114f7e479a5666822a0da6fee4468639577ba6a89e91d5594a93f",
+    "src/information_guided_bpe/survey/scale.py": "0fc3f8fea1f93a0065c02218b5bc5b407d5a045947b2138f4e0bedaa29e6a849",
+    "src/information_guided_bpe/survey/scale_run.py": "2cf6796489a6afda4e334a169c928e2cc286cbf79dafd1690cd7594cb28258bc",
+    "src/information_guided_bpe/survey/token_losses.py": "58fc442e51081662f67bc0340437b5181a8cab46d7dd6480d03daeb2fa89f11f",
+    "src/information_guided_bpe/survey/tokenizers.py": "d0a06d94fe7683c46a92a5d09edcbf9423554c201e2f5926ab0fb87b75e60f91",
+    "src/information_guided_bpe/survey/io.py": "41bf019626e83e1d6e609b6f4be8faf4b77c3bca5c6dd352b7e65bb2c9c8c0e6",
+    "src/information_guided_bpe/survey/pretokenization.py": "ebde96ea3aa1acfec550417808a3984c09a7ad914dd527b81d7e1b0c23951ff6",
+    "src/information_guided_bpe/survey/resources.py": "a29b6e07a1c6055eeeb463b3778df3a2381ba84d429cce27aa4432698479f1c3",
+    "src/information_guided_bpe/survey/protocol_lock.py": "c432fc00452f9e4cbf2ae17f6e7f71f96de27341b8e94ab017511e180bd5d772",
+    "src/information_guided_bpe/survey/checkpoint_backup.py": "2ce74dddb68fc9b279611f015e4b4b11068738dc928da6b7d87db15ed6d674f9",
+    "scripts/run_udesa_scale.py": "2e5eb81c9b19dcdc98c2af43b0e40f597eb5abc981b808754eab28db7789b314",
+    "scripts/backup_scale_checkpoints.py": "65a1e3bc0cb264aac91cd3b5b447b4e8c956cd46f2add4135e3c2c746136c6dc",
+    "configs/evaluation_main_v1.json": "71c9913ae7e89d6ddc5f748b87a98510d7fc9b028118481b7255d5fe5609182d",
+    "configs/blimp_eval_v1.json": "1af57f42b9103b8b24cd62b92a17fba72aa4ffd71d4a5904883bb847562aa800",
+    "configs/reversal_eval_v2.json": "345963c031c3fd65750b07664bf337dd3373cc11eafb2d82a2a9b3e489ca93a4",
+    "docs/protocolo-escala-principal.md": "080b7eef876e905d2c3d30246bf9f2f01201fc7f1e4400396d22cf81df98df26"
+  },
+  "input_sha256": {
+    "data/dolma_scale_main_v1/train.jsonl": "73e90cfc2136fbf100571c36d920cadf6d0943c8b3936727f2e997589cc8de61",
+    "data/dolma_scale_main_v1/model_dev.jsonl": "0647ec70ff3ce63008fb1ede7e578eefd8451149f8b05f9f2d6120cbc2fca168",
+    "outputs/tokenizers_main_selection_v1/final/bpe_32768.json": "709dc7cbfcf231e2bcdad8c2b860f306d5eefe8516931ce1af7d33fdfdc2152a",
+    "outputs/tokenizers_main_selection_v1/final/information_32768.json": "faa9114750dbe0e2666e1cb9c5344a31f5c3e2c446b3c913585e8fcf7b589352",
+    "outputs/tokenizers_main_selection_v1/final/bpe_a_32768.json": "719b332a5efd7c3ee327fa4746ae61ffd314a3551a6a182973e25012b12b2b4d",
+    "outputs/tokenizers_main_selection_v1/final/dispersion_32768.json": "aec80ea87a9c7c348e30e9396bdfffeca6418a2e439f05fb3b424490addaeb7d"
+  }
+}

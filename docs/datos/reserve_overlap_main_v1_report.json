@@ -1,0 +1,107 @@
+{
+  "format": "reserve_overlap_v1",
+  "authorization": "Estanislao, 21/11/2026: completar #31 con apertura limitada de integridad, sin pérdidas ni entrenamiento; autorización previa Sofía 18/11 en #31",
+  "code_sha256": {
+    "reserve_overlap.py": "c0f4621a450593f651b3ea22d81670f47356cd8e7b071f511e174c8d1305a910",
+    "dolma_disk.py": "b700860227e9a6ccf52a663d94dfffaf96e028ddb84a5202ac4229e7486e6bb9"
+  },
+  "manifest_sha256": "1eca11246dab4b944252eb5116ae4f1832c185175ffe687530efc1503e9dbc8f",
+  "corpus": "Dolma",
+  "splits_indexed": {
+    "train": 2675983,
+    "signal_dev": 22838,
+    "model_dev": 23038
+  },
+  "method": {
+    "normalization": "palabras \\w+ en minúsculas plegadas",
+    "exact": "SHA-256 del texto normalizado",
+    "shingle_words": 5,
+    "near_jaccard": 0.85,
+    "max_shingles": 2048,
+    "minhash_permutations": 16,
+    "minhash_bands": 4,
+    "seed": 20261116,
+    "candidate_probability_at_threshold": 0.9477977920742495,
+    "exhaustive": false
+  },
+  "sources": {
+    "pes2o": {
+      "documents_scanned": 30380,
+      "documents_audited": 30380,
+      "documents_without_text": 0,
+      "too_few_words": 0,
+      "exact_hits": 0,
+      "near_hits": 4,
+      "host_hits": 0,
+      "hits_by_split": {
+        "train": 4
+      },
+      "documents_with_any_hit": 4,
+      "hit_rate": 0.00013166556945358788,
+      "input": "pes2o.gz.prefix",
+      "input_sha256": "253d7c2bd5deade0e241ef020201650769f6b45ebecd9628684eb20c4f30f628",
+      "input_bytes": 33554432,
+      "hits_file": "hits_pes2o.jsonl",
+      "hits_sha256": "8ab25b3e2c21440463bd8b39891297af9c3713d1c9b84f55a351daf3495a0dd0"
+    },
+    "redpajama-stackexchange": {
+      "documents_scanned": 41640,
+      "documents_audited": 41154,
+      "documents_without_text": 486,
+      "too_few_words": 0,
+      "exact_hits": 0,
+      "near_hits": 0,
+      "host_hits": 0,
+      "hits_by_split": {},
+      "documents_with_any_hit": 0,
+      "hit_rate": 0.0,
+      "input": "redpajama-stackexchange.gz.prefix",
+      "input_sha256": "416a1514b627f57abf970ce1c2a9e6d886608d6b550bc70e53a806b3878cd600",
+      "input_bytes": 33554432,
+      "hits_file": "hits_redpajama-stackexchange.jsonl",
+      "hits_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "wiki": {
+      "documents_scanned": 38558,
+      "documents_audited": 32925,
+      "documents_without_text": 5633,
+      "too_few_words": 0,
+      "exact_hits": 0,
+      "near_hits": 2,
+      "host_hits": 0,
+      "hits_by_split": {
+        "train": 2
+      },
+      "documents_with_any_hit": 2,
+      "hit_rate": 6.074411541381929e-05,
+      "input": "wiki.gz.prefix",
+      "input_sha256": "893110d3abf6adfa0f7edc60745d1b4d358b8b48af149064bda502e1a3fab3f7",
+      "input_bytes": 33554432,
+      "hits_file": "hits_wiki.jsonl",
+      "hits_sha256": "df149eb2ec0056839676fc996c3ea495d7870616f6ef7aaf200eefe4efb8d743"
+    },
+    "wikiref_megawika": {
+      "documents_scanned": 4743,
+      "documents_audited": 4743,
+      "documents_without_text": 0,
+      "too_few_words": 0,
+      "exact_hits": 0,
+      "near_hits": 3,
+      "host_hits": 4030,
+      "hits_by_split": {
+        "train": 3
+      },
+      "documents_with_any_hit": 4030,
+      "hit_rate": 0.8496732026143791,
+      "input": "wikiref_megawika.gz.prefix",
+      "input_sha256": "fe61cc9208398a45c114e215df8a49b5a77649716aa1b34523ff1f506b3c773c",
+      "input_bytes": 33554432,
+      "hits_file": "hits_wikiref_megawika.jsonl",
+      "hits_sha256": "3fd135caaba0ba7f8ad4d62593a8ce2cfc1256c10abd4e6d6c13c8da9ff2c907"
+    }
+  },
+  "losses_computed": false,
+  "models_evaluated": false,
+  "ledger_note": "Este informe no modifica configs/partition_ledger.json; registrar la apertura limitada a mano.",
+  "seconds": 1550.6
+}

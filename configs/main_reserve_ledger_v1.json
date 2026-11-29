@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "corpus": "Dolma",
+      "experiment": "dolma_final_accepted_v1",
+      "split": "integrity_audit",
+      "purpose": "integrity_audit",
+      "status": "opened",
+      "groups": [],
+      "original_groups": [],
+      "sha256": "4fde65198badf0fceea66b428db946bae8d7087bab58df1bba83f91dc902d6b2",
+      "bytes": {
+        "en": 111662507
+      },
+      "evidence": "docs/datos/reserve_opening_v1_receipt.json; docs/datos/dolma_final_accepted_v1_manifest.json",
+      "integrity_scope": {
+        "text_opened_for_integrity": true,
+        "predictive_metrics_computed": false,
+        "used_for_model_or_hyperparameter_selection": false,
+        "predeclared_config_sha256": "c80fafe310d649c6c52af2a0720055002e6d56df66e673bac2861c9e98342bb3"
+      },
+      "groups_reference": {
+        "path_relative_to_ledger": "../data/dolma_final_accepted_v1/groups.json",
+        "sha256": "3a762084c25d7956d1f4eafb962a870dc653eeb47b45581e58571ae2bb382508",
+        "groups": 30939
+      },
+      "independence_limitations": [
+        "Prefijos acotados no representativos; no independencia global de las fuentes",
+        "MinHash aproximado; paráfrasis/recortes pueden pasar",
+        "Pocos hosts en algunas fuentes limitan inferencia por fuente",
+        "Campo text duplicado con texts.en para compatibilidad del auditor y lector; bytes cuentan una sola copia"
+      ]
+    }
+  ]
+}

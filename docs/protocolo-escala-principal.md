@@ -1,106 +1,83 @@
-# Protocolo de la comparación principal a mayor escala
+# Protocolo congelado de la comparación principal
 
-**Estado:** propuesta para revisión del equipo y de los profesores (#15). Nada de lo que aparece como «propuesta» está aprobado, ejecutado ni presupuestado. **Versión:** 18 de noviembre de 2026.
+Versión operativa del 21 de noviembre de 2026, adoptada bajo el encargo explícito de Estanislao de resolver las decisiones pendientes. Completa #15 con las evidencias de #12/#13/#30/#31 y los procedimientos de #33/#34/#35. Distingue el diseño del survey de estas decisiones operativas. **No se iniciaron las ocho corridas ni se abrió predictivamente el test.**
 
-Este documento fija, antes de entrenar, la matriz principal, la inferencia y las capacidades del contraste información/BPE. Distingue tres cosas: lo que **ya establece el survey**, lo que **ya está medido o preparado** en el repositorio y lo que es una **decisión nueva** que alguien debe tomar. El orden científico sigue siendo el del [plan del equipo](plan-trabajo-equipo.md); no reemplaza al [survey](propuesta/Survey_NLP_formato_ACL.pdf).
+## Alcance y entradas fijadas
 
-## 1. Qué establece el survey (no se reabre)
+Se mantiene el contraste principal único información/BPE del survey: Transformers de unos 100M, vocabulario 32K, misma pretokenización GPT-2, codificación común BPE y mismos textos. La matriz consta de BPE/información con semillas 0/1/2 y BPE-A/dispersión con semilla 0: ocho modelos, sin diagonal adicional. ByteSpan es un comparador intrínseco separado porque cambia la codificación; Scaffold+SA está fuera de este encargo. La aplicación se pospone según #41.
 
-- Pregunta: ¿la regla de información mejora el BPB respecto de BPE con igual exposición a bytes, sin aumentar tokens por byte más allá de un margen ni degradar sintaxis o manipulación de cadenas?
-- Modelos: Transformers de unos 100M de parámetros, vocabulario 32K, mismos textos y exposición a bytes.
-- **Ocho modelos:** BPE y información con tres semillas cada uno; BPE-A y dispersión con una cada uno, como análisis exploratorio. ByteSpan queda en el piloto de tokenizadores.
-- Contraste confirmatorio **único**: información contra BPE en BPB sobre test. Respaldada si el límite superior del IC del 95 % de la razón información/BPE es menor que 1.
-- Igual cómputo: repetir la comparación en el checkpoint donde información alcanza los FLOPs de BPE; si la mejora desaparece ahí, no se reporta como tal.
-- No inferioridad: tokens por byte información/BPE < 1,03; BLiMP > −2 puntos porcentuales; reversión de cadenas > −3 puntos, tras un ajuste breve idéntico para ambos modelos (y en el piloto, BPE debe superar claramente el azar).
-- Intervalos por bootstrap jerárquico sobre semillas y documentos; el test se consulta una sola vez.
-- Secundarios: H2 (CV de la pérdida por token) y H4 (BPB por números, entidades poco frecuentes y fragmentos en otros idiomas).
+La configuración ejecutable es `configs/scale_main_v1.json`; la evaluación está fijada en `configs/evaluation_main_v1.json`. `docs/datos/main_protocol_lock_v1.json` identifica por SHA la configuración, las dependencias científicas efectivas, los protocolos de capacidades y las entradas. Cambiar una identidad exige una enmienda explícita antes de continuar; una sesión incompatible falla antes de consultar CUDA, sin archivar ni sustituir silenciosamente estados anteriores.
 
-## 2. Régimen principal y datos (preparado, con pendientes)
+El corpus principal es `data/dolma_scale_main_v1`: train contiene 7.773.977.386 bytes, 2.675.983 documentos y 1.182.504 grupos, con signal_dev/model_dev separados de aproximadamente 64 MiB cada uno. Manifiesto y auditoría en `docs/datos/dolma_scale_main_v1_manifest.json` y notebook 25. Se conserva una época completa, sin repetir bytes para igualar tokens ni extender controles para alcanzar un corte. El dimensionamiento de 20 tokens por parámetro no embebido fue una heurística de planificación, no prueba de suficiencia estadística.
 
-| Elemento | Valor | Fuente / estado |
-| --- | --- | --- |
-| Arquitectura | `xl`, vocabulario 32K: 110.532.864 parámetros totales, 84.973.056 no embebidos | `survey.scale.parameter_counts`; plan §3 |
-| Bytes únicos dimensionados | 7.773.977.470 (~7,24 GiB), con 20 tokens por parámetro no embebido y 4,574 bytes/token | heurística, no umbral empírico |
-| Corpus principal preparado | train 7.773.977.386 bytes, 2.675.983 documentos, 1.182.504 grupos; dos desarrollos de 64 MiB | notebook 25; ejecutado en la máquina de Estanislao |
-| Independencia train/desarrollo | sin copias exactas, hosts ni grupos compartidos | notebook 25 (MinHash aproximado, host completo) |
-| Fuentes reservadas | **sin auditar** (no abiertas) | #31 |
-| Muestra de entrenamiento del tokenizador | 256 MiB, fijada con dos mediciones de memoria | notebook 25 |
-| α, orden de la señal | **pendiente**: elegir solo con train y desarrollo; orden 3 y α=0,9 del piloto no son una selección final | #30 |
+Los tokenizadores finales de #30 se encuentran en `outputs/tokenizers_main_selection_v1/final`. Selección solo con train/desarrollo: orden de señal 5 y α=0,8, con 33.553.352 bytes train y 4.193.602 bytes signal_dev; evidencia por hashes en `docs/datos/tokenizers_main_v1_results.json`. No se atribuye confirmación independiente de H1 a ese signal_dev. BPE-A y dispersión conservan sus reglas predefinidas, sin seleccionar por pérdidas del modelo.
 
-Las 84 bytes de diferencia entre el dimensionamiento y el train preparado no son relevantes; lo que cuenta es que **repetir épocas no agrega texto único**. Se registran por separado los bytes con que se construyen el tokenizador y la señal y los que ve el Transformer.
+La cohorte de evaluación externa aceptada por #31 es `data/dolma_final_accepted_v1/final_test.jsonl`: 60.762 documentos, 111.662.507 bytes y 30.939 grupos, procedentes de pes2o, StackExchange y MegaWika. Se excluyó Wikipedia por host histórico compartido. Se cruzaron train/desarrollos principales y seis particiones Dolma históricas antes de excluir componentes completos. La verificación posterior detectó cero coincidencias exactas/aproximadas/host. Son prefijos acotados, no fuentes representativas: MinHash puede omitir recortes/paráfrasis y algunos análisis por fuente tienen pocos hosts. El manifiesto versionado es `docs/datos/dolma_final_accepted_v1_manifest.json`.
 
-## 3. Matriz propuesta de ocho modelos
+## Arquitectura, optimización e identidad de comparación
 
-| Regla | Semillas del modelo | Papel |
-| --- | --- | --- |
-| BPE | 0, 1, 2 | referencia del contraste confirmatorio |
-| Información (orden y α fijados en #30) | 0, 1, 2 | contraste confirmatorio |
-| BPE-A | 0 | control exploratorio (ahorro sin superposición) |
-| Dispersión | 0 | control exploratorio |
+Se usa `xl`: 12 capas, 12 cabezas, ancho 768, contexto 512, 110.532.864 parámetros totales y 84.973.056 no embebidos. Vocabulario 32.768 piezas y BOS común en el modelo. Inicialización por piezas con la misma semilla de modelo; no se aprende el tokenizador durante preentrenamiento. FP32, batch 8, tasa 0,0003, calentamiento 2 %, AdamW β=(0,9;0,95), weight decay 0,1 y recorte de gradiente 1, conforme a las implementaciones fijadas de lm/scale_run. Dos evaluaciones programadas de model_dev informan resultados; no eligen hiperparámetros ni el checkpoint ganador. No hay búsqueda nueva de arquitectura, semillas o tasa.
 
-Constantes entre reglas: textos, exposición a bytes, arquitectura, vocabulario 32K, pretokenización `gpt2`, codificación, inicialización controlada por identidad de pieza y protocolo de evaluación. **No se elige retrospectivamente el mejor checkpoint**: se guardan los del presupuesto fijo y el de igual cómputo, definidos antes de entrenar. Un resultado nulo se informa y no dispara otra grilla.
+La exposición se cuenta en bytes de texto una vez, separando BOS, padding, tokens útiles y posiciones computadas. El contexto primario usa ventanas consecutivas de 512 objetivos tokenizados; el piloto xs utilizó 128, por lo que no se mezclan sus filas como si pertenecieran al mismo régimen. La sensibilidad predeclarada usa rangos de contexto de 128/256 bytes y hasta 64 documentos model_dev seleccionados por hash, con `survey.context_eval`; es diagnóstico separado. Antes de su ejecución se debe registrar el hash de la selección común y las exclusiones por fronteras de token. No se eligen ejemplos según su BPB.
 
-## 4. Inferencia: lo que hay que decidir
+## Igual exposición y cómputo
 
-El código existente permite tres lecturas del contraste principal (`survey.bootstrap`). La elección debe quedar escrita **antes de abrir test**.
+Se adopta `bpe_checkpoint_v1`: se conserva el modelo final a igual exposición y el primer checkpoint de cada variante que alcanza los FLOPs analíticos finales de BPE sobre los mismos documentos, calculados antes de entrenar. No se escoge por pérdida. Se cuentan posiciones con padding/BOS según la fórmula ya verificada del runner, no horas de reloj ni operaciones reales del dispositivo. Las dos comparaciones se reportan separadamente.
 
-| Decisión | Opciones | Propuesta | Por qué |
-| --- | --- | --- | --- |
-| Intervalo que respalda la mejora | (a) bootstrap percentil del survey; (b) conservador = unión del bootstrap y el IC t entre semillas | **(b)**, esquema `crossed`, 10.000 réplicas, 95 % | El notebook 17 muestra que con 3 semillas el bootstrap cubre menos que su nivel nominal (~76 % en el régimen dominado por semillas) y el conservador cubrió 93–95 % en los tres regímenes simulados. (b) es más exigente que la letra del survey: hay que declararlo como una precisión del criterio y acordarlo con el profesor. |
-| Unidad remuestreada | documentos o grupos agregados | **grupos** (host/copias), con documentos dentro si el tamaño lo permite | En el nuevo corpus la dependencia entre documentos es por host; un IC solo por documentos subestimaría la variación entre grupos. |
-| Qué se reporta ante un IC que incluye 1 | «sin evidencia de mejora» | no leerlo como equivalencia | Un intervalo que incluye 1 no demuestra equivalencia (plan §6). |
+Los flujos completos se prepararon en CPU y se verificaron por SHA, límites de IDs, suma de longitudes y documentos (notebook 21 §15). BPE contiene 1.730.734.523 tokens con BOS, información 1.731.197.794, BPE-A 1.730.725.028 y dispersión 1.730.612.621. Las diferencias relativas de FLOPs finales frente a BPE son +0,0267724 %, −0,0005325 % y −0,0070407 %. Bajo la autorización del 21/11 se adopta **max_relative_gap=0,01** como guarda de diseño: el mayor desvío observado es unas 37 veces menor. Esta tolerancia no proviene del margen de 3 % de tokens del survey y no permite llamar idénticos a los cómputos; el exceso real de cada corte se informa por separado.
 
-**Sensibilidad esperada (orientativa, solo del piloto `xs`).** La desviación entre semillas de la razón información/BPE en los siete contrastes del notebook 18 va de 0,0005 a 0,006 (mediana 0,003). Con tres semillas, la razón media tendría que ser ≈0,992 (mediana) o ≈0,985 (peor caso) para que el límite superior del IC t quedara por debajo de 1 (`minimum_detectable_ratio`). No se sabe si esa dispersión se transfiere a `xl`; no es un cálculo de poder ni descarta efectos menores si el resultado es nulo. Con seis semillas esos umbrales pasan a ≈0,997 y ≈0,994, lo que cuantifica qué compra agregar semillas.
+BPE e información alcanzan el objetivo; BPE-A/dispersión terminan la época ligeramente antes y deben figurar como **no alcanzado**, sin extrapolación ni épocas extra. El corte de información tiene resolución de un batch, no de 1 %: registrar posiciones, FLOPs y desvío efectivo del primer cruce. Los cuatro flujos compactos (~13,85 GB) se reutilizan desde `outputs/main_streams_v1/_streams`, compartidos entre semillas. Los pesos principales todavía no existen.
 
-## 5. Igual cómputo
+## Inferencia y criterios del survey
 
-`survey.scale_run` implementa la comparación opcional `bpe_checkpoint_v1` (notebook 23): el presupuesto se calcula antes de entrenar a partir de BPE sobre los mismos documentos y épocas, y el corte cae en el primer batch que alcanza los FLOPs de BPE. Falta decidir:
+El estimando primario es la razón de bits totales información/BPE sobre los mismos bytes, agrupando por los componentes de host/copias y emparejando semillas 0/1/2. No es la media de razones por documento. Se reporta bootstrap cruzado de semillas/grupos con 10.000 réplicas, 95 %, y el intervalo conservador como unión de su percentil y el IC t de los contrastes entre semillas; mejora solo si el límite superior conservador es estrictamente menor que 1. Es una precisión operativa más conservadora que el bootstrap literal del survey, motivada por la cobertura insuficiente observada con tres semillas en notebook 17. No se aumenta el número de semillas según el resultado. Un IC que incluye 1 es inconcluso, no prueba de equivalencia. Los controles de una semilla son descriptivos.
 
-1. **Adoptar o no esa política.** Propuesta: adoptarla como medida de igual cómputo del survey y reportar ambas comparaciones (igual bytes, igual FLOPs) sin promediarlas.
-2. **`max_relative_gap`.** Es obligatorio declararlo antes de ejecutar (el código lo exige) y no puede inferirse del 3 % de tokens por byte. Propuesta: fijarlo tras la calibración `xl` de #13, cuando se conozca la resolución de batch real; el notebook 23 muestra un caso donde el corte excede el objetivo en 10 %.
-3. Verificar la ruta en CUDA con tokenizadores reales (incluido BPE-A): hoy solo está ejecutada en CPU.
+Se conserva el margen estricto de tokens/byte información/BPE <1,03 sobre textos comunes. Para capacidades se usan diferencias de exactitud pareadas, agrupadas por paradigma/familia, con unión bootstrap/IC t y límites inferiores estrictamente mayores que −2 pp (BLiMP) y −3 pp (reversión). Tres semillas ofrecen poca resolución: puede no certificarse no inferioridad aunque las medias sean similares. No se sustituye por un intervalo más permisivo después de medir.
 
-## 6. Capacidades y no inferioridad
+H1 es CV de información con señal común de evaluación independiente de la selección; H2 es CV de pérdida observada por token del modelo. Se reportan por separado, con BPB y tokens/byte. La distribución diferente de tokens no autoriza interpretar automáticamente CV menor como mejor compresión. T1–T5 conservan identidad de corpus, split, régimen, semilla, política, costos y estado de completitud; los faltantes nunca se transforman en ceros. Los escenarios de interpretación previos a entrenar están en el plan §8, preparados por Sofía (#27/#28).
 
-| Medida | Margen (survey) | Falta definir |
-| --- | --- | --- |
-| Tokens por byte información/BPE | < 1,03 | Medida determinista del tokenizador sobre desarrollo y evaluación final; una sola fila en el bootstrap. |
-| BLiMP (inglés) | diferencia > −2 pp | Evaluador en `survey/blimp.py` (#33; probado con juguetes y con el formato de 5 paradigmas reales, notebook 27). Falta el conjunto completo y los checkpoints. Propuesta de inferencia: límite inferior del intervalo conservador de la diferencia de exactitud > −2 pp (`survey/noinferioridad.py`). **Informar el piso por tokenizador** (`token_count_control`): el azar de BLiMP no es 50 %. |
-| Reversión de cadenas | diferencia > −3 pp | Tarea, ajuste breve idéntico con recibo y control de azar en `survey/reversal.py` (#34; probado solo con juguetes). Falta fijar la tarea final (alfabeto, largos, número de ejemplos), el ajuste (pasos, tasa) y declarar que **no es igual cómputo** (distinta cantidad de tokens por respuesta). Mismo criterio, límite inferior > −3 pp. |
-| BPE por encima del azar (piloto) | «claramente» | **Umbral numérico a acordar.** Propuesta: límite inferior del IC de BPE por encima del azar (50 % en BLiMP por pares; ≈0 % en reversión exacta) por un margen fijado antes. |
+## Capacidades, ByteSpan y H4
 
-Ninguna de estas evaluaciones se ejecutó sobre modelos reales: BLiMP requiere el conjunto de datos (CC-BY 4.0, `alexwarstadt/blimp`, no está en el repositorio) y los checkpoints, y la reversión requiere los checkpoints.
+BLiMP está fijado en `configs/blimp_eval_v1.json`: commit oficial 3e56b06, CC-BY 4.0, 67.000 pares y 67 paradigmas con hashes. Puntaje primario: suma de log2 de probabilidad de oración, BOS sin EOS y sin normalización por longitud. Empates 0,5; se preservan siete pares idénticos oficiales y se fuerza igualdad numérica de su puntuación. Azar por elección aleatoria =0,5; el control por número de tokens es un prior de longitud distinto. Máscaras comunes para exceso de contexto; la comprobación de tokenización dio máximo 32 tokens y cero exclusiones en ambos tokenizadores finales. Se verificó el evaluador con probabilidades conocidas y seis checkpoints xs sobre pares sintéticos. **No se puntuó BLiMP oficial con modelos.** Resultados y comandos: notebook 27 §10 y docs/datos/blimp_*.
 
-**Semillas y no inferioridad (hallazgo del notebook 27).** Con el intervalo conservador de §4, tres semillas por regla no alcanzan para certificar un margen de −2 pp: en una simulación sintética (exactitud ≈0,8, 1.500 ítems) tres semillas no lo declaran ni con diferencia verdadera cero, y diez o veinte sí. En el juguete de reversión el ruido entre semillas (0,73–1,00 de acierto) supera el margen de −3 pp. La variación real entre semillas del ajuste breve a escala `xl` hay que medirla antes de comprometer un diseño; las opciones son más semillas para las capacidades (el ajuste breve es mucho más barato que el preentrenamiento) o un criterio solo con bootstrap, con menor cobertura (notebook 17). Decisión nueva #9.
+Reversión se congela en `configs/reversal_eval_v2.json`: 1.000/100/200 familias disjuntas por s/reverso(s), alfabeto abcd, largos lógicos 3–6, caracteres separados por un espacio ASCII, unidad codepoint y salida literal invertida. Ajuste idéntico de 300 actualizaciones, batch 16, tasa 0,001, warmup 0,1 y weight decay 0, semillas pareadas 0/1/2, objetivo solo respuesta y decodificación greedy hasta nueva línea. Misma exposición de ejemplos, no idéntico cómputo entre tokenizadores. Cada semilla BPE debe superar Wilson inferior > max(azar analítico, Wilson superior del control permutado)+1 pp en desarrollo antes de interpretar no inferioridad.
 
-## 7. Contexto de evaluación
+El piloto V1 sin espacios falló (BPE 0/2/0 %), se conserva y contabiliza. V2 fue una única revisión anunciada antes de medir y sin mirar test: BPE 100/92/100 %, controles 0 %; información 84/100/96 %. Su IC de desarrollo no demuestra no inferioridad. El resultado valida el procedimiento en una tarea limitada; no reversión general. Los 200 ejemplos test siguen sin puntuar. Largos 7–12 y Unicode son exploratorios predeclarados. No se extienden automáticamente pasos ni se cambian semillas si falla el aprendizaje. Costos CPU V1/V2: 162,831/274,650 s. Notebook 27 §10 conserva todas las observaciones y límites.
 
-Medida principal: la política histórica, para comparar con el piloto. Sensibilidad: contexto comparable en bytes con presupuesto fijado antes de entrenar y muestra por hash (notebook 22). En el piloto 32K/×1 la razón global casi no cambió entre políticas (1,0010 / 1,0009 / 1,0011), pero por documento igualar el contexto reduce cerca de un tercio la magnitud típica de las diferencias. Con `xl` (512 posiciones) el efecto puede cambiar; no se transfiere numéricamente. Para ejemplos locales por documento, usar la política en bytes.
+ByteSpan #35 se completó a 16K/32K con exposición y señal de #30, determinismo y reversibilidad de los 1.421 documentos; notebook 32 §8. T1 descriptiva: razón tokens frente a BPE 1,271606/1,313921 y CV 0,613813/0,621022. El adaptador aproximado declarado no reproduce un Transformer de bytes; no agrega modelos neuronales principales ni evidencia H1 independiente.
 
-## 8. Análisis secundarios y tablas
+**H4 todavía requiere #32 antes de evaluar esas categorías:** fijar versiones/licencias de NER/LID, frecuencias de entidad medidas solo en train, umbrales, offsets UTF-8, prioridades de solapamiento y calidad/error/abstención sobre anotaciones independientes de desarrollo. Los adaptadores existentes no son validación de detectores reales. Rareza de tipo y script extranjero no se presentarán como entidad/idioma. La suma de bits por categorías debe conservarse; repartir pérdida proporcionalmente por bytes es atribución, no sorpresa observada por byte. Esta dependencia concreta no obliga a rediseñar o bloquear el preentrenamiento #17, pero sí su análisis final H4 en #18.
 
-- **H2:** `survey.h2` y la tabla `t2_h2_loss_cv` del pipeline (#36). Se lee junto con BPB y tokens por byte; un CV menor sin mejora de BPB es descriptivo.
-- **H4 completa:** números, entidades poco frecuentes e idioma con `survey.detectors` (#32). **Antes de medir** hay que fijar el reconocedor y el clasificador (nombre y versión), el umbral de frecuencia, la confianza mínima y los umbrales de precisión/recall, y validarlos sobre una muestra anotada de desarrollo.
-- **Tablas T1–T5:** el pipeline ya las genera; hay que declarar qué hipótesis mide cada indicador y adaptar la auditoría (`scale_audit`) a la matriz nueva (el actual asume BPE/información con tres semillas del piloto).
+## Operación, recursos y fallos
 
-## 9. Test y evaluación final
+Disponibilidad confirmada por Estanislao: una GPU por persona, todo el día salvo mantenimiento. Se usa un worker por defecto; reparto estable opcional 3/3/2 con tres workers solo tras inventariar los otros hosts. No se presume que sean idénticos. La calibración corta real en labo-s004-06 (RTX4090) usó FP32/batch8/contexto512 y tokenizadores finales: 600 pasos por regla, 100 calentamiento/500 medidos, aproximadamente 44.711/44.364 posiciones/s, pico asignado 5,542 GiB, estado completo ~1,235 GiB. No son velocidades sostenidas ni una promesa de horas totales. Los ~89,54 h-GPU históricos eran una proyección, no un presupuesto aprobado. No se impone techo total obligatorio: el equipo revisa consumo real por sesión.
 
-- Las reservas históricas abiertas **no** recuperan independencia. Las fuentes reservadas del manifiesto actual necesitan cruce de copias (#31), propuesto como apertura limitada **sin calcular pérdidas**: `scripts/audit_reserve_overlap.py` (módulo `survey/reserve_overlap.py`) exige declarar quién autorizó la apertura, escribe solo conteos, identificadores y hashes, y es reanudable. Detecta copias exactas (completo) y casi-copias con Jaccard ≥ 0,85 (≈95 % de probabilidad de ser candidata; **no es exhaustivo**: no marca parafraseos ni ediciones moderadas). No modifica el ledger: la apertura limitada se registra a mano. Si el cruce obliga a excluir datos, se publica una versión nueva del corpus.
-- Antes de abrir test se cierran métodos, checkpoints, semillas, estadístico, intervalos, categorías, capacidades y márgenes. Se registra la apertura en `configs/partition_ledger.json`. No se ajusta nada con test (#18).
+Se adoptan sesiones de 3.600 s y checkpoint periódico cada 300 s, más guardado cooperativo SIGINT/SIGTERM en frontera de batch. El límite por sesión organiza pausas/reanudación, no cancela una época. Un corte abrupto puede perder trabajo desde el último checkpoint; se registra ese gasto. El estado conserva modelo, optimizador, RNG, paso, acumulados y el corte de cómputo. Cada reanudación exige exactamente la misma identidad. Los estados completos contienen optimizador y pueden ser mayores que los pesos.
 
-## 10. Decisiones para la reunión
+Antes de iniciar se verifica entorno calibrado (Python3.12.3, torch2.5.1+cu124, NumPy1.26.4), hashes y al menos 64 GiB libres. Este mínimo es una guarda operativa, no cuota otorgada. El inventario previo observó 525 GiB de scratch libres, sin certificar cuota ni persistencia administrativa. Después de cada sesión detenida se transfieren estados/resultados a la máquina local **fuera del scratch remoto** y se verifican con `scripts/backup_scale_checkpoints.py`, dos generaciones. No se reanuda una nueva sesión sin confirmar el respaldo. El guardado periódico remoto no sustituye ese respaldo. Los estados de calibración aún están en /scratch/emolinaabeniacar/work/information-guided-bpe-preflight-20261120/outputs/calibration_final_v1 y su ubicación ya está registrada en notebook 21; no se afirma haberlos descargado.
 
-| # | Decisión | Propuesta | Responsable | Fecha |
-| --- | --- | --- | --- | --- |
-| 1 | Intervalo confirmatorio (§4) | conservador cruzado por grupos | por asignar | por asignar |
-| 2 | Política de igual cómputo y margen (§5) | adoptar `bpe_checkpoint_v1`, margen tras calibrar `xl` | por asignar | por asignar |
-| 3 | α, orden de señal (#30) | solo train/desarrollo | por asignar | por asignar |
-| 4 | Apertura limitada del cruce de reservas (#31) | cruce de copias sin pérdidas | por asignar | por asignar |
-| 5 | Umbral «BPE supera el azar» (§6) | acordar número antes del piloto | por asignar | por asignar |
-| 6 | Detectores y umbrales de H4 (§8) | fijar antes de medir | por asignar | por asignar |
-| 7 | Presupuesto y disponibilidad de GPU; horarios de mantenimiento | confirmar con el laboratorio | por asignar | por asignar |
-| 8 | Si ~100M no es viable | acordar reducción explícita de alcance, sin presentar modelos pequeños como cumplimiento | profesores | por asignar |
-| 9 | Semillas e intervalo para la no inferioridad de capacidades (§6) | medir primero la variación entre semillas del ajuste breve; más semillas para capacidades | por asignar | por asignar |
-| 10 | Quién autoriza la apertura limitada de reservas (§9) y qué se hace con los aciertos | autorizar el cruce sin pérdidas; excluir los documentos con copia y versionar el corpus | por asignar | por asignar |
+El runner aborta ante ocupación ajena; no mata otros procesos. NaN/OOM/incompatibilidad detienen el trabajo para documentar causa y enmienda, sin cambiar silenciosamente tasa/batch ni reemplazar semilla. Se reportan todos los intentos, trabajo perdido, preparación, entrenamiento, evaluación, traslado y respaldo separadamente. Un conjunto incompleto de semillas produce comparación incompleta; no se escoge el subconjunto favorable. El checkpoint final y el primer cruce están fijados por exposición/cómputo, no por mejor desarrollo.
 
-**Dependencias de implementación.** El runner de #13 (rama `feat/scale-runner-compute`) todavía no conecta `comparison_flops` ni verifica la comparación en la auditoría; la calibración `xl` en CUDA sigue pendiente. La matriz de ocho modelos no tiene configuración real hasta que #12, #30 y #13 cierren: no se crea una configuración aparentemente ejecutable con valores inventados.
+## Comandos y apertura final
+
+Plan local sin CUDA ni entrenamiento:
+
+```bash
+python scripts/run_udesa_scale.py --config configs/scale_main_v1.json --grid main,controls --workers 1 --worker-index 0 --limit 8 --plan
+```
+
+Comando **para el futuro encargo de #17**, después de desplegar el checkout congelado, corpus, tokenizadores y flujos y verificar su identidad en el host; no ejecutado en esta tarea:
+
+```bash
+python scripts/run_udesa_scale.py --config configs/scale_main_v1.json --grid main,controls --workers 1 --worker-index 0 --limit 8 --execute-main-session
+```
+
+Repetir conserva estados y avanza sobre las celdas asignadas; `--stop-at` permite indicar mantenimiento con zona horaria. No se inició SSH ni GPU en este cierre. El código/prefijos de calibración remotos no equivalen a tener ya desplegado el corpus completo: esa transferencia y su comprobación forman parte de #17.
+
+Ejemplo de respaldo sobre estados ya transferidos y detenidos:
+
+```bash
+python scripts/backup_scale_checkpoints.py --source outputs/lab_checkpoint_staging_v1/worker_0 --destination outputs/checkpoint_backups_v1/worker_0 --config configs/scale_main_v1.json --retain-generations 2
+```
+
+La apertura limitada de #31 se registra como `opened/integrity_audit` en `configs/main_reserve_ledger_v1.json`, junto con el ledger histórico `configs/partition_ledger.json`. No se vuelve a sellar exposición histórica ni se llama «texto nunca leído» a la cohorte auditada. #18 debe cargar y combinar ambos ledgers, validar los grupos externos por hash, registrar `consume()` **antes** de calcular cualquier pérdida predictiva y guardar el estado irreversible. No se ajustan tokenizadores, hiperparámetros, categorías ni escenarios tras abrir test. La evaluación final requiere checkpoints completos #17 y las preparaciones específicas aplicables, incluida validación H4 #32 y contratos de resultados #36. Cerrar #15 significa fijar el protocolo y dependencias, no ejecutar ni concluir esos experimentos.
