@@ -91,6 +91,11 @@ Pregunta: ¿controlar el uso residual de las piezas y su concentración entre fu
 
 ## 7. Discusión y límites (obligatorios en el paper)
 
+
+La regla y la evaluación miden propiedades distintas. La construcción elige fusiones locales a partir de una señal de sorpresa aproximada por tipo y de un margen de ahorro. El BPB mide la pérdida del Transformer entrenado sobre los mismos bytes. Una distribución más uniforme de la señal de construcción puede cambiar qué piezas predice el modelo sin reducir su pérdida total. La aproximación por tipo y el tamaño efectivo del conjunto de candidatos delimitan cuánto puede cambiar la segmentación (nb 09 y 15).
+
+En el régimen xl/32K, el tokenizador de información produjo apenas un 0,025 % más de tokens que BPE en desarrollo. Los CV medios de pérdida por token fueron 0,828140 y 0,828330, respectivamente. Estas cifras son descriptivas y muestran cambios agregados pequeños en este régimen. El diagnóstico previo en Dolma xs encontró que algunas mejoras por categoría podían compensarse con aumentos de pérdida en otras. Los ejemplos y el control de contexto muestran que las fronteras de ventana también pueden influir en el contraste (nb 20 y 22). Son explicaciones compatibles con el resultado agregado. Atribuirles el efecto de xl/32K requiere evidencia específica de ese régimen.
+
 1. **Alcance de desarrollo.** Los pilotos con modelos pequeños son exploratorios. La matriz xl/32K usa el protocolo fijado y tres semillas emparejadas, con inferencia circunscrita al conjunto de desarrollo. La evaluación confirmatoria corresponde a la cohorte independiente.
 2. **Resultado mixto.** No se observa una ventaja general; la ganancia aislada se debilita al replicar; los controles aleatorios compiten con la regla. No se afirma que uniformar información cause ni explique mejoras.
 3. **Intervalos que incluyen 1 no demuestran equivalencia.** Con tres semillas el IC t es ancho y el bootstrap subestima la variabilidad entre semillas (nb 17).
