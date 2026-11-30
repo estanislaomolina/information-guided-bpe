@@ -16,6 +16,9 @@ from . import ledger
 
 
 VERSION = 1
+OPENING_PATH = Path("outputs/final_evaluation_v1/opening.json")
+MANIFEST_PATH = Path("docs/datos/dolma_final_accepted_v1_manifest.json")
+TEST_PATH = Path("data/dolma_final_accepted_v1/final_test.jsonl")
 
 
 def validate_gate(config: dict, dependencies: dict) -> dict:
@@ -92,16 +95,17 @@ def record_opening(root: Path, config: dict, dependencies: dict, *,
     """
     root = Path(root)
     receipt = prepare_opening(config, dependencies, opened_by=opened_by, opened_at=opened_at)
-    output = root / "outputs/final_evaluation_v1/opening.json"
+    output = root / OPENING_PATH
     if output.exists():
         raise FileExistsError("Ya hay una apertura registrada")
 
-    manifest_path = root / "docs/datos/dolma_final_accepted_v1_manifest.json"
-    manifest_raw = manifest_path.read_bytes()
+    manifest_raw = (root / MANIFEST_PATH).read_bytes()
     manifest = json.loads(manifest_raw)
     if (manifest["status"] != "accepted_for_future_predictive_evaluation"
             or manifest["predictive_test_opened"] is not False):
         raise ValueError("La cohorte del manifiesto no está disponible para la primera apertura")
+    if manifest["file"] != TEST_PATH.name or (root / TEST_PATH).stat().st_size != manifest["file_bytes"]:
+        raise ValueError("El archivo de la cohorte no coincide con el manifiesto")
 
     historical = ledger.load(root / "configs/partition_ledger.json")
     reserve = ledger.load(root / "configs/main_reserve_ledger_v1.json")
@@ -151,3 +155,40 @@ def record_opening(root: Path, config: dict, dependencies: dict, *,
             handle.close()
             temporary.unlink(missing_ok=True)
     return output
+
+
+def load_opened_documents(root: Path) -> tuple[list[str], list[str]]:
+    """Entregar al evaluador solo la cohorte íntegra que ya figura como consumida."""
+    root = Path(root)
+    bundle = json.loads((root / OPENING_PATH).read_bytes())
+    receipt = bundle["receipt"]
+    manifest_raw = (root / MANIFEST_PATH).read_bytes()
+    manifest = json.loads(manifest_raw)
+    if (receipt["status"] != "opened"
+            or hashlib.sha256(manifest_raw).hexdigest() != receipt["manifest_sha256"]
+            or manifest["file_sha256"] != receipt["test_sha256"]):
+        raise ValueError("El recibo de apertura no corresponde al manifiesto")
+    consumed = [entry for entry in bundle["ledger"]["entries"]
+                if entry["corpus"] == receipt["corpus"]
+                and entry["experiment"] == receipt["experiment"]
+                and entry["split"] == "final_test"
+                and entry["purpose"] == "confirmation"
+                and entry["status"] == "opened"]
+    if (len(consumed) != 1 or consumed[0]["sha256"] != receipt["test_sha256"]
+            or consumed[0]["groups"] != receipt["reserved_groups"]):
+        raise ValueError("Falta un consumo compatible con la apertura")
+
+    digest = hashlib.sha256()
+    documents, groups = [], []
+    with (root / TEST_PATH).open("rb") as handle:
+        for line in handle:
+            digest.update(line)
+            if line.strip():
+                row = json.loads(line)
+                documents.append(row["texts"]["en"])
+                groups.append(row["group"])
+    if (digest.hexdigest() != receipt["test_sha256"]
+            or len(documents) != manifest["documents"]
+            or set(groups) != set(receipt["reserved_groups"])):
+        raise ValueError("El test no coincide con la cohorte consumida")
+    return documents, groups
