@@ -1,6 +1,6 @@
 # Pendientes del proyecto
 
-Estado al 29 de noviembre de 2026.
+Estado al 30 de noviembre de 2026.
 
 Los notebooks describen lo que se hizo. Los pendientes que tenían sus textos, escritos en distintas etapas entre octubre y noviembre de 2026, se sacaron de los notebooks y se reúnen acá con su estado actual. El seguimiento de cada tarea sigue en las issues del repositorio, empezando por la de coordinación, [#10](https://github.com/estanislaomolina/information-guided-bpe/issues/10). Cuando cambia el estado de un pendiente, se actualiza primero su issue y después este archivo.
 
@@ -10,14 +10,14 @@ Las referencias a notebooks usan la numeración actual: «`07_regimen_principal`
 
 | Pendiente | Issue | Estado |
 | --- | --- | --- |
-| Entrenar y auditar los ocho modelos principales: BPE e información con semillas 0–2, y BPE-A y dispersión con semilla 0 | [#17](https://github.com/estanislaomolina/information-guided-bpe/issues/17) | En curso. Las tres BPE están completas. Información s1 (María) e información s2 (Sofía) se están entrenando. Faltan información s0, BPE-A s0 y dispersión s0. |
-| Comparación a igual cómputo con los modelos principales: el primer checkpoint que alcanza los FLOPs de BPE, ejecutado en CUDA | #17 | En curso con esas corridas. El procedimiento está en `07_regimen_principal`, sección 02. |
+| Revisar el cierre de desarrollo de los ocho modelos principales | [#17](https://github.com/estanislaomolina/information-guided-bpe/issues/17) | Matriz completa y auditada en desarrollo. T2 y T5 están en revisión en el [PR #73](https://github.com/estanislaomolina/information-guided-bpe/pull/73). |
+| Comparación a igual cómputo con los modelos principales: el primer checkpoint que alcanza los FLOPs de BPE, ejecutado en CUDA | #17 | Los seis modelos del contraste principal alcanzaron el corte y los dos controles terminaron por debajo. El contraste en desarrollo es inconcluso. El procedimiento está en `07_regimen_principal`, sección 02. |
 | Evaluación final sobre la cohorte independiente: BPB (H3), CV de información (H1) y de la pérdida (H2) con intervalo, y tablas T1–T5 con los modelos principales | [#18](https://github.com/estanislaomolina/information-guided-bpe/issues/18), [#36](https://github.com/estanislaomolina/information-guided-bpe/issues/36) | Depende de #17. Los contratos de las tablas están en `07_regimen_principal`, sección 05. |
 | BLiMP y reversión de cadenas con los modelos principales, con los márgenes de no inferioridad de −2 y −3 pp | #18 | Depende de #17. Los procedimientos están congelados en `08_capacidades_y_h4`, sección 02, apartado 5. |
 | Abrir el test: combinar el registro de reservas con el histórico y registrar el consumo (`consume()`) antes de la lectura predictiva | #18 | Pendiente de la evaluación final. La cohorte aceptada está en `08_capacidades_y_h4`, sección 02, apartado 4. |
 | Decidir cómo se informan las capacidades con tres semillas: el criterio conservador puede no certificar no inferioridad aunque la diferencia real sea cero | [#15](https://github.com/estanislaomolina/information-guided-bpe/issues/15), #18 | Planteado en la revisión del PR #63. Sin decisión registrada. |
 | H4 completa: validar los detectores de entidades e idioma, aceptar el método de revisión del gold y contar entidades en el train completo | [#32](https://github.com/estanislaomolina/information-guided-bpe/issues/32) | Abierto. El NER no supera la precisión mínima de 0,8 en desarrollo y el detector de idioma no tiene positivos en el gold. |
-| Paper con los resultados principales | [#40](https://github.com/estanislaomolina/information-guided-bpe/issues/40) | Depende de #17 y #18. |
+| Paper con los resultados principales | [#40](https://github.com/estanislaomolina/information-guided-bpe/issues/40) | Desarrollo y discusión en el [PR #74](https://github.com/estanislaomolina/information-guided-bpe/pull/74). Resultados confirmatorios pendientes en #18. |
 | Piloto de Scaffold: revisar y fusionar el PR #69, y agregarlo como sección de `10_extensiones_vocabulario` | [#16](https://github.com/estanislaomolina/information-guided-bpe/issues/16) | El PR #69 espera revisión. |
 | Cerrar la decisión de no escalar Scaffold+SA | [#39](https://github.com/estanislaomolina/information-guided-bpe/issues/39) | Recomendación registrada; la issue sigue abierta. |
 | Registrar en el plan del equipo el cambio de alcance de la extensión a varios idiomas | [#37](https://github.com/estanislaomolina/information-guided-bpe/issues/37), [#38](https://github.com/estanislaomolina/information-guided-bpe/issues/38) | No figura en `docs/plan-trabajo-equipo.md`. |
