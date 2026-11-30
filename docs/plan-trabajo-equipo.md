@@ -4,7 +4,7 @@
 
 **Versión:** 12 de noviembre de 2026. **Estado:** plan operativo propuesto; preparación y experimentos nuevos pendientes. Responsables nominales, fechas y presupuesto aún por acordar.
 
-Este es el plan operativo vigente para compartir. La justificación técnica y el registro bibliográfico se mantienen en la sección 8 del [notebook 16](../notebooks/16_pipeline_tidy_y_registro.ipynb). La [propuesta vigente](propuesta/Survey_NLP_formato_ACL.pdf) conserva su papel de referencia. Los resultados existentes y las tareas futuras se distinguen en todo el documento.
+Este es el plan operativo vigente para compartir. La justificación técnica y el registro bibliográfico se mantienen en las [aclaraciones del equipo](../ACLARACIONES_ALUMNOS.md) y el [notebook de medición y diagnóstico](../notebooks/03_medicion_y_diagnostico.ipynb). La [propuesta vigente](propuesta/Survey_NLP_formato_ACL.pdf) conserva su papel de referencia. Los resultados existentes y las tareas futuras se distinguen en todo el documento.
 
 **Seguimiento compartido:** [coordinación #10](https://github.com/estanislaomolina/information-guided-bpe/issues/10), con tareas #11–#18 y sus dependencias. Cada agente debe seguir `AGENTS.md`: leer propuesta/plan/issue según el alcance, registrar lo que toma y dejar cambios, verificaciones, límites y siguiente paso. Las issues mantienen el estado; este documento mantiene el orden científico. Usar la plantilla de tarea del repositorio sin duplicar el seguimiento.
 
@@ -58,7 +58,7 @@ Fijar la muestra de entrenamiento de tokenizadores y los parámetros de señal/�
 
 **Adecuaciones identificadas al formular el plan:** el runner de entonces materializaba los flujos completos, guardaba solo el estado final y no conectaba el presupuesto de comparación por FLOPs. La auditoría tenía supuestos del piloto. Estas brechas se siguen en [#13](https://github.com/estanislaomolina/information-guided-bpe/issues/13).
 
-**Actualización de preparación al 20 de noviembre:** ya están implementados y comprobados los flujos por bloques, estados reanudables, evidencia opcional a igual cómputo y auditoría de la matriz con controles. Los tokenizadores finales de #30 se verificaron por hash; una fixture CPU de ocho celdas con los cuatro selectores reales de 32K conserva pesos/pérdidas al retomar entre procesos. El [notebook 21, secciones 13–14](../notebooks/21_runner_escala_memoria_y_reanudacion.ipynb), conserva comprobaciones, calibración corta BPE/información xl/32K con entradas finales, comandos y límites. Estanislao confirmó una GPU por persona y disponibilidad todo el día salvo mantenimiento; el reparto estable 3/3/2 sigue propuesto, sin inferir hardware idéntico entre personas.
+**Actualización de preparación al 20 de noviembre:** ya están implementados y comprobados los flujos por bloques, estados reanudables, evidencia opcional a igual cómputo y auditoría de la matriz con controles. Los tokenizadores finales de #30 se verificaron por hash; una fixture CPU de ocho celdas con los cuatro selectores reales de 32K conserva pesos/pérdidas al retomar entre procesos. El [notebook del régimen principal, sección 04, apartados 13–14](../notebooks/07_regimen_principal.ipynb) conserva comprobaciones, calibración corta BPE/información xl/32K con entradas finales, comandos y límites. Estanislao confirmó una GPU por persona y disponibilidad todo el día salvo mantenimiento; el reparto estable 3/3/2 sigue propuesto, sin inferir hardware idéntico entre personas.
 
 **Decisiones posteriores de Estanislao:** aprobó una época completa por modelo sobre los mismos textos, conservar el modelo final y el primer checkpoint que alcance los FLOPs de BPE (declarar «no alcanzado» sin extrapolar cuando corresponda), y sesiones de hasta una hora con checkpoints cada 300 s y guardado cooperativo al detenerse. Decidió no imponer un máximo total obligatorio de horas-GPU: el equipo revisará el consumo real por sesión y decidirá la continuidad; se retira la propuesta de techo de 110 horas.
 
@@ -87,6 +87,8 @@ Mantener entre reglas los mismos textos y exposición a bytes, arquitectura, voc
 El salto respecto del piloto puede cambiar capacidad y cantidad de datos. Por eso responde si el efecto persiste en un régimen mayor; sin controles adicionales no atribuye causalmente cualquier diferencia solo al tamaño del modelo. Evitar esa confusión en el paper.
 
 **Cierre principal de desarrollo:** ocho corridas completas y auditadas, o una interrupción documentada; T1–T5 actualizadas; interpretación global, por categoría/documento y por costo. Un resultado nulo se reporta y no dispara otra grilla automática. La definición del test se cierra antes de abrirlo.
+
+**Actualización del 30 de noviembre.** Las ocho corridas se completaron y se auditaron en desarrollo. El contraste de BPB fue inconcluso tanto al final de la época como a igual cómputo. Las filas T2 y T5 se publicaron para revisión en el [PR #73](https://github.com/estanislaomolina/information-guided-bpe/pull/73). La apertura predictiva de la reserva y las evaluaciones finales quedan en #18.
 
 ### Prioridad 2 — Piloto acotado de la extensión
 
