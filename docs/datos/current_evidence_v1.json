@@ -152,6 +152,15 @@
       "limitation": "Conclusiones principales dependen de17/18 y H4",
       "source": "docs/borrador-paper.md",
       "status": "implemented"
+    },
+    {
+      "artifact_sha256": "dac51d0630e6cc9807dd34bb73c4f3d1f4eba870e08bd0611a1011fac6586fe4",
+      "claim": "Ocho modelos verificados en desarrollo. Los contrastes de BPB y CV de pérdida son inconclusos en ambas políticas.",
+      "condition": "Dolma xl/32K; 23.038 documentos; tres semillas emparejadas para BPE e información",
+      "id": "main-development-audit",
+      "limitation": "Evidencia de model_dev. La reserva y las capacidades finales siguen pendientes.",
+      "source": "https://github.com/estanislaomolina/information-guided-bpe/blob/3be30195b4157c09c35f00194f487814ddb17abc/docs/datos/main_development_v1_results.json",
+      "status": "verified"
     }
   ],
   "main_models_executed": false,
