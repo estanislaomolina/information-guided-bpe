@@ -20,7 +20,16 @@ La matriz de ocho corridas de [#17](https://github.com/estanislaomolina/informat
 | Final de ?poca | 1,000261 | 0,026 % | -0,258 % a 0,310 % |
 | Igual cómputo | 0,999801 | -0,020 % | -0,366 % a 0,326 % |
 
-El estimando agrupa los bits sobre los mismos bytes y empareja las semillas. El intervalo conservador combina el bootstrap cruzado de semillas y grupos con 10.000 réplicas y el intervalo t entre semillas. Ambos intervalos incluyen una diferencia de cero. En cada política, la semilla 2 favorece a información y las semillas 0 y 1 favorecen a BPE. El resultado de desarrollo es inconcluso respecto de una mejora y de la equivalencia. El CV de pérdida describe cada modelo. H2 requiere su propio contraste.
+El estimando agrupa los bits sobre los mismos bytes y empareja las semillas. El intervalo conservador combina el bootstrap cruzado de semillas y grupos con 10.000 réplicas y el intervalo t entre semillas. Ambos intervalos incluyen una diferencia de cero. En cada política, la semilla 2 favorece a información y las semillas 0 y 1 favorecen a BPE. El resultado de desarrollo es inconcluso respecto de una mejora y de la equivalencia. El CV de pérdida describe cada modelo.
+
+### T2 · H2, variación de la pérdida por token
+
+| Política | Cambio del CV frente a BPE | IC conservador del 95 % |
+| --- | ---: | ---: |
+| Final de época | −0,023 % | −0,369 % a +0,323 % |
+| Igual cómputo | +0,413 % | −0,168 % a +0,993 % |
+
+Para reproducir, verificar los archivos de pérdidas con los recibos de la auditoría. Para cada semilla y política, agregar los momentos de `h2.document_moments` por grupo de host/copias usando los grupos en el `doc_bits.npz` final auditado. Verificar que los bits por documento, la cobertura de bytes y el CV coincidan con los recibos de cada política. Pasar las matrices de tres semillas por 12.590 grupos a `h2.assess_cv_ratio` con 10.000 réplicas y semilla 20261121. El estimando es la media de las razones de CV entre semillas emparejadas. Ambos intervalos incluyen cero en escala de cambio. El análisis de desarrollo queda inconcluso para H2.
 
 ## T5 · Cómputo de entrenamiento
 

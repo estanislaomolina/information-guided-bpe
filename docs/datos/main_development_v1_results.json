@@ -358,5 +358,77 @@
       "compute_overshoot_flops": null,
       "compute_receipt_sha256": null
     }
-  ]
+  ],
+  "h2_development": {
+    "equal_exposure": {
+      "ratio_mean": 0.9997713471687106,
+      "per_seed_ratio": [
+        1.0007170204033318,
+        0.9981716838847823,
+        1.000425337218018
+      ],
+      "lower": 0.9982594990062825,
+      "upper": 1.000855453502126,
+      "confidence": 0.95,
+      "replicates": 10000,
+      "seed": 20261121,
+      "n_seeds": 3,
+      "threshold": 1.0,
+      "supported_bootstrap": false,
+      "warnings": [
+        "Solo 3 semillas: el remuestreo de semillas es burdo; mirar per_seed_ratio y seed_t.",
+        "El CV de la pérdida depende de la segmentación; interpretar junto con BPB y tokens por byte."
+      ],
+      "seed_t": {
+        "mean": 0.9997713471687106,
+        "lower": 0.9963106526870166,
+        "upper": 1.0032320416504046,
+        "seeds": 3,
+        "wins": 1
+      },
+      "conservative": {
+        "lower": 0.9963106526870166,
+        "upper": 1.0032320416504046,
+        "supported": false
+      },
+      "decision_supported": false,
+      "n_groups": 12590,
+      "resampling_unit": "host/copy group"
+    },
+    "bpe_checkpoint_v1": {
+      "ratio_mean": 1.004125180464997,
+      "per_seed_ratio": [
+        1.00599250096589,
+        1.0015055440617413,
+        1.0048774963673597
+      ],
+      "lower": 1.0016231150743409,
+      "upper": 1.0059629078747352,
+      "confidence": 0.95,
+      "replicates": 10000,
+      "seed": 20261121,
+      "n_seeds": 3,
+      "threshold": 1.0,
+      "supported_bootstrap": false,
+      "warnings": [
+        "Solo 3 semillas: el remuestreo de semillas es burdo; mirar per_seed_ratio y seed_t.",
+        "El CV de la pérdida depende de la segmentación; interpretar junto con BPB y tokens por byte."
+      ],
+      "seed_t": {
+        "mean": 1.004125180464997,
+        "lower": 0.9983213495448497,
+        "upper": 1.0099290113851445,
+        "seeds": 3,
+        "wins": 0
+      },
+      "conservative": {
+        "lower": 0.9983213495448497,
+        "upper": 1.0099290113851445,
+        "supported": false
+      },
+      "decision_supported": false,
+      "n_groups": 12590,
+      "resampling_unit": "host/copy group"
+    }
+  }
 }
