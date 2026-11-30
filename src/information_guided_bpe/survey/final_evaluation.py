@@ -192,3 +192,55 @@ def load_opened_documents(root: Path) -> tuple[list[str], list[str]]:
             or set(groups) != set(receipt["reserved_groups"])):
         raise ValueError("El test no coincide con la cohorte consumida")
     return documents, groups
+
+
+def verified_checkpoints(artifact_root: Path, config: dict, evidence: dict) -> list[dict]:
+    """Preparar las entradas de inferencia a partir del registro auditado de desarrollo."""
+    from . import scale, scale_run
+
+    artifact_root = Path(artifact_root)
+    if (evidence["status"] != "development_audited"
+            or evidence["audit_provenance"]["split"] != "model_dev"
+            or evidence["matrix"]["complete"] is not True):
+        raise ValueError("Se requiere una matriz de desarrollo completa y auditada")
+    cells = {scale_run.cell_id(cell): cell for cell in scale.expand_grids(config)}
+    runs = {run["cell"]: run for run in evidence["runs"]}
+    if runs.keys() != cells.keys() or len(runs) != len(evidence["runs"]):
+        raise ValueError("La evidencia no cubre exactamente la matriz configurada")
+
+    tokenizers = {}
+    plan = []
+    for cell_id, cell in cells.items():
+        audited = runs[cell_id]
+        folder = artifact_root / config["output_root"] / cell_id
+        raw = (folder / "result.json").read_bytes()
+        if hashlib.sha256(raw).hexdigest() != audited["result_sha256"]:
+            raise ValueError(f"{cell_id}: resultado distinto del auditado")
+        result = json.loads(raw)
+        if result["cell"] != cell:
+            raise ValueError(f"{cell_id}: configuración de corrida incompatible")
+        tokenizer = artifact_root / config["tokenizer_dir"] / f"{cell['rule']}_{cell['vocab_size']}.json"
+        if tokenizer not in tokenizers:
+            tokenizers[tokenizer] = scale_run.file_sha256(tokenizer)
+        if tokenizers[tokenizer] != result["provenance"]["inputs"]["tokenizer"]:
+            raise ValueError(f"{cell_id}: tokenizador distinto del auditado")
+        final = folder / "model.pt"
+        comparison = result["train"]["compute_comparison"]
+        if (result["train"]["checkpoint_sha256"] != audited["checkpoint_sha256"]
+                or comparison["status"] != audited["compute_status"]
+                or scale_run.file_sha256(final) != audited["checkpoint_sha256"]):
+            raise ValueError(f"{cell_id}: checkpoint final o estado de cómputo incompatible")
+        plan.append({"cell": cell_id, "policy": "equal_exposure", "model": final, "tokenizer": tokenizer})
+        if comparison["status"] == "not_reached":
+            continue
+        if comparison["status"] != "reached":
+            raise ValueError(f"{cell_id}: estado de cómputo desconocido")
+        cut_folder = folder / scale_run.COMPUTE_FOLDER
+        raw = (cut_folder / "comparison.json").read_bytes()
+        if hashlib.sha256(raw).hexdigest() != audited["compute_receipt_sha256"]:
+            raise ValueError(f"{cell_id}: recibo de igual cómputo distinto del auditado")
+        cut = cut_folder / "model.pt"
+        if scale_run.file_sha256(cut) != json.loads(raw)["files"]["model.pt"]:
+            raise ValueError(f"{cell_id}: checkpoint de igual cómputo incompatible")
+        plan.append({"cell": cell_id, "policy": "bpe_checkpoint_v1", "model": cut, "tokenizer": tokenizer})
+    return plan
