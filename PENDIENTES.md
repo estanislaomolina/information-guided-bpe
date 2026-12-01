@@ -10,8 +10,6 @@ Las referencias a notebooks usan la numeración actual: «`07_regimen_principal`
 
 | Pendiente | Issue | Estado |
 | --- | --- | --- |
-| Revisar el cierre de desarrollo de los ocho modelos principales | [#17](https://github.com/estanislaomolina/information-guided-bpe/issues/17) | Matriz completa y auditada en desarrollo. T2 y T5 están en revisión en el [PR #73](https://github.com/estanislaomolina/information-guided-bpe/pull/73). |
-| Comparación a igual cómputo con los modelos principales: el primer checkpoint que alcanza los FLOPs de BPE, ejecutado en CUDA | #17 | Los seis modelos del contraste principal alcanzaron el corte y los dos controles terminaron por debajo. El contraste en desarrollo es inconcluso. El procedimiento está en `07_regimen_principal`, sección 02. |
 | Evaluación final sobre la cohorte independiente: BPB (H3), CV de información (H1) y de la pérdida (H2) con intervalo, y tablas T1–T5 con los modelos principales | [#18](https://github.com/estanislaomolina/information-guided-bpe/issues/18), [#36](https://github.com/estanislaomolina/information-guided-bpe/issues/36) | Depende de #17. Los contratos de las tablas están en `07_regimen_principal`, sección 05. |
 | BLiMP y reversión de cadenas con los modelos principales, con los márgenes de no inferioridad de −2 y −3 pp | #18 | Depende de #17. Los procedimientos están congelados en `08_capacidades_y_h4`, sección 02, apartado 5. |
 | Abrir el test: combinar el registro de reservas con el histórico y registrar el consumo (`consume()`) antes de la lectura predictiva | #18 | Pendiente de la evaluación final. La cohorte aceptada está en `08_capacidades_y_h4`, sección 02, apartado 4. |
@@ -19,7 +17,6 @@ Las referencias a notebooks usan la numeración actual: «`07_regimen_principal`
 | H4 completa: validar los detectores de entidades e idioma, aceptar el método de revisión del gold y contar entidades en el train completo | [#32](https://github.com/estanislaomolina/information-guided-bpe/issues/32) | Abierto. El NER no supera la precisión mínima de 0,8 en desarrollo y el detector de idioma no tiene positivos en el gold. |
 | Paper con los resultados principales | [#40](https://github.com/estanislaomolina/information-guided-bpe/issues/40) | Desarrollo y discusión en el [PR #74](https://github.com/estanislaomolina/information-guided-bpe/pull/74). Resultados confirmatorios pendientes en #18. |
 | Piloto de Scaffold: revisar y fusionar el PR #69, y agregarlo como sección de `10_extensiones_vocabulario` | [#16](https://github.com/estanislaomolina/information-guided-bpe/issues/16) | El PR #69 espera revisión. |
-| Registrar el cierre documental de Scaffold+SA | [#39](https://github.com/estanislaomolina/information-guided-bpe/issues/39) | El equipo decidió no escalar ni incluir la extensión en la evaluación final. El piloto exploratorio está en revisión en #69. [Decisión registrada](https://github.com/estanislaomolina/information-guided-bpe/issues/39#issuecomment-7070640132). |
 | Registrar en el plan del equipo el cambio de alcance de la extensión a varios idiomas | [#37](https://github.com/estanislaomolina/information-guided-bpe/issues/37), [#38](https://github.com/estanislaomolina/information-guided-bpe/issues/38) | No figura en `docs/plan-trabajo-equipo.md`. |
 
 ## 2. Posibilidades que no se hicieron
@@ -37,6 +34,12 @@ No bloquean nada y no tienen presupuesto asignado. Quedan como ideas, no como co
 | ByteSpan con el método «seeding», que acercaría su compresión a la de BPE | `10_extensiones_vocabulario`, sección 01 |
 
 ## 3. Pendientes ya resueltos
+
+| Tarea | Issue | Resultado |
+| --- | --- | --- |
+| Comparación principal en desarrollo | [#17](https://github.com/estanislaomolina/information-guided-bpe/issues/17) | Ocho corridas auditadas. BPB, H2 y costos en #73. Números y sesiones en #77. La evaluación confirmatoria pertenece a #18. |
+| Comparación a igual cómputo en desarrollo | #17 | Seis modelos principales alcanzaron el corte y los dos controles terminaron por debajo. El contraste de desarrollo fue inconcluso. |
+| Decisión de escala de Scaffold+SA | [#39](https://github.com/estanislaomolina/information-guided-bpe/issues/39) | La extensión queda como piloto exploratorio, sin escala ni test. El código del piloto continúa en revisión en #69. |
 
 Lo que los textos daban como pendiente y se hizo después, con dónde está.
 

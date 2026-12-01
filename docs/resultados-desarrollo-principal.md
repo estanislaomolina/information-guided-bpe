@@ -31,6 +31,19 @@ El estimando agrupa los bits sobre los mismos bytes y empareja las semillas. El 
 
 Para reproducir, verificar los archivos de pérdidas con los recibos de la auditoría. Para cada semilla y política, agregar los momentos de `h2.document_moments` por grupo de host/copias usando los grupos en el `doc_bits.npz` final auditado. Verificar que los bits por documento, la cobertura de bytes y el CV coincidan con los recibos de cada política. Pasar las matrices de tres semillas por 12.590 grupos a `h2.assess_cv_ratio` con 10.000 réplicas y semilla 20261121. El estimando es la media de las razones de CV entre semillas emparejadas. Ambos intervalos incluyen cero en escala de cambio. El análisis de desarrollo queda inconcluso para H2.
 
+## T3 · Números en desarrollo
+
+| Política | Categoría | Bytes | ΔBPB información − BPE | IC conservador 95 % de la razón | Contribución al ΔBPB global |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Final de época | Números | 565.080 | −0,009450 | 0,980367 a 1,012711 | −0,000080 |
+| Final de época | Resto | 66.543.743 | +0,000423 | 0,997708 a 1,002949 | +0,000420 |
+| Igual cómputo | Números | 565.080 | −0,037826 | 0,968743 a 1,003449 | −0,000319 |
+| Igual cómputo | Resto | 66.543.743 | +0,000061 | 0,996836 a 1,003258 | +0,000060 |
+
+Los números cubren 565.080 bytes (0,84 %). La diferencia puntual favorece a información en esos bytes bajo ambas políticas. Los intervalos incluyen la razón 1. En el corte a igual cómputo, el aporte numérico compensa el aumento puntual del resto del texto. El diagnóstico mide una asociación con la categoría. Las fronteras de token y la posición en la ventana pueden contribuir a ese patrón.
+
+Para reconstruir, etiquetar `model_dev` con `categories.numbers` y agregar por documento con `scale_categories.aggregate_documents`, dejando vacía la tercera categoría. Repartir la pérdida de cada token proporcionalmente a los bytes que cruza. Verificar los hashes de resultados, pérdidas y recibos, conservar el orden de grupos del desarrollo auditado y comprobar que los bits reconstruidos coincidan por documento y que las contribuciones sumen el contraste global. Aplicar `scale_categories.contrast` con las tres semillas, 10.000 réplicas por grupos de host/copias, semilla 20261109 y tolerancia descriptiva por documento de 0,001 BPB. Las cifras y los intervalos completos están en el [registro T3](datos/main_development_numbers_v1.json). Las etiquetas de entidades e idioma requieren la validación de #32.
+
 ## T5 · Cómputo de entrenamiento
 
 | Método | Semilla | FLOPs finales (×10¹⁸) | Horas registradas por el entrenador | Pico asignado de memoria (GiB) |
@@ -45,6 +58,8 @@ Para reproducir, verificar los archivos de pérdidas con los recibos de la audit
 | Dispersión | 0 | 1,192651 | 11,19 | 5,64 |
 
 El contador del entrenador suma 89,12 h en las ocho corridas y acumula el tiempo registrado a través de reanudaciones. Puede incluir evaluaciones dentro del bucle y su alcance se limita al tiempo registrado por el entrenador. Los seis modelos del contraste principal alcanzaron su corte. Los dos controles terminaron la época por debajo del umbral. El registro conserva el estado y el exceso de FLOPs del primer corte, cuando aplica.
+
+Los [registros de ejecución](datos/main_development_sessions_v1.json) documentan la finalización de las ocho corridas. Se verificaron los hashes de los tres paquetes de evidencia y se cotejaron siete logs del lanzador BPE y cinco recibos del lanzador del equipo. Los resultados finales registran reanudación en BPE s0–s2 e información s0–s1. Los logs BPE registran tres interrupciones con guardado. Hay dos sesiones de información sin hora de cierre ni intentos registrados en su recibo. Los recibos finales posteriores documentan la finalización de ambas corridas. Las 89,12 h son las que registra el entrenador y el trabajo perdido en sesiones incompletas queda sin cuantificar.
 
 ## Reconstrucción y alcance
 
