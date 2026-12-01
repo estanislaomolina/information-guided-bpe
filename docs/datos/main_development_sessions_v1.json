@@ -1,0 +1,158 @@
+{
+  "status": "verified_available_session_evidence",
+  "verified_completion": [
+    "controls__v32768__xl__x1__bpe_a__s0",
+    "controls__v32768__xl__x1__dispersion__s0",
+    "main__v32768__xl__x1__bpe__s0",
+    "main__v32768__xl__x1__bpe__s1",
+    "main__v32768__xl__x1__bpe__s2",
+    "main__v32768__xl__x1__information__s0",
+    "main__v32768__xl__x1__information__s1",
+    "main__v32768__xl__x1__information__s2"
+  ],
+  "evidence_sha256": {
+    "estanislao_20261130_evidencia.tar.gz": "6ae98d31e13e1f5311c926e91a740df489cc123f4c88d53bea4b4f92d32fdb63",
+    "maria_evidencia_20261128.tar.gz": "a998855c2ab3830bffe62923e7078f50751ac71283b6355ada1a60bfb2027436",
+    "sofia_20261129_evidencia.tar.gz": "3d323e6c77edb94bd925d16120a46c10162c48e3c61533e0c98ec583010f2a52"
+  },
+  "sessions": [
+    {
+      "role": "estanislao",
+      "started_utc": "20261127T021529Z",
+      "ended_utc": null,
+      "status": "running",
+      "attempts": []
+    },
+    {
+      "role": "estanislao",
+      "started_utc": "20261127T131650Z",
+      "ended_utc": "2026-11-28T03:30:18.977982+00:00",
+      "status": "all_assigned_complete",
+      "attempts": [
+        {
+          "cell_id": "main__v32768__xl__x1__information__s0",
+          "returncode": 0,
+          "complete": true
+        },
+        {
+          "cell_id": "controls__v32768__xl__x1__bpe_a__s0",
+          "returncode": 0,
+          "complete": true
+        }
+      ]
+    },
+    {
+      "role": "maria",
+      "started_utc": "20261128T025642Z",
+      "ended_utc": null,
+      "status": "running",
+      "attempts": []
+    },
+    {
+      "role": "maria",
+      "started_utc": "20261128T202424Z",
+      "ended_utc": "2026-11-29T00:04:55.018878+00:00",
+      "status": "all_assigned_complete",
+      "attempts": [
+        {
+          "cell_id": "main__v32768__xl__x1__information__s1",
+          "returncode": 0,
+          "complete": true
+        }
+      ]
+    },
+    {
+      "role": "sofia",
+      "started_utc": "20261128T201027Z",
+      "ended_utc": "2026-11-29T18:48:15.994733+00:00",
+      "status": "all_assigned_complete",
+      "attempts": [
+        {
+          "cell_id": "main__v32768__xl__x1__information__s2",
+          "returncode": 0,
+          "complete": true
+        },
+        {
+          "cell_id": "controls__v32768__xl__x1__dispersion__s0",
+          "returncode": 0,
+          "complete": true
+        }
+      ]
+    }
+  ],
+  "bpe_logs": [
+    {
+      "file": "finish_bpe_s2.log",
+      "events": [
+        {
+          "cell": "main__v32768__xl__x1__bpe__s2",
+          "status": "complete"
+        }
+      ]
+    },
+    {
+      "file": "worker0_20261123T192532Z.log",
+      "events": []
+    },
+    {
+      "file": "worker0_20261123T193418Z.log",
+      "events": [
+        {
+          "cell": "main__v32768__xl__x1__bpe__s0",
+          "status": "interrupted"
+        }
+      ]
+    },
+    {
+      "file": "worker0_20261123T233827Z.log",
+      "events": [
+        {
+          "cell": "main__v32768__xl__x1__bpe__s0",
+          "status": "interrupted"
+        }
+      ]
+    },
+    {
+      "file": "worker0_20261124T040918Z.log",
+      "events": [
+        {
+          "cell": "main__v32768__xl__x1__bpe__s0",
+          "status": "complete"
+        },
+        {
+          "cell": "main__v32768__xl__x1__bpe__s1",
+          "status": "interrupted"
+        }
+      ]
+    },
+    {
+      "file": "worker0_20261124T161158Z.log",
+      "events": [
+        {
+          "cell": "main__v32768__xl__x1__bpe__s0",
+          "status": "reused"
+        }
+      ]
+    },
+    {
+      "file": "worker0_20261125T190141Z.log",
+      "events": [
+        {
+          "cell": "main__v32768__xl__x1__bpe__s0",
+          "status": "reused"
+        },
+        {
+          "cell": "main__v32768__xl__x1__bpe__s1",
+          "status": "complete"
+        }
+      ]
+    }
+  ],
+  "resumed_cells": [
+    "main__v32768__xl__x1__bpe__s0",
+    "main__v32768__xl__x1__bpe__s1",
+    "main__v32768__xl__x1__bpe__s2",
+    "main__v32768__xl__x1__information__s0",
+    "main__v32768__xl__x1__information__s1"
+  ]
+}
