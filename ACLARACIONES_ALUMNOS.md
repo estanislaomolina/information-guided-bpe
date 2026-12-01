@@ -1,5 +1,357 @@
 # Aclaraciones para el equipo
 
+## Piloto separado de combinaciones en CPU
+
+Ronda 1 en `research/piloto-tokenizacion-cpu`. Probamos si la cohesión predictiva en subwords complementa reservar 96 de 768 piezas para fusiones tardías de pretokens completos. La hipótesis y las cuatro ablaciones figuran en el notebook 11.
+
+### Búsqueda del 30 de noviembre de 2026
+
+Consultas realizadas:
+
+- `tokenization language model bits per byte equal bytes SuperBPE Scaffold-BPE PathPiece primary paper`
+- `BPE predictive cohesion information gain Scaffold BPE dispersion tokenizer pruning minimum description length combination`
+- `"SuperBPE" "Scaffold-BPE" combination pruning superword github`
+- `"SuperBPE" "predictive cohesion" information gain contextual surprisal merge selection`
+- `"superword" BPE cross word boundary merges predictability conditional surprisal weighted paired minimum description length`
+- `"BoundlessBPE" "predictive cohesion" conditional probability phrase merge PMI tokenizer`
+- `"BoundlessBPE" "pointwise mutual information" supermerges predictability`
+- `"BoundlessBPE" "Scaffold-BPE" pruning supermerge github official`
+- `tokenization multiword expressions adjacent full word merge asymmetric prediction conditional surprisal discount BPE vocabulary language model`
+- `"BoundlessBPE" GitHub official Bostrom tokenizer`
+- `"BoundlessBPE" "cohesion" "predictive" merge selection byte n gram`
+- `"SuperBPE" "cohesion" "information-guided" n-gram subword merge cross word`
+
+BoundlessBPE es lo más cercano. Discute PMI como caracterización y selecciona fusiones normales y supermerges por frecuencia en la misma etapa. Su repositorio incluye supermerges con borrado. SuperBPE permite cruces parciales en su segunda etapa. Kumar y Thawani reemplazan piezas infrecuentes por expresiones multiword para traducción. PathPiece minimiza el número de piezas durante la codificación. En los resultados consultados no apareció el equivalente operativo de congelar una base aprendida con cohesión cruzada de bytes y ordenar una segunda etapa de pretokens completos por ahorro sin superposición. La novedad es potencial y se limita a la búsqueda indexada y las fuentes primarias encontradas. [BoundlessBPE](https://openreview.net/pdf/e812cb86f37b3a79329043b3b6b9ab1bc1033cfd.pdf) · [Repositorio oficial](https://github.com/kensho-technologies/boundlessbpe) · [SuperBPE](https://arxiv.org/abs/2503.13423) · [Kumar y Thawani](https://aclanthology.org/2022.insights-1/) · [PathPiece](https://aclanthology.org/2024.emnlp-main.40/)
+
+### Ejecución y continuidad
+
+El piloto toma documentos completos de hasta 16 KiB, un prefijo de al menos 512 KiB de train y prefijos de al menos 128 KiB en dos mitades disjuntas por hash de grupos de model_dev. El desarrollo histórico del proyecto utilizó model_dev. La segunda mitad se interpreta como verificación interna con grupos nuevos para la selección de este piloto.
+
+El Transformer de CPU tiene dos capas, ancho 96, cuatro cabezas, contexto 64, batch 16, tasa 0,001 e inicialización por pieza. El presupuesto primario es de dos épocas, 1.049.588 bytes por brazo y semilla en la muestra medida. Igual cómputo usa el primer cruce de los FLOPs finales de BPE dentro del presupuesto de exposición y registra si el exceso queda dentro del 1 %. El filtro de desarrollo exige razón de bits ≤ 0,98 para la combinación con semilla 0. La verificación usa las semillas emparejadas 0, 1 y 2 y el bootstrap cruzado de 10.000 réplicas por grupos y semillas con intervalo conservador.
+
+Desde la raíz del repositorio:
+
+```powershell
+$pythonPiloto = '../.tools/audit-venv/Scripts/python.exe'
+$datosPiloto = '../entregas/auditoria_main_v1/data/dolma_scale_main_v1'
+$salidaPiloto = 'outputs/tokenization_cpu_pilot'
+& $pythonPiloto scripts/run_tokenization_cpu_pilot.py --data $datosPiloto --stage intrinsic --output "$salidaPiloto/r1-intrinsic.json"
+& $pythonPiloto scripts/run_tokenization_cpu_pilot.py --data $datosPiloto --stage intrinsic --output "$salidaPiloto/r1-intrinsic-repeat.json"
+& $pythonPiloto scripts/run_tokenization_cpu_pilot.py --data $datosPiloto --stage development --output "$salidaPiloto/r1-development.json"
+```
+
+Los filtros intrínsecos tardaron 16,69 y 16,62 s y coincidieron en muestras, huellas y conteos. En la réplica, la señal costó 1,83 s y BPE, cohesión, fusiones tardías y combinación costaron 0,56, 0,80, 5,58 y 5,78 s. El intento de desarrollo se detuvo antes del entrenamiento con `No module named 'torch'`. Python 3.14.3 carece de PyTorch, el caché de ruedas está vacío y el índice oficial CPU devolvió `WinError 10013` al intentar conectarse.
+
+Para continuar, apuntar `$pythonPiloto` a un entorno local con NumPy y PyTorch CPU y repetir el comando de desarrollo. Si la combinación supera el filtro, ejecutar:
+
+```powershell
+& $pythonPiloto scripts/run_tokenization_cpu_pilot.py --data $datosPiloto --stage verification --development-result "$salidaPiloto/r1-development.json" --output "$salidaPiloto/r1-verification.json"
+```
+
+Si falla el filtro, separar el cambio en tokens/byte de bits/token y revisar números y resto. El ahorro neto pequeño pese al uso de la segunda etapa motiva estudiar reasignación de piezas de uso residual. Para esa hipótesis se requiere una búsqueda específica de equivalentes frente a BoundlessBPE con borrado, Scaffold y PickyBPE antes de decidir la siguiente ronda.
+
+### Ronda 2 · Dispersión y camino mínimo
+
+La ronda 1 quedó archivada tras el filtro intrínseco. PyTorch 2.12.1+cpu quedó instalado en Python 3.14.3 y verificamos un paso de AdamW en CPU.
+
+Consultamos `MinGram minimalist unigram tokenizer arxiv github BPE bits byte goldfish`, `MinGram "BPE" "cohesion" predictive merge seed unigram contextual segmentation tokenizer`, `"MinGram" "dispersion" tokenizer seed group frequency "SA-BPE"`, `"MinGram" "source-attributed" tokenizer seed BPE "dispersion" OR "group-balanced"` y `"PathPiece" source diverse BPE initial vocabulary document dispersion SA-BPE Unigram tokenization seed`.
+
+MinGram usa una semilla BPE, dos actualizaciones de conteos sobre caminos mínimos y poda en un paso. En ClimbMix reporta 0,7123 BPB frente a 0,7138 de BPE, una ventaja de alrededor de 0,21 %. La escala, la codificación SCRIPT y el régimen de exposición de ese trabajo difieren del piloto. Nuestra hipótesis es que la semilla de dispersión aporta un conjunto de candidatos distintos antes de podar por uso, y la codificación de camino mínimo puede recuperar piezas que la trayectoria de fusiones no emite. Buscamos la combinación con dispersión por grupos del proyecto dentro de un filtro de ahorro de 0,9. En los resultados indexados y el preprint revisado no encontramos ese antecedente específico. PathPiece estudia semillas BPE, Unigram y n-grama. El código oficial de MinGram documenta la variante con SCRIPT. La novedad es potencial y se limita a las fuentes consultadas. [MinGram](https://arxiv.org/html/2606.27019v1) · [Repositorio oficial](https://github.com/sanderland/script_tok) · [PathPiece](https://aclanthology.org/2024.emnlp-main.40/)
+
+Los cuatro brazos conservan GPT-2, bytes y tamaño de vocabulario. En los dos brazos de camino mínimo usamos 589 fusiones en la semilla y conservamos 512 piezas aprendidas después de la poda. Conservamos los 256 bytes y aplicamos piso de conteo 1 al desempate por frecuencia. La comparación con dispersión y BPE permite medir por separado el cambio de semilla. El cambio de codificación actúa dentro de cada pretoken mediante camino mínimo en lugar de aplicar el orden de fusiones. Se conserva el presupuesto de modelo y se ejecuta con `--round 2` y las salidas `r2-intrinsic.json`, `r2-development.json` y, si corresponde, `r2-verification.json`.
+
+El filtro intrínseco terminó en 8,10 s. Los cuatro brazos reconstruyeron el texto y pasaron cobertura y determinismo. En el orden BPE, dispersión, camino mínimo y combinación observamos 59.240, 59.366, 58.260 y 58.374 tokens en los mismos 138.115 bytes. Las duraciones de construcción fueron 0,56, 0,99, 1,40 y 1,83 s.
+
+El filtro predictivo de semilla 0 se ejecutó en 68,60 s de punta a punta. El BPB final fue 3,110385 para BPE, 3,113701 para dispersión, 3,079794 para camino mínimo y 3,085830 para la combinación. La combinación redujo el BPB 0,789 % frente a BPE y lo aumentó 0,196 % frente a camino mínimo. Con camino mínimo, los bits por token subieron pese al ahorro de tokens. La mejora vino del resto del texto y el BPB en los 973 bytes numéricos subió de 5,412 a 5,513 con la combinación. Los brazos de camino mínimo terminaron su exposición antes de cruzar el cómputo de BPE. Dispersión cruzó con exceso de 0,201 % y obtuvo un BPB 0,117 % mayor que BPE en ese corte. Cada modelo tardó entre 12,67 y 14,44 s. La combinación queda fuera de la verificación por el filtro del 2 %. La siguiente búsqueda debe ensayar otro mecanismo en lugar de aumentar semillas o ajustar dispersión alrededor de este resultado.
+
+### Rondas 3 y 4 · Filtros intrínsecos
+
+Ronda 3. Agrupamos pretokens GPT-2 contiguos hasta 48 bytes por bloque, sin cruzar saltos de línea, tabulaciones u otros separadores Unicode distintos del espacio ASCII. Un pretoken mayor de 48 bytes queda entero. El intercambio interno espacio/NUL permite reutilizar el motor del proyecto y se invierte al construir el vocabulario entregado al modelo. Comparamos BPE, bloques con BPE, camino mínimo con GPT-2 y bloques con camino mínimo. Hipótesis: el nuevo espacio de candidatas permite agrupar fragmentos a través de fronteras, y el camino mínimo aprovecha candidatas que omite la codificación por orden de fusiones.
+
+Consultas: `"MinGram" "SuperBPE" combined minimum path cross word tokenizer pretokenization curriculum`, `"MinGram" "BoundlessBPE" tokenization cross word minimum path pruning` y `"PathPiece" cross word "SuperBPE" relaxed pretokenization minimum tokens unigram segmentation bounded window`. Las fuentes consultadas describen el currículo de SuperBPE, los supermerges selectivos de BoundlessBPE y la referencia de camino mínimo de MinGram con SCRIPT. Tampoco encontramos en esos resultados indexados la configuración de bloques GPT-2 acotados desde la primera fusión y refinamiento por camino mínimo posterior. [SuperBPE](https://arxiv.org/abs/2503.13423) · [BoundlessBPE](https://github.com/kensho-technologies/boundlessbpe) · [MinGram](https://arxiv.org/html/2606.27019v1)
+
+Los cuatro brazos pasaron reversibilidad, cobertura y determinismo. El orden anterior dio 59.240, 61.987, 58.260 y 59.758 tokens sobre los mismos 138.115 bytes. Tardó 34,94 s. La combinación usa 0,87 % más tokens que BPE y 2,57 % más que camino mínimo solo. Cerramos esa configuración sin entrenar.
+
+Ronda 4. Aumentamos el conjunto de candidatas a 1.024 fusiones de semilla y conservamos 512 piezas aprendidas. Hipótesis: la frecuencia por sí sola no mide cuánto pierde una segmentación al quitar una pieza. Ponderamos el aumento de pérdida unigram al sustituir una pieza por su camino mínimo alternativo por su uso observado. Comparamos BPE, dos actualizaciones duras con poda por frecuencia, poda por costo local con conteos iniciales y actualizaciones duras más poda por costo local. Los tres brazos de poda codifican por camino mínimo.
+
+Consultas: `MinGram PathPiece pruning token count combined predictive log likelihood unigram loss resegmentation minimum path hard EM tokenization MinGram-PP` y `"MinGram" tokenization "loss" pruning group held-out predictive compression PathPiece flat score pruning`. MinGram-PP es el antecedente más cercano. Estima aumento de conteo de corpus y poda iterativamente por lotes. SentencePiece Unigram motiva el costo de resegmentar la pieza pero estima frecuencias con EM marginal. No encontramos en los pasajes y resultados indexados consultados el equivalente de dos asignaciones duras por el camino más corto y poda única por costo unigram local del camino alternativo más corto. [MinGram y MinGram-PP](https://arxiv.org/html/2606.27019v1#S3.SS3) · [PathPiece](https://aclanthology.org/2024.emnlp-main.40/) · [SentencePiece](https://aclanthology.org/D18-2012/)
+
+El filtro tardó 11,35 s y todos los brazos pasaron las tres comprobaciones. Observamos 59.240, 58.399, 58.387 y 58.418 tokens. La combinación quedó 1,39 % debajo de BPE en tokens y por detrás de ambos componentes. No pasó al filtro predictivo. El siguiente mecanismo a priorizar es la representación de fronteras o de variantes ortográficas. Marcadores explícitos más MinGram ya se publicaron y deben tratarse como control. En inglés informaron mejoras por debajo de 2 %. [Marcadores explícitos, tabla 4](https://arxiv.org/html/2608.08847#S5)
+
+```powershell
+& $pythonPiloto scripts/run_tokenization_cpu_pilot.py --round 3 --data $datosPiloto --stage intrinsic --output "$salidaPiloto/r3-intrinsic.json"
+& $pythonPiloto scripts/run_tokenization_cpu_pilot.py --round 4 --data $datosPiloto --stage intrinsic --output "$salidaPiloto/r4-intrinsic.json"
+```
+
+### Rondas 5 y 6 · Espacio final y segmentación condicional
+
+Ronda 5. Desplazamos el espacio ASCII opcional al final de cada pretoken. Probamos si separar la primera pieza de la presencia de espacio ayuda a reutilizar subwords, con controles de BPE y camino mínimo sobre GPT-2. Consultamos `"trailing space" BPE tokenization pretokenizer "leading space" language model tokenizer suffix whitespace MinGram PathPiece` y `"trailing whitespace" tokenization BPE pretokenization leading trailing space comparison language model GPT tokenization suffix space`. Oh y Schuler reasignan probabilidad de espacios al evaluar un modelo ya entrenado. Land y Meister combinan MinGram con marcadores explícitos, usando SCRIPT y un código de fronteras distinto. En estas fuentes no encontramos un piloto con el regex de espacio final y dos asignaciones duras por camino mínimo sobre bytes. [Oh y Schuler](https://aclanthology.org/2024.emnlp-main.202/) · [Land y Meister](https://arxiv.org/html/2608.08847)
+
+Los cuatro brazos pasaron el filtro en 7,92 s. BPE, espacio final, camino mínimo y la combinación usaron 59.240, 60.163, 58.260 y 59.179 tokens sobre 138.115 bytes. La combinación solo ahorró 0,10 % de tokens frente a BPE y usó 1,58 % más que camino mínimo. Cerramos esa configuración sin entrenar.
+
+Ronda 6. Probamos si escoger segmentaciones con transiciones de tokens más predecibles reduce los bits por token sin perder el ahorro de la poda. El camino minimiza el costo bigrama suavizado dentro de cada pretoken con una penalización fija de un nat por pieza. Estimamos los conteos solo en train, primero con la codificación de origen y luego con una segmentación por costo bigrama. Comparamos BPE, costo bigrama sobre vocabulario BPE, camino mínimo con poda y costo bigrama sobre el vocabulario podado.
+
+Consultamos `subword tokenization bigram language model viterbi segmentation token bigram conditional likelihood tokenizer "Unigram" BPE vocabulary`, `"MinGram" "bigram" tokenization segmentation conditional token minimum path contextual tiebreak` y `subword bigram segmenter minimum token path contextual vocabulary pruning Viterbi tokenizer paper`. SaGe incorpora contexto al construir el vocabulario. WordPiece usa una señal del modelo para elegir fusiones. MinGram desambigua por probabilidad unigram. En las fuentes revisadas no apareció la combinación operativa de poda dura por camino mínimo seguida de una reasignación con costo bigrama suavizado dentro del pretoken. Los resultados de búsqueda sobre segmentación en general impiden atribuir novedad al uso de Viterbi o bigramas. [SaGe](https://aclanthology.org/2023.eacl-main.45/) · [Bostrom y Durrett](https://aclanthology.org/2020.findings-emnlp.414/) · [MinGram](https://arxiv.org/html/2606.27019v1)
+
+El filtro pasó en 12,32 s. BPE, bigrama, camino mínimo y la combinación usaron 59.240, 59.259, 58.260 y 58.369 tokens. La penalización conservó casi todo el ahorro de la poda. Pasamos al filtro predictivo porque el objetivo adicional actúa directamente sobre la elección de las secuencias y no sobre su longitud.
+
+El filtro predictivo de CPU tardó 75,84 s. En el mismo orden, los BPB de semilla 0 fueron 3,110385, 3,097595, 3,079794 y 3,080615. La combinación redujo 0,957 % frente a BPE y aumentó 0,027 % frente a camino mínimo. La señal condicional sola bajó el BPB numérico de 5,412 a 5,329, pero al aplicarla sobre la semilla podada subió a 5,646. La combinación no pasa el umbral. Dado que cambiar la decodificación sobre las mismas piezas no mejoró el mejor desarrollo previo, cerramos esta familia de ajustes y buscamos una intervención que cambie el conjunto de piezas disponibles desde otra fuente.
+
+```powershell
+& $pythonPiloto scripts/run_tokenization_cpu_pilot.py --round 5 --data $datosPiloto --stage intrinsic --output "$salidaPiloto/r5-intrinsic.json"
+& $pythonPiloto scripts/run_tokenization_cpu_pilot.py --round 6 --data $datosPiloto --stage intrinsic --output "$salidaPiloto/r6-intrinsic.json"
+& $pythonPiloto scripts/run_tokenization_cpu_pilot.py --round 6 --data $datosPiloto --stage development --output "$salidaPiloto/r6-development.json"
+```
+
+### Rondas 7 a 9 · Subcadenas y cobertura
+
+Ronda 7. Propusimos n-gramas de bytes de hasta 12 bytes dentro del regex GPT-2 por ocurrencias no solapadas multiplicadas por el ahorro aislado. Comparamos BPE, camino mínimo con semilla BPE, las 512 mejores subcadenas con camino mínimo y una semilla de 4.096 subcadenas refinada por conteos duros y poda sucesiva del 25 % hasta 512. La hipótesis era que una semilla más amplia recuperaría piezas vedadas a las trayectorias de BPE y la poda corregiría redundancias entre ellas.
+
+Consultamos `"MinGram" n-gram seed vocabulary frequency substring overshoot hard EM tokenizer SaGe PathPiece ngrams` y `"PathPiece" frequent n-grams weighted length tokenization seed count savings "MinGram"`. PathPiece ya usa n-gramas y poda por costo de quitar piezas. MinGram usa la semilla BPE y poda por frecuencia. El ensayo combina n-gramas elegidos por ahorro no superpuesto con reestimación por camino mínimo y poda iterativa por uso. En los resultados indexados consultados no encontramos esa combinación de criterios. [PathPiece](https://aclanthology.org/2024.emnlp-main.40/) · [MinGram](https://arxiv.org/html/2606.27019v1)
+
+Los cuatro brazos pasaron el filtro en 16,98 s. Usaron 59.240, 58.260, 64.561 y 59.254 tokens sobre 138.115 bytes. La poda corrigió gran parte del deterioro de las subcadenas aisladas y quedó por detrás de camino mínimo con semilla BPE. Se cerró sin entrenamiento.
+
+Rondas 8 y 9. Usamos las 4.096 subcadenas como candidatas y comparamos BPE, camino mínimo con semilla BPE, cobertura desde bytes y cobertura después de reservar las primeras 64 fusiones BPE. En la ronda 8 se reserva cada intervalo cubierto en el paso en que se elige una pieza. En la 9 se permite resegmentar con las piezas acumuladas, y se estima la ganancia marginal sumando para cada aparición el ahorro de insertarla entre dos caminos mínimos. Las apariciones múltiples en un mismo pretoken pueden contar rutas incompatibles. En ambos casos el codificador final usa camino mínimo. Con las anclas buscamos preservar piezas cortas útiles para muchas segmentaciones y usar el resto del presupuesto para candidatas fuera de la trayectoria BPE.
+
+Consultamos `"multiway" byte pair encoding merge more than two tokens n-gram greedy maximum compression tokenizer vocabulary`, `"GreedTok" "BPE" initialization seed hybrid vocabulary fixed preselected BPE tokens partial GreedTok`, `"partition cover" tokenization "BPE seed" greedy hybrid fixed initial vocabulary tokenizer`, `"direct" greedy tokenization minimum token dynamic programming "ConvexTok" greedy vocabulary marginal reduction BPE warm start` y `"GreedTok" "ConvexTok" "BPE" warm start greedy shortest path vocabulary insertion dynamic programming`. GreedTok fija coberturas y sugiere usar su vocabulario como semilla de otros algoritmos. ConvexTok relaja el problema de vocabulario a un programa lineal. En los resultados indexados y fuentes primarias consultados no encontramos cobertura incremental con anclas BPE fijas y estimación por inserción en caminos mínimos. GreedTok reportó resultados comparables a BPE a igual exposición. [GreedTok](https://arxiv.org/html/2501.06246) · [Repositorio de GreedTok](https://github.com/PreferredAI/pcatt) · [ConvexTok](https://arxiv.org/abs/2605.22821)
+
+Ronda 8. Los cuatro brazos pasaron el filtro en 8,40 s. En el orden anterior usaron 59.240, 58.260, 63.069 y 63.063 tokens. Las anclas apenas cambiaron el resultado, y fijar intervalos produjo una secuencia 6,45 % más larga que BPE. Se cerró sin entrenamiento.
+
+Ronda 9. Los cuatro brazos pasaron en 14,86 s. Usaron 59.240, 58.260, 57.822 y 57.802 tokens en los mismos 138.115 bytes. La combinación redujo los tokens 2,43 % frente a BPE y 0,79 % frente a camino mínimo con semilla BPE. Pasó al filtro de BPB en CPU con el presupuesto y la semilla de las rondas anteriores.
+
+El filtro de BPB demoró 79,95 s. En el mismo orden los BPB fueron 3,110385, 3,079794, 3,062123 y 3,078198. La cobertura sola mejoró 1,552 % y la combinación mejoró 1,035 %. Las anclas agregaron 0,525 % de BPB frente a la cobertura sola pese al ahorro de 20 tokens. Frente a BPE, la combinación subió de 5,412 a 5,504 BPB en números. Cerramos las anclas y conservamos la cobertura resegmentada como componente para otra combinación.
+
+```powershell
+& $pythonPiloto scripts/run_tokenization_cpu_pilot.py --round 7 --data $datosPiloto --stage intrinsic --output "$salidaPiloto/r7-intrinsic.json"
+& $pythonPiloto scripts/run_tokenization_cpu_pilot.py --round 8 --data $datosPiloto --stage intrinsic --output "$salidaPiloto/r8-intrinsic.json"
+& $pythonPiloto scripts/run_tokenization_cpu_pilot.py --round 9 --data $datosPiloto --stage intrinsic --output "$salidaPiloto/r9-intrinsic.json"
+& $pythonPiloto scripts/run_tokenization_cpu_pilot.py --round 9 --data $datosPiloto --stage development --output "$salidaPiloto/r9-development.json"
+```
+
+### Ronda 10 · Cobertura resegmentada y camino condicional
+
+Sobre la cobertura sin anclas de la ronda 9 aplicamos el costo bigrama de la ronda 6. El control condicional entrena sobre el vocabulario BPE y el control de cobertura conserva camino mínimo. Buscamos que el ahorro se mantenga y que las fronteras alternativas sean más predecibles para el Transformer. Consultamos `"GreedTok" "bigram" Viterbi conditional decode contextual segmentation language model tokenizer` y `"partition cover" tokenization "bigram" inference weighted shortest path conditional "ConvexTok"`. En esas consultas y en los métodos primarios revisados no encontramos la combinación de inserción marginal con resegmentación y costo bigrama suavizado por pretoken. ConvexTok usa camino más corto al inferir. GreedTok tiene una fase de inferencia por número mínimo de piezas o aplicación de reglas en orden y distingue el problema de seleccionar vocabulario. [ConvexTok](https://arxiv.org/abs/2605.22821) · [GreedTok](https://arxiv.org/html/2501.06246)
+
+BPE, condicional, cobertura y combinación usaron 59.240, 59.259, 57.822 y 57.933 tokens. El filtro intrínseco tardó 13,09 s. La combinación ahorró 2,21 % frente a BPE y conservó la mayor parte del ahorro de cobertura. Pasó al filtro predictivo.
+
+El filtro predictivo tardó 75,54 s. En el mismo orden los BPB fueron 3,110385, 3,097595, 3,062123 y 3,067784. La combinación mejoró 1,370 % frente a BPE y quedó 0,185 % por detrás de cobertura sola. El BPB numérico de la combinación fue 5,596 frente a 5,412 en BPE. La variante queda fuera de verificación. El resultado dirige la siguiente ronda hacia cambiar el criterio de selección de cobertura, dado que la codificación condicional por sí sola no complementó ni el vocabulario de cobertura ni el podado de la ronda 6.
+
+```powershell
+& $pythonPiloto scripts/run_tokenization_cpu_pilot.py --round 10 --data $datosPiloto --stage intrinsic --output "$salidaPiloto/r10-intrinsic.json"
+& $pythonPiloto scripts/run_tokenization_cpu_pilot.py --round 10 --data $datosPiloto --stage development --output "$salidaPiloto/r10-development.json"
+```
+
+### Ronda 11 · Cobertura resegmentada con cohesión
+
+Al insertar una pieza admitimos candidatas con al menos el 98 % del mayor ahorro estimado de esa iteración. Entre ellas elegimos la que mejor predice su mitad derecha al darle la izquierda. La señal es la media de la ganancia del proyecto sobre todos los cortes internos y sobre dos modelos de bytes de orden 3, ajustados en mitades de grupos de train. A diferencia de la cohesión del motor BPE, este promedio pondera ambos modelos por igual y no pondera ocurrencias por mitad. Conservamos el decodificador de camino mínimo. Las ablaciones son BPE, cohesión con fusiones BPE, cobertura sin cohesión y la combinación.
+
+Consultamos `"GreedTok" "predictive cohesion" byte conditional surprisal vocabulary selection "ConvexTok"` y `"partition cover" tokenization predictive cohesion conditional wordpiece information gain shortest path marginal vocabulary selection`. GreedTok selecciona por cobertura y ConvexTok resuelve una relajación del tamaño del camino. SaGe incorpora similitud contextual en la poda de un vocabulario. En esos resultados y artículos no encontramos el filtro de ahorro marginal con resegmentación seguido de un desempate por ganancia n-grama de bytes en todos los cortes internos. [GreedTok](https://arxiv.org/html/2501.06246) · [ConvexTok](https://arxiv.org/abs/2605.22821) · [SaGe](https://aclanthology.org/2023.eacl-main.45/)
+
+Los cuatro brazos reconstruyeron los textos y pasaron cobertura y determinismo. Usaron 59.240, 59.288, 57.822 y 57.781 tokens. El filtro tardó 33,60 s. La combinación ahorró 2,46 % de tokens frente a BPE y pasó al filtro de BPB.
+
+El filtro predictivo tardó 164,10 s. En el mismo orden y con semilla 0, los BPB fueron 3,110385, 3,122931, 3,062123 y 3,082155. La combinación redujo 0,908 % frente a BPE y aumentó 0,654 % frente a cobertura. En números, cohesión sola llegó a 5,311 BPB frente a 5,412 de BPE, y la combinación a 5,683. El desempate por cohesión redujo 41 tokens frente a cobertura y subió los bits por token. Cerramos ese desempate sin abrir la mitad de verificación. La siguiente ronda debe cambiar el conjunto de piezas o el objetivo marginal, dado que los ajustes de desempate e inferencia ya empeoraron la cobertura sin ajustes.
+
+### Rondas 12 a 14 · Reemplazo de piezas y representación de mayúsculas
+
+Ronda 12. Medimos uso en train de cada pieza de BPE o cobertura, retiramos las 64 piezas aprendidas menos usadas y rellenamos por inserción marginal con resegmentación. Consultamos `GreedTok ConvexTok tokenizer vocabulary post-refinement replacement local search remove add tokens swap shortest path coverage ReTok` y `"tokenization" vocabulary "local search" token replacement swap minimum token count BPE GreedTok greedy`. GreedTok propone explícitamente la poda retrospectiva. La tomamos como antecedente de la idea y probamos una variante de lote único por uso final, seguida de relleno que permite resegmentación y reconsidera las candidatas retiradas. En el alcance de las consultas no encontramos ese procedimiento exacto como evaluación publicada. [GreedTok, discusión](https://openreview.net/pdf?id=prGyR9id7X#page=10)
+
+BPE, cobertura, reemplazo con semilla BPE y reemplazo con semilla de cobertura usaron 59.240, 57.822, 58.078 y 57.823 tokens. El filtro tardó 32,89 s y pasó reversibilidad, cobertura y determinismo. Reemplazar piezas no mejoró cobertura y se cerró sin entrenar.
+
+Rondas 13 y 14. Reservamos un ID para representar inicial mayúscula ASCII. Conservamos la pretokenización GPT-2. Los pretokens que cumplen el patrón de inicial mayúscula y resto minúsculo se normalizan en train del tokenizador. La ronda 13 emite siempre el marcador para esos pretokens. La 14 elige el camino marcado si resulta igual o más corto que el original en el mismo vocabulario. Comparamos BPE, cobertura, marcador con BPE y marcador con cobertura. El marcador consume una posición del Transformer y aporta sus bits al numerador. Su longitud es cero y el denominador cuenta los bytes de texto originales. Para atribuir pérdidas a categorías sumamos el costo del marcador a la pieza de texto contigua. El código de BPB y el protocolo congelado quedan intactos.
+
+Consultamos `"GreedTok" "case code" capitalization title case reversible boundary markers tokenization`, `"ConvexTok" reversible capitalization "explicit boundary markers" title case tokenization BPE lowest bpb`, `tokenizer reversible title case optional adaptive marker only if fewer tokens raw folded tokenization GreedTok CapCode` y `"case code" "conditional" tokenizer capitalization shortest segmentation option token count title case tokenization`. Land y Meister publicaron códigos de caso con SCRIPT, marcadores de frontera y dos algoritmos de vocabulario. OpenNMT permite fusionar ciertas regiones de mayúsculas para amortizar el marcador. No encontramos en los resultados indexados consultados cobertura marginal con resegmentación de bytes junto con una decisión por longitud entre las dos codificaciones de un pretoken ASCII. La novedad se limita a esta implementación y al alcance de la búsqueda. [Land y Meister](https://arxiv.org/html/2608.08847) · [Repositorio de SCRIPT](https://github.com/sanderland/script_tok) · [OpenNMT](https://github.com/OpenNMT/Tokenizer/blob/master/docs/options.md)
+
+La ronda 13 tardó 31,07 s. BPE, cobertura, marcador con BPE y combinación usaron 59.240, 57.822, 60.742 y 58.911 tokens sobre 138.115 bytes. Pasó las propiedades, pero la combinación aumentó 1,88 % los tokens respecto de cobertura y quedó fuera de entrenamiento.
+
+La ronda 14 tardó 32,24 s. El marcador adaptativo redujo el costo frente al obligatorio. BPE, cobertura, marcador adaptativo con BPE y combinación usaron 59.240, 57.822, 60.099 y 58.561 tokens. La combinación todavía aumentó 1,28 % los tokens frente a cobertura. Pasó las propiedades y quedó fuera de entrenamiento.
+
+```powershell
+& $pythonPiloto scripts/run_tokenization_cpu_pilot.py --round 12 --data $datosPiloto --stage intrinsic --output "$salidaPiloto/r12-intrinsic.json"
+& $pythonPiloto scripts/run_tokenization_cpu_pilot.py --round 13 --data $datosPiloto --stage intrinsic --output "$salidaPiloto/r13-intrinsic.json"
+& $pythonPiloto scripts/run_tokenization_cpu_pilot.py --round 14 --data $datosPiloto --stage intrinsic --output "$salidaPiloto/r14-intrinsic.json"
+```
+
+### Ronda 15 · Cobertura y alfabeto UTF-8 válido
+
+Liberamos los 13 IDs de bytes C0, C1 y F5–FF, imposibles en UTF-8 válido, y los asignamos a piezas aprendidas. El texto de entrada en este protocolo es Unicode codificado en UTF-8. La variante conserva cobertura para esos textos y restringe el dominio respecto de un tokenizador capaz de representar archivos binarios arbitrarios. No cambia el regex ni normaliza bytes. BPE y cobertura se comparan con y sin el cambio de alfabeto, siempre con 768 piezas. La hipótesis es que cobertura aprovecha mejor ese presupuesto que las fusiones por frecuencia.
+
+Consultamos `byte tokenizer remove 13 invalid UTF-8 bytes c0 c1 f5 ff vocabulary reclaim tokenizer GreedTok ConvexTok BPE base alphabet`, `"GreedTok" "invalid UTF-8" alphabet bytes "ConvexTok" tokenizer remove unused byte fallback allocate vocabulary` y `tokenizer "well-formed UTF-8" "partition cover" remove invalid byte tokens 243 vocabulary byte-level BPE`. La exclusión de bytes imposibles es conocida. Encontramos una implementación con vocabularios que carecen de esos bytes y un trabajo sobre la validez de UTF-8 generado. En los resultados indexados no apareció la combinación con inserción marginal mediante resegmentación y reasignación de esos IDs a piezas aprendidas a vocabulario constante. [Validez UTF-8 en tokenizadores de bytes](https://openreview.net/attachment?id=j2hH02UVch&name=pdf#page=20) · [Código de Kopitiam](https://docs.rs/kopitiam-tokenizer/latest/src/kopitiam_tokenizer/bpe.rs.html)
+
+BPE, cobertura, BPE con alfabeto UTF-8 y combinación usaron 59.240, 57.822, 58.972 y 57.591 tokens. El filtro de propiedades tardó 34,59 s. La combinación ahorró 2,78 % de tokens frente a BPE y 0,40 % frente a cobertura. Pasó al filtro de BPB.
+
+El filtro de BPB terminó en 75,78 s. En el mismo orden, los BPB fueron 3,110385, 3,062123, 3,098457 y 3,066845. La combinación redujo 1,400 % frente a BPE y quedó 0,154 % por detrás de cobertura sola. En números, BPE con alfabeto UTF-8 bajó de 5,412 a 5,361 BPB, mientras que la combinación subió a 5,598. Se cerró sin verificación. Tras tres intervenciones sobre el presupuesto o la representación de piezas, vale cambiar la hipótesis y probar si la regularización de segmentación durante ajuste del modelo mejora la cobertura determinista al evaluar.
+
+```powershell
+& $pythonPiloto scripts/run_tokenization_cpu_pilot.py --round 15 --data $datosPiloto --stage intrinsic --output "$salidaPiloto/r15-intrinsic.json"
+& $pythonPiloto scripts/run_tokenization_cpu_pilot.py --round 15 --data $datosPiloto --stage development --output "$salidaPiloto/r15-development.json"
+```
+
+### Ronda 16 · Cobertura y regularización de longitud fija
+
+Mantenemos el vocabulario y el flujo de evaluación deterministas. En la segunda exposición a cada documento, el brazo regularizado muestrea uniformemente entre las segmentaciones de cada pretoken que tienen exactamente la cantidad de piezas de su codificación canónica. El generador se inicializa con la semilla emparejada más 20261201. Verificamos la longitud y la reconstrucción por documento antes de entrenar. Entrenamos los cuatro brazos sobre un flujo único con dos pasadas contiguas y BOS por documento. En esa ronda el lote puede cruzar el límite entre las dos pasadas también en los controles. El presupuesto de bytes, la arquitectura y las reglas de BPB y cómputo siguen siendo los del piloto. Comparamos BPE, cobertura, BPE con muestreo y cobertura con muestreo.
+
+Consultamos `"GreedTok" subword regularization equal length minimal path sampling tokenizer BPE dropout`, `subword regularization sample shortest tokenization equal token count PathPiece GreedTok segmentation alternative Kudo BPE dropout` y `"shortest path" "uniform" subword regularization "fixed length" tokenization Hofmann 2024 equal number of tokens segmentation`. Kudo muestrea según probabilidad Unigram y BPE-Dropout omite fusiones. Hofmann y colaboradores estudian muestreo uniforme y PathPiece discute regularización. GreedTok propone introducir aleatoriedad al elegir piezas de vocabulario. En esas fuentes no encontramos la combinación de cobertura marginal con resegmentación y muestreo uniforme condicionado por longitud canónica exclusivamente en la segunda pasada. El alcance de novedad es esa combinación operativa. [BPE-Dropout](https://aclanthology.org/2020.acl-main.170/) · [Muestreo uniforme](https://aclanthology.org/2024.emnlp-main.600/) · [PathPiece](https://aclanthology.org/2024.emnlp-main.40/) · [GreedTok](https://arxiv.org/html/2501.06246)
+
+El filtro intrínseco pasó en 23,02 s. Los controles BPE y cobertura mantuvieron 59.240 y 57.822 tokens de evaluación con o sin regularización. El entrenamiento y la evaluación duraron 160,83 s de punta a punta. En la segunda pasada cambiaron 21.267 posiciones del brazo BPE con muestreo y 18.098 del combinado. En el orden BPE, cobertura, BPE con muestreo y combinado, los BPB fueron 3,114528, 3,063838, 3,134357 y 3,072622. La combinación mejoró 1,346 % frente al BPE de esta ronda y empeoró 0,287 % frente a cobertura. En números, el muestreo redujo cobertura de 5,570 a 5,536 BPB. La regresión global vino del resto del texto. No pasó al filtro de tres semillas. La siguiente hipótesis es corregir la estimación marginal de cobertura para las piezas repetidas dentro de un pretoken y medir por separado cuánto aporta fijar o revisar vocabularios de partida.
+
+```powershell
+& $pythonPiloto scripts/run_tokenization_cpu_pilot.py --round 16 --data $datosPiloto --stage intrinsic --output "$salidaPiloto/r16-intrinsic.json"
+& $pythonPiloto scripts/run_tokenization_cpu_pilot.py --round 16 --data $datosPiloto --stage development --output "$salidaPiloto/r16-development.json"
+```
+
+### Rondas 17 y 18 · Ganancia exacta y ponderación por grupo
+
+Ronda 17. Al sumar el beneficio individual de cada aparición de una pieza, podemos contar caminos incompatibles y omitir efectos conjuntos. Recalculamos el camino completo al agregar todas las apariciones en cada pretoken repetido. Comparamos la corrección con las estimaciones anteriores en listas de 4.096 y 8.192 candidatas. Consultamos `tokenizer greedy exact marginal shortest path insertion repeated occurrences direct vocabulary optimisation GreedTok ConvexTok BPE anchors` y `"GreedTok" "exact marginal" tokenization "shortest path" repeat occurrences vocabulary greedy`. La selección por ganancia marginal verdadera ya tiene antecedentes teóricos y se trató como control metodológico. La implementación reutiliza los caminos de prefijo y sufijo y corrige solo pretokens con apariciones múltiples. [GreedTok](https://arxiv.org/html/2501.06246) · [Ganancia marginal verdadera](https://borowiecki.dev/pdf/2611.12348)
+
+El filtro tardó 62,66 s. BPE, cobertura aproximada, exacta, lista ampliada aproximada y lista ampliada exacta usaron 59.240, 57.822, 57.822, 57.763 y 57.763 tokens. Revisamos 14 inserciones contra un cálculo exhaustivo en un ejemplo con repeticiones. La corrección alteró el orden de inserción pero produjo el mismo conjunto de piezas con el mismo peso de desempate en ambos tamaños. Se cerró sin repetir entrenamiento.
+
+Ronda 18. Usamos listas de 4.096 y 8.192 candidatas. En cada tamaño comparamos el ahorro bruto con un objetivo de cobertura que pondera la contribución de cada pretoken por el inverso de la raíz de los bytes de su grupo. La lista inicial sigue elegida por ahorro aislado bruto. Así reducimos la influencia de grupos largos en la selección iterativa y ensayamos si una lista mayor preserva candidatas para grupos chicos. Los cinco brazos incluyen BPE clásico, ambas listas sin ponderar, la lista chica ponderada y la lista amplia ponderada.
+
+Consultamos `"GreedTok" "group" corpus weighting document dispersion source attributed coverage tokenization PA-BPE fairness marginal gain` y `"ConvexTok" "dispersion" "source-attributed" tokenization document group balanced weighting`. GreedTok pondera por conteos y PA-BPE equilibra lenguas durante las fusiones. En los resultados indexados consultados no encontramos combinar una lista de subcadenas priorizada por ahorro aislado con la ponderación por raíz de tamaño de grupos de documentos en la selección marginal con resegmentación. La afirmación de novedad se limita a esa combinación específica. [GreedTok](https://arxiv.org/html/2501.06246) · [ConvexTok](https://arxiv.org/abs/2605.22821)
+
+Los cinco brazos pasaron reversibilidad, cobertura y determinismo. El filtro tardó 62,72 s. En el orden anterior usaron 59.240, 57.822, 57.763, 57.703 y 57.639 tokens sobre 138.115 bytes. Ponderación y ampliación redujeron el conteo por separado. La combinación ahorró 2,70 % frente a BPE y pasó al filtro predictivo.
+
+El desarrollo tardó 217,18 s. En el mismo orden, la semilla 0 obtuvo 3,110385, 3,062123, 3,075486, 3,043442 y 3,010207 BPB. La combinación bajó 3,221 % frente a BPE y 1,092 % frente a la lista chica ponderada. Bajó el BPB numérico de 5,412 a 5,336 y también mejoró en el resto. Sus 802.313.920.512 FLOPs equivalen al 97,33 % de los de BPE. El corte BPE queda fuera del presupuesto primario para la combinación y los controles de cobertura en desarrollo. Se seleccionó solo la combinación antes de evaluar la mitad de verificación. Los demás brazos se mantienen como controles para interpretar el efecto.
+
+Ampliamos la búsqueda con `"group-balanced" "GreedTok" OR "ConvexTok" tokenizer document weighting square root group weight`, `"source-attributed" BPE "GreedTok" tokenization document subsampling square root weighting vocabulary groups marginal` y `"parity-aware" BPE Foroutan tokenizer fairness merge algorithm official paper`. PA-BPE elige por la lengua con peor compresión actual. Nuestra ponderación fija usa grupos de documentos de la misma lengua y actúa sobre la inserción de subcadenas en el vocabulario, con segmentación global óptima por longitud dentro de cada pretoken. No apareció un equivalente en los nuevos resultados indexados. [Parity-Aware BPE](https://aclanthology.org/2026.acl-long.342/) · [Repositorio de GreedTok](https://github.com/PreferredAI/pcatt)
+
+```powershell
+& $pythonPiloto scripts/run_tokenization_cpu_pilot.py --round 17 --data $datosPiloto --stage intrinsic --output "$salidaPiloto/r17-intrinsic.json"
+& $pythonPiloto scripts/run_tokenization_cpu_pilot.py --round 18 --data $datosPiloto --stage intrinsic --output "$salidaPiloto/r18-intrinsic.json"
+& $pythonPiloto scripts/run_tokenization_cpu_pilot.py --round 18 --data $datosPiloto --stage development --output "$salidaPiloto/r18-development.json"
+& $pythonPiloto scripts/run_tokenization_cpu_pilot.py --round 18 --data $datosPiloto --stage verification --development-result "$salidaPiloto/r18-development.json" --output "$salidaPiloto/r18-verification.json"
+```
+
+La verificación terminó en 472,50 s sobre 131.652 bytes, 47 documentos y 47 grupos separados de selección y train. Los cinco brazos completaron 1.049.588 bytes por semilla. El protocolo principal y su reserva no se usaron.
+
+| Método | Semilla 0 | Semilla 1 | Semilla 2 |
+| --- | ---: | ---: | ---: |
+| BPE | 3,115728 | 3,109003 | 3,083554 |
+| Cobertura | 3,055885 | 3,057324 | 3,082695 |
+| Lista amplia | 3,068205 | 3,048202 | 3,071874 |
+| Lista chica ponderada | 3,060581 | 3,069628 | 3,037430 |
+| Combinación | 3,022207 | 3,093392 | 3,082956 |
+
+La razón de bits de la combinación fue 0,988212, reducción de 1,179 %. El intervalo percentil cruzado por grupos y semillas fue [0,970373, 1,000194] y el intervalo conservador fue [0,948489, 1,028024], equivalente a una reducción entre −2,802 % y 5,151 %. Las reducciones por semilla fueron 3,002 %, 0,502 % y 0,019 %. El efecto numérico favorable de desarrollo solo conservó el signo en semilla 0. Ningún control de cobertura alcanzó el corte de cómputo de BPE antes de completar su exposición. La lista chica ponderada tuvo una reducción descriptiva de 1,511 % con intervalo conservador de razón [0,978630, 0,991155].
+
+La combinación seleccionada quedó fuera del criterio y la lista chica tampoco alcanzó el umbral puntual. Los 47 grupos de verificación de esta ronda quedan consumidos para esta búsqueda. Una segunda candidata debe verificarse sobre grupos que excluyan esos 47 además de los grupos usados en desarrollo y train. El archivo local de verificación guarda sus IDs y la huella de la muestra.
+
+### Ronda 19 · Ponderación en la lista inicial y en la inserción
+
+La lista chica ponderada fue el control más estable de la ronda 18. Probamos si conviene aplicar la ponderación por grupos también al construir la lista inicial de 4.096 subcadenas. La hipótesis es que si una candidata de un grupo pequeño queda excluida en la lista inicial, su mayor peso nunca llega a influir en la inserción. Los brazos son BPE, cobertura sin ponderación, ponderación solo en la lista inicial, solo en la inserción y en las dos etapas. El conteo de desempate al codificar sigue siendo bruto en todos los brazos. Consultamos `tokenizer group balanced candidate generation document weighting substring shortlist GreedTok ConvexTok source attributed group square root weighted candidate pruning` junto con las consultas previas. Los métodos relacionados discuten muestreo equilibrado y poda guiada por paridad. No encontramos en esos resultados indexados la ponderación por raíz de tamaño de grupo aplicada al ahorro no solapado de la lista inicial y a la ganancia de inserción resegmentable. [Parity-Aware BPE](https://aclanthology.org/2026.acl-long.342/) · [GreedTok](https://arxiv.org/html/2501.06246)
+
+Los cinco brazos pasaron reversibilidad, cobertura y determinismo en 60,87 s. Usaron 59.240, 57.822, 57.763, 57.703 y 57.711 tokens. La combinación mantuvo 2,58 % de ahorro frente a BPE. El filtro de desarrollo reusa BPE, cobertura y ponderación solo en la inserción de la ronda 18 mediante comparación de muestras, métricas intrínsecas, huellas de vocabulario, grupos, semilla y versión de PyTorch.
+
+La semilla 0 obtuvo 3,110385, 3,062123, 3,084721, 3,043442 y 3,013709 BPB en el mismo orden. La combinación bajó 3,108 % frente a BPE y 0,977 % frente a ponderar solo la inserción. En números, la combinación obtuvo 5,344 BPB frente a 5,412 de BPE y 5,450 de ponderación solo en la inserción. La medición más el ajuste de tokenizadores tardó 134,48 s y reutilizó tres brazos. La combinación pasó el filtro de semilla 0.
+
+A partir de esta ronda, tras pasar 2 % con semilla 0, una candidata debe sostener 2 % de reducción agregada con semillas 0, 1 y 2 en desarrollo antes de habilitar otra verificación. El runner exige el artefacto de verificación anterior y excluye sus grupos de la nueva selección. Comprobamos la regla de exclusión sobre datos sintéticos. Los grupos consumidos no se utilizaron para elegir hiperparámetros de la ronda 19.
+
+La réplica primaria en desarrollo tardó 154,58 s y dio razón de bits 0,979436, una reducción de 2,056 %. Por semilla, las reducciones fueron 3,108 %, 1,896 % y 1,159 %. El IC conservador de la razón fue [0,955004, 1,003907]. La condición de réplica de desarrollo era puntual y se cumplió. La verificación independiente mantiene el requisito adicional del límite conservador bajo 1.
+
+```powershell
+& $pythonPiloto scripts/run_tokenization_cpu_pilot.py --round 19 --data $datosPiloto --stage intrinsic --output "$salidaPiloto/r19-intrinsic.json"
+& $pythonPiloto scripts/run_tokenization_cpu_pilot.py --round 19 --data $datosPiloto --stage development --reuse-development "$salidaPiloto/r18-development.json" --output "$salidaPiloto/r19-development.json"
+& $pythonPiloto scripts/run_tokenization_cpu_pilot.py --round 19 --data $datosPiloto --stage development-replication --development-result "$salidaPiloto/r19-development.json" --output "$salidaPiloto/r19-development-replication.json"
+& $pythonPiloto scripts/run_tokenization_cpu_pilot.py --round 19 --data $datosPiloto --stage verification --development-result "$salidaPiloto/r19-development-replication.json" --prior-verification "$salidaPiloto/r18-verification.json" --output "$salidaPiloto/r19-verification.json"
+```
+
+La verificación tardó 319,94 s. Usó 132.670 bytes, 56 documentos y 56 grupos sin solapamiento con desarrollo, train o los 47 de la verificación anterior. El recibo local `r19-verification-cohort.json` registra la cohorte y su huella.
+
+| Método | Semilla 0 | Semilla 1 | Semilla 2 |
+| --- | ---: | ---: | ---: |
+| BPE | 3,116876 | 3,105098 | 3,082143 |
+| Cobertura | 3,054685 | 3,050297 | 3,074832 |
+| Ponderación de candidatas | 3,079044 | 3,052560 | 3,074985 |
+| Ponderación de inserción | 3,054918 | 3,059205 | 3,030981 |
+| Combinación | 3,016298 | 3,052109 | 3,046337 |
+
+La combinación produjo razón 0,979646 y reducción puntual 2,035 %. Las reducciones emparejadas fueron 3,227 %, 1,707 % y 1,162 %. El percentil cruzado de 10.000 réplicas fue [0,968236, 0,989793]. El IC conservador fue [0,953093, 1,006272], equivalente a una reducción entre −0,627 % y 4,691 %. El percentil y el conservador difieren porque la variación entre semillas amplía el intervalo t. La ponderación solo en la inserción dio una reducción puntual de 1,709 % con IC conservador de razón [0,976495, 0,989333]. La combinación mejoró 0,332 % frente a ese brazo y su IC conservador incluyó la razón 1. En números, la ventaja frente a BPE solo se sostuvo para la semilla 0. Las variantes de cobertura completaron la exposición antes del corte BPE de cómputo.
+
+La combinación alcanzó el umbral puntual y quedó fuera del criterio de GPU por el intervalo conservador. Los 56 grupos quedan consumidos, además de los 47 de la ronda 18. Dado que la mejora del brazo de inserción es más estable y la variación dominante aparece entre semillas, la siguiente hipótesis debe tratar esa variación de entrenamiento. Los resultados previos se mantienen como comparaciones cerradas.
+
+### Ronda 20 · Más datos para ajustar el vocabulario
+
+Repetimos los cinco brazos de la ronda 19 con un prefijo de 1.051.793 bytes y 421 grupos para aprender los tokenizadores. El Transformer conserva los 524.794 bytes de train y las dos épocas. Cada brazo incluye los mismos datos de ajuste que sus controles. La hipótesis es que más evidencia por pieza y más grupos vuelven al vocabulario menos dependiente de unas pocas ocurrencias y pueden reducir la variación predictiva entre semillas. Es una prueba de sensibilidad de la combinación ya investigada, con una nueva cohorte de verificación si supera los dos filtros de desarrollo.
+
+Consultamos `tokenizer training corpus size stability "ConvexTok" GreedTok group weighting vocabulary tokenizer sample size BPB`. ConvexTok estudia estabilidad con distintos tamaños de muestra y observa mayor sensibilidad al remuestreo que BPE. La prueba local aplica el cambio de muestra a la ponderación por grupos y a BPE con el mismo presupuesto de modelo. [ConvexTok](https://arxiv.org/html/2605.22821)
+
+El filtro intrínseco tardó 35,83 s. En el orden BPE, cobertura, ponderación de candidatas, ponderación de inserción y combinación, obtuvimos 59.144, 57.579, 57.563, 57.446 y 57.435 tokens en 138.115 bytes. Los cinco brazos pasaron reversibilidad, cobertura y determinismo. La combinación ahorró 2,89 % frente a BPE y pasó al filtro de BPB.
+
+En 114,92 s, la semilla 0 dio 3,140785, 3,065307, 3,037509, 3,072859 y 3,036752 BPB. La combinación redujo 3,312 % frente a BPE y 0,025 % frente a ponderar solo las candidatas. El BPB en números pasó de 5,551 a 5,464 con la combinación. Se abrió la réplica de desarrollo. Antes de evaluarla y de abrir una cohorte nueva, fijamos 512 KiB como presupuesto de evaluación de verificación, dados los amplios intervalos y pocas decenas de grupos en las dos verificaciones anteriores. Se excluyen los 103 grupos consumidos y se conservan las mismas tres semillas.
+
+La réplica de desarrollo terminó en 90,04 s. La combinación redujo 2,604 % y sus tres reducciones fueron 3,312 %, 2,801 % y 1,686 %. El intervalo conservador de razón fue [0,953337, 0,994666]. Se seleccionó la combinación y se incluyeron los cuatro controles en la verificación.
+
+```powershell
+& $pythonPiloto scripts/run_tokenization_cpu_pilot.py --round 20 --data $datosPiloto --stage intrinsic --output "$salidaPiloto/r20-intrinsic.json"
+& $pythonPiloto scripts/run_tokenization_cpu_pilot.py --round 20 --data $datosPiloto --stage development --output "$salidaPiloto/r20-development.json"
+& $pythonPiloto scripts/run_tokenization_cpu_pilot.py --round 20 --data $datosPiloto --stage development-replication --development-result "$salidaPiloto/r20-development.json" --output "$salidaPiloto/r20-development-replication.json"
+& $pythonPiloto scripts/run_tokenization_cpu_pilot.py --round 20 --data $datosPiloto --stage verification --development-result "$salidaPiloto/r20-development-replication.json" --prior-verification "$salidaPiloto/r18-verification.json" --prior-verification "$salidaPiloto/r19-verification.json" --output "$salidaPiloto/r20-verification.json"
+```
+
+La corrida de verificación terminó en 409,86 s sobre 524.623 bytes de 211 documentos y 204 grupos separados. Las reducciones emparejadas de la combinación fueron 3,224 %, 2,895 % y 1,287 %. La razón agregada 0,975245 corresponde a 2,476 % de reducción. El percentil cruzado fue [0,967225, 0,986633] y el intervalo conservador [0,949568, 1,001064], equivalente a una reducción de −0,106 % a 5,043 %. El límite del intervalo t entre semillas impidió recomendar GPU. Las variantes de cobertura terminaron la exposición antes de llegar al corte de cómputo de BPE.
+
+| Método | Semilla 0 | Semilla 1 | Semilla 2 |
+| --- | ---: | ---: | ---: |
+| BPE | 3,100553 | 3,104775 | 3,046246 |
+| Cobertura | 3,020336 | 3,005940 | 2,998596 |
+| Ponderación de candidatas | 2,991308 | 3,009164 | 2,999742 |
+| Ponderación de inserción | 3,030531 | 3,009220 | 2,994039 |
+| Ambas ponderaciones | 3,000606 | 3,014894 | 3,007048 |
+
+El control de cobertura con ponderación solo de candidatas redujo 2,717 % frente a BPE con intervalo conservador de razón [0,946855, 0,998949]. Mejoró a la combinación en las tres semillas. El resultado es secundario para esta cohorte. Lo seleccionamos como candidato de la siguiente ronda, sobre grupos todavía sin consumir. Los 204 grupos de esta evaluación quedan excluidos junto con los 103 de las dos anteriores.
+
+### Ronda 21 · Confirmación de la lista ponderada
+
+Seleccionamos la combinación de cobertura con resegmentación y lista de 4.096 subcadenas ponderada por el inverso de la raíz del tamaño del grupo. El conteo de ahorro al insertar y el desempate del camino mínimo siguen siendo brutos. Reusamos la evidencia y la búsqueda de las rondas 17–20. Esta selección se fija antes de la nueva verificación. El primer filtro fue el brazo `balanced_pool` de la ronda 20, que obtuvo 3,037509 BPB frente a 3,140785 de BPE en desarrollo. La réplica de tres semillas se ejecuta sobre desarrollo con los mismos tokenizadores. Si supera el corte puntual, se abrirá la siguiente cohorte de 512 KiB tras excluir los 307 grupos ya evaluados. La combinación se contrasta con BPE, cobertura sin ponderar, ponderación solo de inserción y ponderación de ambas etapas.
+
+La réplica tardó 111,37 s. La reducción agregada de desarrollo fue 2,582 % y el IC conservador de razón [0,954093, 0,994343]. Pasó el filtro. El recibo local `r21-verification-cohort.json` registra 187 documentos de 179 grupos nuevos y 529.727 bytes. Se verificó la separación de grupos con las tres cohortes anteriores, desarrollo y el ajuste del vocabulario.
+
+Buscamos específicamente `"GreedTok" "candidate selection" "group weighting" tokenizer shortlist document weights`, `"ConvexTok" "source" tokenization candidate ranking frequency normalized sampling group vocabulary weighted distinct documents` y `tokenization greedy shortest path "candidate vocabulary" square root document frequency balanced tokenizer source attributed group substring`. GreedTok usa un objetivo de cobertura en la selección. ConvexTok usa una relajación lineal y Length-MAX selecciona mediante partición del grafo con un objetivo de longitud. SA-BPE pondera fusiones por fuentes en código. En los resultados indexados revisados no encontramos la combinación operativa de ahorro aislado ponderado por raíz de bytes de grupo para construir la lista prefiltrada más ganancia marginal de inserción bruta con resegmentación. La búsqueda no abarca implementaciones privadas ni todas las citas de estos trabajos. [GreedTok](https://arxiv.org/html/2501.06246) · [ConvexTok](https://arxiv.org/html/2605.22821) · [Length-MAX](https://arxiv.org/abs/2511.20849) · [SA-BPE](https://aclanthology.org/2026.acl-long.1812/)
+
+```powershell
+& $pythonPiloto scripts/run_tokenization_cpu_pilot.py --round 21 --data $datosPiloto --stage development-replication --development-result "$salidaPiloto/r20-development.json" --output "$salidaPiloto/r21-development-replication.json"
+& $pythonPiloto scripts/run_tokenization_cpu_pilot.py --round 21 --data $datosPiloto --stage verification --development-result "$salidaPiloto/r21-development-replication.json" --prior-verification "$salidaPiloto/r18-verification.json" --prior-verification "$salidaPiloto/r19-verification.json" --prior-verification "$salidaPiloto/r20-verification.json" --output "$salidaPiloto/r21-verification.json"
+```
+
+La verificación terminó en 346,89 s. Cada semilla vio 1.049.588 bytes de entrenamiento y predijo los mismos 529.727 bytes de verificación. Todos los tokenizadores conservaron 768 piezas y pasaron reversibilidad, cobertura y determinismo. La combinación usó 223.061 tokens de evaluación frente a 228.660 de BPE y completó el presupuesto primario con 805.391.548.416 FLOPs frente a 827.171.684.352 de BPE, una reducción de 2,63 %. El corte de cómputo no estuvo disponible dentro de la exposición para los cuatro brazos de cobertura.
+
+| Método | Semilla 0 | Semilla 1 | Semilla 2 |
+| --- | ---: | ---: | ---: |
+| BPE | 3,181882 | 3,191321 | 3,135850 |
+| Cobertura | 3,110536 | 3,100746 | 3,093308 |
+| Ponderación de inserción | 3,119369 | 3,106654 | 3,088042 |
+| Ponderación de ambas etapas | 3,087965 | 3,108991 | 3,099651 |
+| Combinación elegida, lista ponderada | 3,081862 | 3,104435 | 3,092501 |
+
+La razón de bits fue 0,975786, una reducción de 2,421 %. Las reducciones por semilla fueron 3,143 %, 2,723 % y 1,382 %. El percentil cruzado fue [0,967340, 0,985637] y el conservador [0,952991, 0,998686], equivalente a [0,131 %, 4,701 %] de reducción. Se cumple el criterio de avance a GPU. El intervalo admite mejoras menores de 2 %. La selección de la lista aporta 0,277 % puntual sobre cobertura sola, con IC conservador [0,983232, 1,011242] para la razón. No se establece un aporte adicional frente a cobertura. En números, la combinación mejoró para semillas 0 y 1 y empeoró para semilla 2.
+
+### Plan reproducible para una continuación en GPU
+
+1. Reproducir en CPU la réplica de desarrollo y la verificación de ronda 21 con los comandos anteriores. Preservar las huellas de train de modelo, train de tokenizador, vocabularios y cohorte de evaluación. El recibo de evaluación debe tener SHA-256 `1f5d20886e5f4017eb9c83639144c5a4b73b1fa7f2a2718dcb31ccac0fad75df`. Guardar un manifiesto distinto del principal y mantener excluidos los 486 grupos consumidos por el piloto.
+2. Como primer escalón, fijar en un manifiesto separado `xs` del proyecto, 2.048 piezas más BOS, máximo 8 MiB de texto para el tokenizador y 4 MiB por época de modelo. Trabajar con documentos completos y dos épocas. Usar prefijos de train de una partición autorizada del piloto, y reservar grupos nuevos antes de ajustar. Fijar en desarrollo los mismos grupos para todos los brazos y una cohorte de verificación de al menos 1 MiB con al menos 300 grupos. Si el corpus disponible no alcanza, registrar falta de datos antes de entrenar.
+3. Construir los mismos cinco brazos. Usar `engine.train_incremental(texts, 1792, pretokenization="gpt2")` para BPE. Para cobertura, llamar `cover_with_resegmentation(texts, 2048, pool=14336)`, conservando ocho candidatas iniciales por pieza aprendida y un máximo de 12 bytes. Para la candidata, pasar además `groups=groups, balance_candidates=True, balance_gain=False`. Usar ambas opciones apagadas para cobertura, solo `balance_gain=True` para la ablación de inserción y ambas encendidas para la otra ablación. Donde no se pondera, omitir grupos. Registrar tiempo y RAM en CPU y comprobar cobertura y determinismo. La implementación de referencia puede ser costosa a esta escala. Si se reemplaza por una implementación más eficiente, exigir identidad de piezas, orden y segmentación a 768 antes de usarla.
+4. Adaptar el guardado de vocabularios de lista para conservar bytes y pesos de desempate y reutilizar `lm.piece_initialized_gpt`, `lm.train` y `token_losses`. Antes de la matriz GPU, verificar que la serialización preserve exactamente los IDs en muestras fijas y que el adaptador reproduzca el BPB del runner CPU sobre un checkpoint pequeño. Usar batch 16 y tasa 0,001 como punto de partida fijado, y semillas 0, 1 y 2. Registrar diferencias de precisión o de lote si el preflight obliga a cambiar el plan. Ejecutar una sola prueba de capacidad de una semilla sobre desarrollo antes de autorizar la matriz.
+5. Mantener igual exposición a bytes como comparación primaria. Para el contraste secundario, guardar el primer cruce de los FLOPs analíticos finales de BPE y aplicar la tolerancia de 1 %. Si un brazo termina antes del corte, registrar el contraste como no disponible dentro del presupuesto. Reproducir la razón de totales, el bootstrap cruzado de 10.000 réplicas y la unión con el intervalo t de semillas sobre grupos nuevos. Conservar los desgloses numéricos, tokens por byte, bits por token e intervalos para cada ablación. Este primer escalón requiere autorización del usuario antes de ejecutar GPU.
+
+### Decisión para la primera réplica en GPU
+
+La ronda 21 pasa el filtro de entrada a GPU. A igual exposición, la lista ponderada reduce el BPB frente a BPE en 2,42 % (IC conservador del 95 % de 0,13 % a 4,70 %) y la cobertura sin ponderar en 2,15 % (0,29 % a 4,00 %). Las tres semillas favorecen a la lista ponderada frente a BPE. Una de ellas baja solo 1,38 % y en esa semilla el resultado numérico local empeora. El aporte adicional de la lista ponderada frente a cobertura sola es de 0,28 % puntual (−1,12 % a 1,68 %). Los brazos finalizan por debajo del umbral de FLOPs de BPE y el contraste a igual cómputo queda sin medir dentro de esa exposición.
+
+La primera matriz GPU se acota a **BPE clásico, cobertura con resegmentación y cobertura con lista ponderada**, en lugar de los cinco brazos del plan anterior. Usar los parámetros de ese plan para estos tres brazos, modelos `xs` y vocabulario de 2.048 piezas. Fijar las tres semillas emparejadas, el presupuesto y los grupos nuevos antes de medir. Reproducir primero la verificación CPU y hacer una prueba de capacidad en GPU sobre desarrollo. La matriz de nueve corridas requiere un encargo específico. Se conserva la reserva del trabajo principal.
+
+La comparación primaria sigue siendo BPB a igual exposición sobre los mismos bytes. Se reportarán por separado el primer corte a igual cómputo, si se alcanza, y los costos de construir y ejecutar cada tokenizador. Reportar el resultado por semilla y el IC conservador, también para lista ponderada frente a cobertura sola. Si ambas mejoras se reproducen y la ventaja de ponderar sigue siendo incierta, priorizar la cobertura sola como candidata más simple. Si el intervalo frente a BPE incluye cero, dejar la mejora sin confirmar a esa escala. Para afirmar una reducción de al menos 2 %, exigir que el límite inferior del intervalo alcance ese umbral.
+
+### Idea del usuario · Una palabra por token e interlingua
+
+En el corpus de desarrollo sin traducir, evaluamos como prueba intrínseca los 128, 256 y 512 bloques de palabra GPT-2 más frecuentes en el train de tokenizador de la ronda 20. Contamos como palabra un bloque cuyo texto, sin el espacio inicial, es alfabético y reservamos los 256 bytes para escape. Las tres listas emitieron respectivamente 108.991, 102.405 y 94.642 tokens para los mismos 138.115 bytes. La lista mayor reconoció 12.954 de 23.071 bloques de palabra, un 56,15 %. BPE de 768 piezas emitió 59.144 tokens. Se cerró este control antes de entrenar. Consultamos `KANT controlled language interlingua machine translation Mitamura Nyberg paper controlled vocabulary` y `word level neural language model open vocabulary word byte fallback tokenization whole word fixed vocabulary rare words primary paper`. [KANT](https://aclanthology.org/1991.mtsummit-papers.9/) · [Palabras completas con escape por bytes](https://aclanthology.org/2026.mrl-1.44/)
+
+El piloto de interlingua usaría datos paralelos de un dominio acotado, un léxico controlado y escapes explícitos para nombres, cantidades y distinciones no expresables. Compararía BPE y una palabra por token sobre los mismos bytes intermedios, y mediría aparte preservación de sentido y costo de traducción en ambos sentidos. Para un contraste de BPB sobre el texto original, exigir reconstrucción exacta y contar todos los bits de excepciones y señales auxiliares.
+
+```powershell
+& $pythonPiloto scripts/run_tokenization_cpu_pilot.py --round 11 --data $datosPiloto --stage intrinsic --output "$salidaPiloto/r11-intrinsic.json"
+& $pythonPiloto scripts/run_tokenization_cpu_pilot.py --round 11 --data $datosPiloto --stage development --output "$salidaPiloto/r11-development.json"
+```
+
 Este archivo junta lo que antes estaba en los notebooks como notas internas: comandos de reconstrucción, rutas locales, máquinas, commits, recibos, cortes de ejecución y decisiones de organización. Lo sacamos de los notebooks para que la entrega se lea como un informe y no como una bitácora. Nada de lo que está acá cambia los resultados, que siguen en los notebooks.
 
 Los pendientes y su estado están en `PENDIENTES.md`. Las salidas de código no se tocaron, así que algunas todavía muestran numeraciones viejas («notebook 06», «notebook 12», «notebook21») o rutas y nombres de host de la máquina donde se ejecutaron. En cada caso lo aclaramos abajo.
