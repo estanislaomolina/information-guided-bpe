@@ -30,7 +30,8 @@ def validate_gate(config: dict, dependencies: dict) -> dict:
     missing = [name for name in required if name not in dependencies]
     if missing:
         raise ValueError("Faltan dependencias: " + ", ".join(missing))
-    unresolved = [name for name in required if dependencies[name] != "verified"]
+    unresolved = [name for name in required
+                  if dependencies[name] != "verified" and not _h4_scope_restricted(name, dependencies[name], config)]
     checks = {
         "test_not_open": bool(config.get("test_opened") is False),
         "authorization_present": bool(config.get("authorization")),
@@ -46,6 +47,52 @@ def validate_gate(config: dict, dependencies: dict) -> dict:
         "checks": checks,
         "unresolved_dependencies": unresolved,
     }
+
+
+H4_RESTRICTED = "confirmatory_scope_numbers_only"
+CONFIG_PATH = Path("configs/final_evaluation_v1.json")
+
+
+def _h4_scope_restricted(name: str, status: str, config: dict) -> bool:
+    """Aceptar H4 sin detectores validados solo si el alcance confirmatorio se limitó a números.
+
+    La decisión de #32 deja entidades e idioma como exploratorios. El gate no la
+    trata como validación de los detectores: exige que la configuración declare
+    `detectors_validated: false` y que la única categoría confirmatoria sea `numbers`.
+    """
+    h4 = config.get("h4", {})
+    return (name == "h4_32" and status == H4_RESTRICTED
+            and h4.get("confirmatory_categories") == ["numbers"]
+            and h4.get("detectors_validated") is False)
+
+
+def load_config(root: Path) -> tuple[dict, dict]:
+    """Leer la configuración de apertura y verificar sus referencias antes del gate.
+
+    Los 30.939 grupos no se copian en Git: se cargan desde `groups.json` y se
+    comprueban contra el SHA del manifiesto y de la configuración. También se
+    verifican los SHA de la decisión de H4 y de los protocolos congelados.
+    """
+    root = Path(root)
+    config = json.loads((root / CONFIG_PATH).read_text(encoding="utf-8"))
+    manifest = json.loads((root / MANIFEST_PATH).read_text(encoding="utf-8"))
+    reference = config["reserved_groups_reference"]
+    raw = (root / reference["path"]).read_bytes()
+    digest = hashlib.sha256(raw).hexdigest()
+    if digest != reference["sha256"] or digest != manifest["groups_sha256"]:
+        raise ValueError("groups.json no coincide con la configuración y el manifiesto")
+    groups = json.loads(raw)["groups"]
+    if len(groups) != reference["groups"] or len(set(groups)) != len(groups):
+        raise ValueError("Cantidad de grupos reservados incompatible")
+    checks = {config["h4"]["decision"]: config["h4"]["decision_sha256"], **config["frozen_inputs_sha256"]}
+    for path, expected in checks.items():
+        if hashlib.sha256((root / path).read_bytes()).hexdigest() != expected:
+            raise ValueError(f"{path} cambió después de fijar el alcance")
+    decision = json.loads((root / config["h4"]["decision"]).read_text(encoding="utf-8"))
+    if (decision["status"] != H4_RESTRICTED or decision["detectors_validated"] is not False
+            or decision["confirmatory_categories"] != config["h4"]["confirmatory_categories"]):
+        raise ValueError("La decisión de H4 no coincide con la configuración de apertura")
+    return {**config, "reserved_groups": groups}, dict(config["dependencies"])
 
 
 def prepare_opening(config: dict, dependencies: dict, *,

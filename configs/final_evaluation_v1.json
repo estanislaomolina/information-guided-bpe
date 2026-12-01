@@ -1,0 +1,132 @@
+{
+  "version": 1,
+  "status": "scope_fixed_before_opening",
+  "corpus": "Dolma",
+  "experiment": "main_xl_32k_final_v1",
+  "test_opened": false,
+  "authorization": {
+    "granted_by": "Estanislao",
+    "opened_by": "María Saráchaga",
+    "granted_at": "2026-11-30",
+    "scope": "Apertura única de la cohorte aceptada en #31, a nombre de María, después de verificar insumos y checkpoints y de registrar en #18 el alcance que se evalúa. El recibo de apertura y el consumo de la cohorte se persisten antes de calcular la primera pérdida.",
+    "record": "Mensaje de Estanislao a María del 30/11/2026; alcance registrado en la issue #18 antes de abrir"
+  },
+  "reserved_groups_reference": {
+    "path": "data/dolma_final_accepted_v1/groups.json",
+    "sha256": "3a762084c25d7956d1f4eafb962a870dc653eeb47b45581e58571ae2bb382508",
+    "groups": 30939
+  },
+  "reuse_historical_confirmation": false,
+  "dependencies": {
+    "protocol_15": "verified",
+    "scale_17": "verified",
+    "reservations_31": "verified",
+    "h4_32": "confirmatory_scope_numbers_only",
+    "blimp_33": "verified",
+    "reversal_34": "verified",
+    "tables_36": "verified"
+  },
+  "dependency_evidence": {
+    "protocol_15": "configs/evaluation_main_v1.json y docs/datos/main_protocol_lock_v1.json (issue #15 cerrada)",
+    "scale_17": "docs/datos/main_development_v1_results.json: ocho corridas auditadas en desarrollo (issue #17 cerrada)",
+    "reservations_31": "docs/datos/dolma_final_accepted_v1_manifest.json y configs/main_reserve_ledger_v1.json (issue #31 cerrada)",
+    "h4_32": "configs/h4_scope_decision_v1.json: H4 confirmatoria solo con números; entidades e idioma exploratorios",
+    "blimp_33": "configs/blimp_eval_v1.json congelado (issue #33 cerrada)",
+    "reversal_34": "configs/reversal_eval_v2.json congelado (issue #34 cerrada)",
+    "tables_36": "docs/datos/results_contract_v1_summary.json (issue #36 cerrada)"
+  },
+  "h4": {
+    "decision": "configs/h4_scope_decision_v1.json",
+    "decision_sha256": "4efe8c3b1720056835cf225eb92721993624965e632c54686bc34b3add8b436c",
+    "confirmatory_categories": [
+      "numbers"
+    ],
+    "detectors_validated": false
+  },
+  "frozen_inputs_sha256": {
+    "configs/evaluation_main_v1.json": "71c9913ae7e89d6ddc5f748b87a98510d7fc9b028118481b7255d5fe5609182d",
+    "configs/blimp_eval_v1.json": "1af57f42b9103b8b24cd62b92a17fba72aa4ffd71d4a5904883bb847562aa800",
+    "configs/reversal_eval_v2.json": "345963c031c3fd65750b07664bf337dd3373cc11eafb2d82a2a9b3e489ca93a4"
+  },
+  "principal_contrast": [
+    "information",
+    "bpe"
+  ],
+  "analyses": {
+    "t2_bpb": {
+      "hypothesis": "H3",
+      "models": "14 entradas auditadas: 8 checkpoints finales y 6 cortes a igual cómputo",
+      "estimand": "razón de bits totales información/BPE sobre los mismos bytes, semillas 0/1/2 emparejadas, agrupando por host/copias",
+      "policies": [
+        "equal_exposure",
+        "bpe_checkpoint_v1"
+      ],
+      "bootstrap": {
+        "seed": 20261109,
+        "replicates": 10000,
+        "confidence": 0.95,
+        "scheme": "crossed"
+      },
+      "decision": "mejora solo si el límite superior de la unión del bootstrap y el IC t entre semillas es menor que 1; un intervalo que incluye 1 es inconcluso, no equivalencia",
+      "controls": "BPE-A y dispersión con semilla 0, descriptivos y solo a final de época (no alcanzaron el corte)"
+    },
+    "t1_tokens": {
+      "margin": "tokens información/BPE sobre los mismos textos menor que 1,03",
+      "scope": "propiedad determinista de los tokenizadores; sin intervalo"
+    },
+    "h1_information_cv": {
+      "hypothesis": "H1",
+      "signal": "modelo de evaluación de crossfit_information (orden 5, semilla de señal 17, pretokenización gpt2) ajustado sobre la misma muestra de train de 33.554.432 bytes de #30, sin texto de test",
+      "metric": "CV de la información por token de cada tokenizador sobre la cohorte",
+      "interval": "bootstrap por grupos de los momentos por documento, 10.000 réplicas, semilla 20261121; descriptivo, porque no hay semillas de modelo"
+    },
+    "h2_loss_cv": {
+      "hypothesis": "H2",
+      "method": "h2.document_moments por grupo y h2.assess_cv_ratio con semillas emparejadas, 10.000 réplicas, semilla 20261121, ambas políticas",
+      "interpretation": "asociación descriptiva; el CV depende de la segmentación"
+    },
+    "t3_numbers": {
+      "hypothesis": "H4 (alcance confirmatorio de configs/h4_scope_decision_v1.json)",
+      "method": "categories.numbers, scale_categories.aggregate_documents y scale_categories.contrast, igual que el T3 de desarrollo, semilla 20261109, 10.000 réplicas, tolerancia por documento 0,001 BPB",
+      "excluded": "entidades e idioma: diagnósticos exploratorios de desarrollo; no se etiqueta el test con NER ni Lingua"
+    },
+    "t4_mechanism": {
+      "rows": "H2 junto a BPB y tokens por byte; la sensibilidad al contexto y la intervención en embeddings siguen siendo de desarrollo y no se reevalúan en test"
+    },
+    "t5_cost": {
+      "training": "recibos de #17 (docs/datos/main_development_v1_results.json)",
+      "evaluation": "segundos de pared, dispositivo y pico de memoria de cada paso de esta evaluación"
+    },
+    "blimp": {
+      "config": "configs/blimp_eval_v1.json",
+      "models": "checkpoints finales de BPE e información, semillas 0/1/2",
+      "decision": "límite inferior de la unión del bootstrap cruzado semilla/paradigma y del IC t mayor que -2 pp; si no, «no se pudo establecer no inferioridad»",
+      "report": "diferencia puntual, exactitud por semilla y por paradigma, intervalo, empates y control de longitud",
+      "bootstrap": {
+        "seed": 20261109,
+        "replicates": 10000,
+        "confidence": 0.95,
+        "clusters": "UID de paradigma"
+      },
+      "context_exclusion": "máscara común: se excluye el par si alguna oración supera 512 tokens con cualquiera de los dos tokenizadores"
+    },
+    "reversal": {
+      "config": "configs/reversal_eval_v2.json",
+      "models": "checkpoints finales de BPE e información, semillas 0/1/2; control permutado por semilla de BPE",
+      "gate": "cada semilla de BPE debe superar el azar en desarrollo con su control antes de interpretar no inferioridad",
+      "decision": "límite inferior mayor que -3 pp sobre las 200 familias de test; si no, «no se pudo establecer no inferioridad»",
+      "exploratory": {
+        "length_generalization": "reversal.make_task(20261122, 1, 1000, alphabet='abcd', min_len=7, max_len=12)['test'], con caracteres separados por espacio; mismo ajuste por semilla, sin decisión de no inferioridad",
+        "unicode": "reversal.make_task(20261121, 1, 200, alphabet='áβ中🙂', min_len=3, max_len=6)['test'], con caracteres separados por espacio; integridad y diagnóstico, sin decisión"
+      },
+      "bootstrap": {
+        "seed": 20261109,
+        "replicates": 10000,
+        "confidence": 0.95,
+        "clusters": "familia min(s, reverso(s))"
+      }
+    }
+  },
+  "extension_policy": "Scaffold+SA (#39) y la extensión multilingüe (#37/#38) quedan fuera del test",
+  "no_selection_after_opening": "No se cambian checkpoints, semillas, márgenes, intervalos ni categorías después de abrir; todo análisis no listado acá es exploratorio y se declara como tal"
+}
