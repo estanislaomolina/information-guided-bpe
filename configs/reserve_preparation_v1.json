@@ -1,0 +1,22 @@
+{
+  "format": "reserve_preparation_v1",
+  "authorization": "Estanislao autorizó completar #31 autónomamente el 21/11/2026; apertura limitada de integridad, coherente con autorización de Sofía registrada en #31 el 18/11",
+  "purpose": "independence_audit_only_no_predictive_metrics",
+  "url_list": "https://huggingface.co/datasets/allenai/dolma/raw/main/urls/v1_7.txt",
+  "url_list_sha256": "9fa8c2f0eb57149ff7914b35ca2ffb8da221c02786d712bcba5f6c39d294b49e",
+  "selection_seed": 20261121,
+  "sources": ["wiki", "pes2o", "redpajama-stackexchange", "wikiref_megawika"],
+  "shards_per_source": 1,
+  "compressed_prefix_bytes_per_source": 33554432,
+  "max_decompressed_bytes_per_source": 1073741824,
+  "candidate_text_bytes_per_source": 67108864,
+  "min_document_bytes": 256,
+  "max_document_bytes": 65536,
+  "near_jaccard": 0.85,
+  "max_shingles": 2048,
+  "minhash_permutations": 16,
+  "minhash_bands": 4,
+  "contamination_policy": "exclude_candidate_groups_with_exact_near_or_shared_host; never modify main corpus",
+  "sampling_scope": "fixed bounded shard prefixes; not a representative or exhaustive audit of whole reserved sources",
+  "main_manifest_sha256": "1eca11246dab4b944252eb5116ae4f1832c185175ffe687530efc1503e9dbc8f"
+}

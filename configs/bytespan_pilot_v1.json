@@ -1,0 +1,38 @@
+{
+  "name": "bytespan_pilot_v1",
+  "train": "data/dolma_scale_trial_v1/train.jsonl",
+  "dev": "data/dolma_scale_trial_v1/signal_dev.jsonl",
+  "language": "en",
+  "train_max_bytes": 33554432,
+  "first_attempt": {
+    "train": "data/dolma_scale_pilot_v1/train.jsonl",
+    "train_max_bytes": 8388608
+  },
+  "pretokenization": "gpt2",
+  "signal": {
+    "model": "n-gramas de bytes con estimación cruzada (survey.information.crossfit_information)",
+    "bytespan_order": 7,
+    "contrast_order": 3,
+    "evaluation_order": 3
+  },
+  "measure": "surprisal",
+  "constraints": [
+    "combined",
+    "monotonic"
+  ],
+  "threshold_percentile": 30,
+  "vocabulary_method": "frequency",
+  "sizes": [
+    16384,
+    32768
+  ],
+  "reference_dir": "outputs/bytespan_pilot_v1/referencias",
+  "out_dir": "outputs/bytespan_pilot_v1",
+  "source": {
+    "paper": "arXiv:2506.18639",
+    "repository": "https://github.com/codebyzeb/bytespantokenization",
+    "commit": "0296da09e773bba72ea4d70384c95bfc1c1edaea",
+    "license": "no declarada; no se copió código"
+  },
+  "_alcance": "Piloto intrínseco de ByteSpan. Decisiones operativas del 16 de noviembre de 2026: sorpresa como medida, restricción combinada como principal y monótona como contraste, vocabulario por frecuencia. El primer intento, con los 8 MiB del piloto y señal de orden 3, no reunió tramos distintos suficientes; se pasó a 32 MiB del train del ensayo de #12 y a señal de orden 7 para ByteSpan, con evaluación común de orden 3. La muestra y la señal definitivas dependen de #30. Sin modelos neuronales ni test."
+}

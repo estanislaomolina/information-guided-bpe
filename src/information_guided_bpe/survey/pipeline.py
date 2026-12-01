@@ -8,7 +8,8 @@ Etapas:
 - `ingest`: lee los resultados existentes (estabilidad, tokenizadores del piloto, barrido de
   escala) y escribe el archivo tidy (`survey.tidy`).
 - `ledger`: arma/actualiza el registro de particiones (`survey.ledger`).
-- `analyze`: tablas T1-T5 desde el tidy, con IC (`survey.bootstrap`) y tabla de diseño.
+- `analyze`: tablas T1-T5 desde el tidy, con IC (`survey.bootstrap`), tabla de diseño y la tabla
+  de H2 (`t2_h2_loss_cv`: razón de CV de la pérdida por token pareada por semilla, `survey.h2`).
 - `plan`: dimensiona el barrido de escala (`survey.scale`).
 - `train`: ejecuta celdas del barrido (`survey.scale_run`).
 """
@@ -22,7 +23,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import bootstrap, ledger as ledger_module, scale, scale_run, tidy
+from . import bootstrap, h2, ledger as ledger_module, scale, scale_run, tidy
 
 
 def _read(path: Path) -> dict:
@@ -42,14 +43,39 @@ def write_csv(path: Path, rows: list[dict], columns: list[str] | None = None) ->
 
 # --------------------------------------------------------------------------- ingesta
 def ingest_scale_runs(root: Path, output_root: str, *, experiment: str, corpus: str, language: str,
-                      pretokenization: str = "whitespace", split: str = "model_dev") -> list[dict]:
+                      pretokenization: str = "whitespace", split: str = "model_dev",
+                      policy: str = "equal_exposure") -> list[dict]:
     """Resultados de `survey.scale_run`: métricas por celda y por grupo (desde `doc_bits.npz`)."""
+    if policy not in ('equal_exposure','bpe_checkpoint_v1'):
+        raise ValueError('Política de ingesta desconocida')
     rows = []
     for path in sorted((Path(root) / output_root).glob("*/result.json")):
         result = _read(path)
         cell, train = result["cell"], result["train"]
+        artifact_folder=path.parent
+        if policy=='bpe_checkpoint_v1':
+            comparison=train.get('compute_comparison')
+            if comparison is None:raise ValueError('Falta recibo explícito de cómputo')
+            if comparison['status']=='not_reached':continue  # El inventario informa este faltante, nunca cero.
+            if comparison['status']!='reached':raise ValueError('Estado de cómputo desconocido')
+            artifact_folder=path.parent/scale_run.COMPUTE_FOLDER
+            receipt_path=artifact_folder/'comparison.json'
+            if scale_run.file_sha256(receipt_path)!=comparison['receipt_sha256']:
+                raise ValueError('Recibo de cómputo alterado')
+            receipt=_read(receipt_path)
+            if receipt['run_signature']!=result['signature']:raise ValueError('Corte de otra corrida')
+            for name,digest in receipt['files'].items():
+                if scale_run.file_sha256(artifact_folder/name)!=digest:raise ValueError('Artefacto de cómputo alterado')
+            from . import token_losses
+            records,_=token_losses.load_records(artifact_folder/'token_losses.npz')
+            train={**train,**receipt['row'],'train_seconds':receipt['row']['seconds']}
+            result={**result,'metrics':{'bpb':receipt['bpb'],'loss_cv':receipt['loss_cv'],
+                'tokens':len(records['loss_bits']),'bytes':int(np.sum(records['byte_end']-records['byte_start']))}}
+        # La política es parte del experimento tidy para impedir emparejamientos
+        # entre final y corte manteniendo compatible el esquema histórico.
+        panel_experiment=experiment if policy=='equal_exposure' else experiment+'__'+policy
         variant, tokenizer_seed = tidy.parse_variant(cell["rule"])
-        identity = dict(source="synthetic" if result.get("synthetic") else "real", experiment=experiment, corpus=corpus,
+        identity = dict(source="synthetic" if result.get("synthetic") else "real", experiment=panel_experiment, corpus=corpus,
                         language=language, variant=variant, tokenizer_seed=tokenizer_seed,
                         vocab_size=cell["vocab_size"], pretokenization=pretokenization, model_size=cell["model"],
                         data_bytes=result["train_bytes_actual"], model_seed=cell["model_seed"],
@@ -58,8 +84,15 @@ def ingest_scale_runs(root: Path, output_root: str, *, experiment: str, corpus: 
             rows.append(tidy.make_row(**identity, split=split, group=tidy.ALL, metric=metric, value=result["metrics"][metric]))
         for metric, key in (("train_bytes", "train_bytes"), ("train_flops", "train_flops"), ("train_seconds", "train_seconds")):
             rows.append(tidy.make_row(**identity, split="train", group=tidy.ALL, metric=metric, value=train[key]))
-        with np.load(path.parent / "doc_bits.npz") as data:
-            bits, size, group = data["bits"], data["bytes"], data["group"]
+        with np.load(path.parent / "doc_bits.npz", allow_pickle=False) as data:
+            size, group = data["bytes"], data["group"]
+            bits = data["bits"] if policy=='equal_exposure' else None
+        if policy=='bpe_checkpoint_v1':
+            with np.load(artifact_folder/'doc_bits.npz',allow_pickle=False) as data:bits=data['bits']
+        if bits.shape!=size.shape or size.shape!=group.shape:
+            raise ValueError('Grupos/bytes del corte incompatibles con desarrollo')
+        if not math.isclose(float(bits.sum()/size.sum()),result['metrics']['bpb'],rel_tol=1e-9):
+            raise ValueError('BPB de recibo y grupos incompatible')
         for name in sorted(set(group.tolist())):
             mask = group == name
             rows.append(tidy.make_row(**identity, split=split, group=name, metric="bpb", value=float(bits[mask].sum() / size[mask].sum())))
@@ -103,7 +136,8 @@ def stage_ingest(root: Path, config: dict) -> dict:
         elif kind == "scale_runs":
             rows += ingest_scale_runs(root, source["output_root"], experiment=source["experiment"],
                                       corpus=source["corpus"], language=source["language"],
-                                      pretokenization=source.get("pretokenization", "whitespace"))
+                                      pretokenization=source.get("pretokenization", "whitespace"),
+                                      split=source.get("split", "model_dev"),policy=source.get("policy", "equal_exposure"))
         elif kind == "token_losses":
             rows += ingest_token_loss_files(root, source["glob"], "synthetic" if (root / "SYNTHETIC.json").exists() else "real")
         elif kind == "tidy":
@@ -147,22 +181,30 @@ def _conditions(rows):
 
 def analyze(rows: list[dict], config: dict, ledger: dict | None = None, out_dir: Path | None = None) -> dict:
     """Tablas T1-T5 y tabla de diseño. Devuelve las filas y escribe CSV si se pasa `out_dir`."""
+    if rows:
+        tidy.validate_rows(rows)
     settings = config["analysis"]
     baseline, split, boot = settings["baseline"], settings["split"], settings["bootstrap"]
     if split == "confirmation":
         if ledger is None or not any(e["status"] == "opened" and e["split"] in ("confirmation", "final_test") for e in ledger["entries"]):
             raise ValueError("No se puede analizar confirmation sin una apertura registrada en el registro de particiones")
-    result = {"t1_tokenizers": [], "t2_variants": [], "t3_categories": [], "t4_correlation": [], "t5_cost": [], "design": []}
-    # T1: tokenizadores
+    result = {"t1_tokenizers": [], "t2_variants": [], "t2_h2_loss_cv": [], "t3_categories": [], "t4_correlation": [],
+              "t5_cost": [], "design": []}
+    # T1 conserva exposición, experimento y split: signal_dev de selección no
+    # puede sobreescribir una medición independiente de información.
+    tokenizer_keys = ("source", "experiment", "corpus", "language", "variant", "tokenizer_seed",
+                      "vocab_size", "pretokenization", "data_bytes", "split", "cohort")
+    tokenizer_cells = {}
     for r in (x for x in rows if x["level"] == "tokenizer"):
-        cell = next((c for c in result["t1_tokenizers"] if (c["corpus"], c["language"], c["variant"], c["vocab_size"], c["pretokenization"])
-                     == (r["corpus"], r["language"], _label(r), r["vocab_size"], r["pretokenization"])), None)
-        if cell is None:
-            cell = {"corpus": r["corpus"], "language": r["language"], "variant": _label(r), "vocab_size": r["vocab_size"],
-                    "pretokenization": r["pretokenization"]}
-            result["t1_tokenizers"].append(cell)
+        key = tuple(r[k] for k in tokenizer_keys)
+        cell = tokenizer_cells.setdefault(key, {k: r[k] for k in tokenizer_keys})
+        cell["variant"] = _label(r)
+        cell["interpretation"] = ("selection_descriptive" if r["split"] in ("signal_dev", "dev")
+                                  else "independent_split_requires_exposure_receipt")
+        if r["metric"] in cell:
+            raise ValueError("Métrica de tokenizador ambigua: filtrar condición")
         cell[r["metric"]] = r["value"]
-    result["t1_tokenizers"].sort(key=lambda c: (c["corpus"], c["language"], c["vocab_size"], c["variant"]))
+    result["t1_tokenizers"] = list(tokenizer_cells.values())
     conditions, keys = _conditions(rows)
     for condition in conditions:
         where = dict(zip(keys, condition))
@@ -171,6 +213,8 @@ def analyze(rows: list[dict], config: dict, ledger: dict | None = None, out_dir:
         for r in subset:
             if r["split"] == split and r["group"] == tidy.ALL and r["metric"] == "bpb":
                 flows[(_label(r), r["model_seed"])] = r["value"]
+        cvs = {(_label(r), r["model_seed"]): r["value"] for r in subset
+               if r["split"] == split and r["group"] == tidy.ALL and r["metric"] == "loss_cv"}
         labels = sorted({k[0] for k in flows})
         if baseline not in labels:
             continue
@@ -227,7 +271,30 @@ def analyze(rows: list[dict], config: dict, ledger: dict | None = None, out_dir:
                 row["supported"] = bool(row["t_upper"] < 1)
                 row["decision_interval"] = "t entre semillas"
                 row["decision_context"] = "flujo completo"
+            expected = settings.get("required_seeds", {}).get(label)
+            complete = expected is None or seeds == sorted(expected)
+            row.update(paired_seed_ids=seeds, status="complete" if complete else "incomplete",
+                       excluded_variant_seeds=sorted(s for v,s in flows if v==label and s not in seeds),
+                       excluded_baseline_seeds=sorted(s for v,s in flows if v==baseline and s not in seeds))
+            if not complete:
+                row["supported"] = False
+                row["warnings"] = row.get("warnings", "") + " | Faltan semillas predeclaradas; contraste incompleto"
+            if len(seeds)==1:
+                row["status"] = "descriptive_single_seed"
+                row["supported"] = False
             result["t2_variants"].append(row)
+            # H2 (secundaria): razón de CV de la pérdida por token, pareada por semilla. Solo si ambas
+            # variantes tienen loss_cv; describe variación entre semillas, no entre documentos.
+            h2_row = h2.seed_ratio_summary({s: v for (name, s), v in cvs.items() if name == label},
+                                           {s: v for (name, s), v in cvs.items() if name == baseline})
+            if h2_row is not None:
+                paired_cv = sorted(s for name,s in cvs if name==label and (baseline,s) in cvs)
+                h2_complete = expected is None or paired_cv==sorted(expected)
+                result["t2_h2_loss_cv"].append({**where, "variant": label, "baseline": baseline, "split": split,
+                    **h2_row, "paired_seed_ids": paired_cv,
+                    "status": "incomplete" if not h2_complete else ("descriptive_single_seed" if len(paired_cv)==1 else "complete"),
+                    "supported": bool(h2_complete and len(paired_cv)>1 and h2_row.get("supported",False)),
+                    "uncertainty_scope": "paired seeds only; no group uncertainty without token-loss moments"})
             if row.get("ratio_sd") is not None:
                 result["design"].append({**where, "variant": label, "seeds_observed": len(seeds), "seed_ratio_sd": row["ratio_sd"],
                                          **{f"mde_ratio_{s}_seeds": bootstrap.minimum_detectable_ratio(row["ratio_sd"], s) for s in (3, 6, 10, 20)}})
@@ -253,22 +320,45 @@ def analyze(rows: list[dict], config: dict, ledger: dict | None = None, out_dir:
                 values = [r["value"] for r in subset if r["metric"] == metric and _label(r) == label]
                 cost[metric] = float(np.mean(values)) if values else None
             result["t5_cost"].append({**where, **cost})
-    # T4: correlación entre métricas del tokenizador y BPB, por corpus/idioma/modelo
-    pairs = {}
-    for r in rows:
-        if r["level"] == "tokenizer":
-            pairs.setdefault((r["corpus"], r["language"], _label(r), r["vocab_size"]), {})[r["metric"]] = r["value"]
-    model_bpb = {}
-    for r in rows:
-        if r["level"] == "model" and r["metric"] == "bpb" and r["split"] == split and r["group"] == tidy.ALL:
-            model_bpb.setdefault((r["corpus"], r["language"], _label(r), r["vocab_size"]), []).append(r["value"])
-    for (corpus, language) in sorted({(k[0], k[1]) for k in pairs}):
-        points = [(pairs[k], float(np.mean(model_bpb[k]))) for k in pairs if k[:2] == (corpus, language) and k in model_bpb]
-        for metric in ("information_cv", "tokens_per_byte"):
-            usable = [(p[metric], b) for p, b in points if metric in p]
-            result["t4_correlation"].append({"corpus": corpus, "language": language, "metric": metric, "n": len(usable),
-                                             "spearman_with_bpb": spearman([u[0] for u in usable], [u[1] for u in usable]) if len(usable) >= 4 else None,
-                                             "note": "descriptivo; n pequeño" if len(usable) < 8 else ""})
+    # T4 es una asociación dentro de un régimen fijo. Nunca juntar ×datos,
+    # arquitecturas, experimentos o políticas como réplicas equivalentes.
+    t4_keys = tuple(k for k in keys if k != "vocab_size")
+    t4_conditions = {tuple(r[k] for k in t4_keys) for r in rows if r["level"]=="model" and r["metric"]=="bpb"}
+    for condition in sorted(t4_conditions, key=lambda x:tuple(map(str,x))):
+        where = dict(zip(t4_keys, condition))
+        selected = [r for r in rows if r["level"]=="model" and all(r[k]==v for k,v in where.items())
+                    and r["split"]==split and r["group"]==tidy.ALL]
+        bpb = {}; model_cv = {}
+        for r in selected:
+            target = bpb if r["metric"]=="bpb" else model_cv if r["metric"]=="loss_cv" else None
+            if target is not None:target.setdefault((_label(r),r['vocab_size']),{})[r["model_seed"]]=r["value"]
+        candidates = [r for r in rows if r["level"]=="tokenizer" and r["corpus"]==where['corpus']
+                      and r["language"]==where['language']
+                      and r["pretokenization"]==where['pretokenization']]
+        experiment = settings.get('tokenizer_experiment')
+        if experiment is not None:candidates=[r for r in candidates if r['experiment']==experiment]
+        # La exposición y split se deben elegir explícitamente si hay alternativas.
+        identities={(r['experiment'],r['data_bytes'],r['split']) for r in candidates}
+        tokenizer_metrics={}
+        if len(identities)==1:
+            for r in candidates:
+                tokenizer_metrics.setdefault((_label(r),r['vocab_size']),{})[r['metric']]=r['value']
+        for metric in ('information_cv','tokens_per_byte','loss_cv'):
+            usable=[]
+            for label,values in bpb.items():
+                if metric=='loss_cv':
+                    paired=sorted(set(values)&set(model_cv.get(label,{})))
+                    if not paired:continue
+                    x=float(np.mean([model_cv[label][seed] for seed in paired]))
+                    y=float(np.mean([values[seed] for seed in paired]))
+                else:
+                    if metric not in tokenizer_metrics.get(label,{}):continue
+                    x=tokenizer_metrics[label][metric];y=float(np.mean(list(values.values())))
+                usable.append((x,y))
+            result['t4_correlation'].append({**where,'split':split,'metric':metric,'n':len(usable),
+                'spearman_with_bpb':spearman([x for x,y in usable],[y for x,y in usable]) if len(usable)>=4 else None,
+                'status':'available_descriptive' if len(usable)>=4 else 'insufficient_points',
+                'note':'Asociación descriptiva dentro del régimen; no mecanismo causal. Exposición de tokenizador ambigua' if len(identities)>1 else 'Asociación descriptiva dentro del régimen; no mecanismo causal'})
     if out_dir:
         for name, table in result.items():
             if table:
