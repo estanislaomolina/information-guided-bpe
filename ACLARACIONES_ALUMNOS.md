@@ -383,3 +383,9 @@ La ingesta integrada existente es `configs/pipeline_dolma_categories_v1.json`. `
 Reparto propuesto, sin nombres/fechas asignados: A evidencia/contexto/tablas. B datos/calibración/escala principal. C literatura/especificación/piloto secundario. Escribir desde ahora método y evidencia existente y completar resultados al cerrar hitos. El primer entregable conjunto es un protocolo principal viable y una decisión documentada sobre la extensión, no otra grilla exploratoria abierta.
 
 Embeddings y aplicación permanecen como líneas posteriores con pregunta y presupuesto propios. Ya hay control de inicialización por pieza. En el modelo entrada y salida comparten pesos. No comparar coordenadas de espacios entrenados por separado como si estuvieran alineados, ni atribuir utilidad predictiva a un visor. No bloquean los hitos anteriores.
+
+## Evaluación final del régimen principal (notebook 07, sección 06)
+
+Registramos una única apertura el 1/12/2026 a las 01:02 UTC, a nombre de María Saráchaga y con autorización de Estanislao. El alcance previo figura en `configs/final_evaluation_v1.json` y en la issue #18. Verificamos los 14 checkpoints contra la auditoría de desarrollo y persistimos el recibo y el consumo antes de calcular pérdidas.
+
+Las pasadas de pérdidas, BLiMP y reversión corrieron en `labo-s004-05` (RTX 4090). Los comandos de entrada son `scripts/evaluate_final_bpb.py`, `scripts/evaluate_final_capabilities.py` y `scripts/evaluate_final_information.py`. La sección 06 lee los agregados versionados en `docs/datos/final_evaluation_v1_*.json`. Los SHA coinciden con los del laboratorio y las pérdidas por token quedan fuera de Git. El [registro de la ejecución en #18](https://github.com/estanislaomolina/information-guided-bpe/issues/18#issuecomment-7299462512) y el [respaldo verificado en Drive](https://github.com/estanislaomolina/information-guided-bpe/issues/18#issuecomment-7299836524) documentan la reconstrucción.

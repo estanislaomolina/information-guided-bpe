@@ -1,0 +1,70 @@
+{
+  "split": "final_test",
+  "documents": 60762,
+  "groups": 30939,
+  "signal": {
+    "order": 5,
+    "signal_seed": 17,
+    "pretokenization": "gpt2",
+    "train_sample": {
+      "documents": 11650,
+      "groups": 11118,
+      "text_bytes": 33553352,
+      "ordered_text_sha256": "97c954f4ea16b9cda5d48d69db2bb1994ea255357e3bef389d62abbd3242fb59",
+      "ordered_groups_sha256": "0ee5cc68891ca6edd1dd1be5059144333ea6355b45b4b6d493e4bf10990fe3b9"
+    }
+  },
+  "per_rule": {
+    "bpe": {
+      "tokens": 31964364,
+      "information_bits": 393257665.7591725,
+      "information_cv": 0.6755105417926296
+    },
+    "information": {
+      "tokens": 31969748,
+      "information_bits": 393257665.75917244,
+      "information_cv": 0.6741912905988577
+    },
+    "bpe_a": {
+      "tokens": 32236790,
+      "information_bits": 393257665.75917244,
+      "information_cv": 0.6833044931468589
+    },
+    "dispersion": {
+      "tokens": 32220222,
+      "information_bits": 393257665.75917244,
+      "information_cv": 0.6829804770497999
+    }
+  },
+  "ratio_information_bpe": 0.9980470309311963,
+  "group_bootstrap": {
+    "ratio_mean": 0.9980470309311963,
+    "per_seed_ratio": [
+      0.9980470309311963
+    ],
+    "lower": 0.9973703330393766,
+    "upper": 0.9981132728300054,
+    "confidence": 0.95,
+    "replicates": 10000,
+    "seed": 20261121,
+    "n_seeds": 1,
+    "n_documents": 30939,
+    "threshold": 1.0,
+    "supported_bootstrap": true,
+    "warnings": [
+      "Solo 1 semillas: el remuestreo de semillas es burdo; mirar per_seed_ratio y seed_t.",
+      "El CV de la pérdida depende de la segmentación; interpretar junto con BPB y tokens por byte."
+    ],
+    "seed_t": null,
+    "conservative": {
+      "lower": 0.9973703330393766,
+      "upper": 0.9981132728300054,
+      "supported": true
+    },
+    "decision_supported": true
+  },
+  "scope": "H1 descriptiva: intervalo por grupos sin semillas de modelo",
+  "signal_seconds": 120.98524978500063,
+  "scoring_seconds": 600.178299277999,
+  "peak_rss_bytes": 2835247104
+}

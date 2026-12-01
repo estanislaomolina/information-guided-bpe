@@ -1,0 +1,533 @@
+{
+  "split": "final_test",
+  "documents": 60762,
+  "groups": 30939,
+  "bytes": 111662507,
+  "test_sha256": "4fde65198badf0fceea66b428db946bae8d7087bab58df1bba83f91dc902d6b2",
+  "runs": [
+    {
+      "cell": "main__v32768__xl__x1__bpe__s0",
+      "policy": "bpe_checkpoint_v1",
+      "bpb": 1.8709079574748144,
+      "tokens": 31964364,
+      "loss_cv": 0.807149948224808,
+      "seconds": 518.4536292289995,
+      "device": "cuda",
+      "peak_gpu_bytes": 1525082624,
+      "model_sha256": "c07c6dced0cdc9c0deeb3a36db3acd74b057602c93dcf2a03da873a634cd1d6d"
+    },
+    {
+      "cell": "main__v32768__xl__x1__bpe__s1",
+      "policy": "bpe_checkpoint_v1",
+      "bpb": 1.8902948674523619,
+      "tokens": 31964364,
+      "loss_cv": 0.8084319525228134,
+      "seconds": 507.4585578049955,
+      "device": "cuda",
+      "peak_gpu_bytes": 1528097280,
+      "model_sha256": "add5f830a1832c405eb737e427d3c2faa4946992c1c376344e3412815faaaed9"
+    },
+    {
+      "cell": "main__v32768__xl__x1__bpe__s2",
+      "policy": "bpe_checkpoint_v1",
+      "bpb": 1.873811552069745,
+      "tokens": 31964364,
+      "loss_cv": 0.8030909168251408,
+      "seconds": 508.19880600199394,
+      "device": "cuda",
+      "peak_gpu_bytes": 1528097280,
+      "model_sha256": "28f73cc479ce98cbaec1acb27763fc1699a771f47929429f87154c34a2e621ac"
+    },
+    {
+      "cell": "main__v32768__xl__x1__information__s0",
+      "policy": "bpe_checkpoint_v1",
+      "bpb": 1.8756387690098373,
+      "tokens": 31969748,
+      "loss_cv": 0.8076777458728321,
+      "seconds": 521.0639550760025,
+      "device": "cuda",
+      "peak_gpu_bytes": 1528109568,
+      "model_sha256": "5126168e8fea3b87c31d608ad12731ebb01be76cec7f51be9d1e3b6dfc8738b6"
+    },
+    {
+      "cell": "main__v32768__xl__x1__information__s1",
+      "policy": "bpe_checkpoint_v1",
+      "bpb": 1.8801736518565026,
+      "tokens": 31969748,
+      "loss_cv": 0.7987605916021044,
+      "seconds": 509.1482053810032,
+      "device": "cuda",
+      "peak_gpu_bytes": 1528109568,
+      "model_sha256": "adee435cc74ed5be844cc62e5cf80ce42bbe51b968590c276ed00fad930d0844"
+    },
+    {
+      "cell": "main__v32768__xl__x1__information__s2",
+      "policy": "bpe_checkpoint_v1",
+      "bpb": 1.8815932221484692,
+      "tokens": 31969748,
+      "loss_cv": 0.8007971329783227,
+      "seconds": 509.5403985180019,
+      "device": "cuda",
+      "peak_gpu_bytes": 1528109568,
+      "model_sha256": "5fbf6c17d6cb33af0fc9c59ea3d0b29d114943eef1885d57cdb16256ed225401"
+    },
+    {
+      "cell": "controls__v32768__xl__x1__bpe_a__s0",
+      "policy": "equal_exposure",
+      "bpb": 1.9013393326515518,
+      "tokens": 32236790,
+      "loss_cv": 0.8019705223042104,
+      "seconds": 524.8772247290035,
+      "device": "cuda",
+      "peak_gpu_bytes": 1528072704,
+      "model_sha256": "562f9cc2500bab22c021535c49f14e64ec93546c4be81b53e3fd84c27101bbba"
+    },
+    {
+      "cell": "controls__v32768__xl__x1__dispersion__s0",
+      "policy": "equal_exposure",
+      "bpb": 1.89800881162384,
+      "tokens": 32220222,
+      "loss_cv": 0.7962763093788167,
+      "seconds": 525.2962988190047,
+      "device": "cuda",
+      "peak_gpu_bytes": 1528066560,
+      "model_sha256": "5a68b87bfde968deb02827cf3eb916e5eb3a6bf05d33c594e98bd61d01be3434"
+    },
+    {
+      "cell": "main__v32768__xl__x1__bpe__s0",
+      "policy": "equal_exposure",
+      "bpb": 1.8709079574748144,
+      "tokens": 31964364,
+      "loss_cv": 0.807149948224808,
+      "seconds": 506.90454423000483,
+      "device": "cuda",
+      "peak_gpu_bytes": 1528097280,
+      "model_sha256": "407318562575848f5bdc8804679a4e215ffab19780cc2e1d0a5e934b0c011868"
+    },
+    {
+      "cell": "main__v32768__xl__x1__bpe__s1",
+      "policy": "equal_exposure",
+      "bpb": 1.8902948674523619,
+      "tokens": 31964364,
+      "loss_cv": 0.8084319525228134,
+      "seconds": 507.9348458289969,
+      "device": "cuda",
+      "peak_gpu_bytes": 1528097280,
+      "model_sha256": "2217bbc4856458da0e57495f4704a8824eb290875234d1d8651d39a16b2b89ac"
+    },
+    {
+      "cell": "main__v32768__xl__x1__bpe__s2",
+      "policy": "equal_exposure",
+      "bpb": 1.873811552069745,
+      "tokens": 31964364,
+      "loss_cv": 0.8030909168251408,
+      "seconds": 508.39761594599986,
+      "device": "cuda",
+      "peak_gpu_bytes": 1528097280,
+      "model_sha256": "5b10afbdf1ed778b45b753321bb4245071793477a94ed3e9d47b3c07b577ff37"
+    },
+    {
+      "cell": "main__v32768__xl__x1__information__s0",
+      "policy": "equal_exposure",
+      "bpb": 1.8751245495734075,
+      "tokens": 31969748,
+      "loss_cv": 0.805957921553637,
+      "seconds": 508.9316088229971,
+      "device": "cuda",
+      "peak_gpu_bytes": 1528109568,
+      "model_sha256": "a2c607c4c977d66d4909d056883e8b3b0b3ec98c9c4157f613f593d5c7573492"
+    },
+    {
+      "cell": "main__v32768__xl__x1__information__s1",
+      "policy": "equal_exposure",
+      "bpb": 1.8756378884964593,
+      "tokens": 31969748,
+      "loss_cv": 0.7976817471074168,
+      "seconds": 509.0567398790008,
+      "device": "cuda",
+      "peak_gpu_bytes": 1528109568,
+      "model_sha256": "e7b10141ac38ce30a96d06dfdc000c612bb55216afd4f23ba36971b60bbbf40d"
+    },
+    {
+      "cell": "main__v32768__xl__x1__information__s2",
+      "policy": "equal_exposure",
+      "bpb": 1.8758939620881856,
+      "tokens": 31969748,
+      "loss_cv": 0.8032738382139099,
+      "seconds": 509.46219147199736,
+      "device": "cuda",
+      "peak_gpu_bytes": 1528109568,
+      "model_sha256": "33928779945ea9654d8cfcef35abd1e6d4be20f7dec118429747147bf877c5c1"
+    }
+  ],
+  "t2": {
+    "equal_exposure": {
+      "ratio": 0.9985167780808202,
+      "lower": 0.9923028744003171,
+      "upper": 1.0026084995516749,
+      "confidence": 0.95,
+      "replicates": 10000,
+      "scheme": "crossed",
+      "seed": 20261109,
+      "n_seeds": 3,
+      "n_units": 30939,
+      "unit": "grupo",
+      "n_clusters": 30939,
+      "per_seed_ratio": [
+        1.0022537677931984,
+        0.9922461943857188,
+        1.0011113230762971
+      ],
+      "threshold": 1.0,
+      "supported": false,
+      "warnings": [
+        "Solo 3 semillas: el remuestreo de semillas es burdo y el IC tiende a subestimar la variabilidad entre semillas; contrastar con per_seed_ratio y seed_t_interval."
+      ],
+      "seed_t": {
+        "mean": 0.9985370950850715,
+        "lower": 0.984928029905882,
+        "upper": 1.012146160264261,
+        "seeds": 3,
+        "wins": 1
+      },
+      "conservative": {
+        "lower": 0.984928029905882,
+        "upper": 1.012146160264261,
+        "supported": false
+      },
+      "decision_interval": "conservative",
+      "decision_supported": false
+    },
+    "bpe_checkpoint_v1": {
+      "ratio": 1.0004243584590762,
+      "lower": 0.9928893459038589,
+      "upper": 1.0054777602080494,
+      "confidence": 0.95,
+      "replicates": 10000,
+      "scheme": "crossed",
+      "seed": 20261109,
+      "n_seeds": 3,
+      "n_units": 30939,
+      "unit": "grupo",
+      "n_clusters": 30939,
+      "per_seed_ratio": [
+        1.002528617998616,
+        0.994645694822469,
+        1.0041528562838316
+      ],
+      "threshold": 1.0,
+      "supported": false,
+      "warnings": [
+        "Solo 3 semillas: el remuestreo de semillas es burdo y el IC tiende a subestimar la variabilidad entre semillas; contrastar con per_seed_ratio y seed_t_interval."
+      ],
+      "seed_t": {
+        "mean": 1.0004423897016388,
+        "lower": 0.9878086588011125,
+        "upper": 1.013076120602165,
+        "seeds": 3,
+        "wins": 1
+      },
+      "conservative": {
+        "lower": 0.9878086588011125,
+        "upper": 1.013076120602165,
+        "supported": false
+      },
+      "decision_interval": "conservative",
+      "decision_supported": false
+    }
+  },
+  "h2": {
+    "equal_exposure": {
+      "ratio_mean": 0.9951511122108405,
+      "per_seed_ratio": [
+        0.9985231657713576,
+        0.9867023991544889,
+        1.0002277717066754
+      ],
+      "lower": 0.9784997752193373,
+      "upper": 1.0003011675751279,
+      "confidence": 0.95,
+      "replicates": 10000,
+      "seed": 20261121,
+      "n_seeds": 3,
+      "n_documents": 30939,
+      "threshold": 1.0,
+      "supported_bootstrap": false,
+      "warnings": [
+        "Solo 3 semillas: el remuestreo de semillas es burdo; mirar per_seed_ratio y seed_t.",
+        "El CV de la pérdida depende de la segmentación; interpretar junto con BPB y tokens por byte."
+      ],
+      "seed_t": {
+        "mean": 0.9951511122108405,
+        "lower": 0.9768507976193168,
+        "upper": 1.0134514268023642,
+        "seeds": 3,
+        "wins": 2
+      },
+      "conservative": {
+        "lower": 0.9768507976193168,
+        "upper": 1.0134514268023642,
+        "supported": false
+      },
+      "decision_supported": false
+    },
+    "bpe_checkpoint_v1": {
+      "ratio_mean": 0.9952781992290932,
+      "per_seed_ratio": [
+        1.0006539028456503,
+        0.9880368893256855,
+        0.9971438055159443
+      ],
+      "lower": 0.9837896861148414,
+      "upper": 1.0029992863321047,
+      "confidence": 0.95,
+      "replicates": 10000,
+      "seed": 20261121,
+      "n_seeds": 3,
+      "n_documents": 30939,
+      "threshold": 1.0,
+      "supported_bootstrap": false,
+      "warnings": [
+        "Solo 3 semillas: el remuestreo de semillas es burdo; mirar per_seed_ratio y seed_t.",
+        "El CV de la pérdida depende de la segmentación; interpretar junto con BPB y tokens por byte."
+      ],
+      "seed_t": {
+        "mean": 0.9952781992290932,
+        "lower": 0.9790999067645629,
+        "upper": 1.0114564916936235,
+        "seeds": 3,
+        "wins": 2
+      },
+      "conservative": {
+        "lower": 0.9790999067645629,
+        "upper": 1.0114564916936235,
+        "supported": false
+      },
+      "decision_supported": false
+    }
+  },
+  "t3_numbers": {
+    "equal_exposure": [
+      {
+        "policy": "equal_exposure",
+        "split": "final_test",
+        "category": "total",
+        "bytes": 111662507,
+        "documents": 60762,
+        "groups": 30939,
+        "base_bpb": 1.8783381256656406,
+        "info_bpb": 1.8755521333860177,
+        "delta_bpb": -0.0027859922796129363,
+        "contribution_bpb": -0.0027859922796228285,
+        "ratio": 0.9985167780808198,
+        "lower": 0.9849280299058826,
+        "upper": 1.0121461602642605,
+        "seed_deltas": [
+          0.004216592098608759,
+          -0.014656978955899742,
+          0.002082410018452176
+        ],
+        "seeds_improved": 1,
+        "documents_improved": 32906,
+        "documents_worsened": 26461,
+        "documents_neutral": 1395,
+        "document_delta_quantiles": [
+          -0.06812018644262126,
+          -0.004491247118892963,
+          0.05989083706130844
+        ],
+        "warnings": [
+          "Solo 3 semillas: el remuestreo de semillas es burdo y el IC tiende a subestimar la variabilidad entre semillas; contrastar con per_seed_ratio y seed_t_interval."
+        ]
+      },
+      {
+        "policy": "equal_exposure",
+        "split": "final_test",
+        "category": "other",
+        "bytes": 110079573,
+        "documents": 60762,
+        "groups": 30939,
+        "base_bpb": 1.8600404149211875,
+        "info_bpb": 1.857489210668035,
+        "delta_bpb": -0.0025512042531463473,
+        "contribution_bpb": -0.0025150382377033837,
+        "ratio": 0.9986284146125606,
+        "lower": 0.9847265796109081,
+        "upper": 1.0125731361115657,
+        "seed_deltas": [
+          0.003907017735134364,
+          -0.014634644046625608,
+          0.003074013552052203
+        ],
+        "seeds_improved": 1,
+        "documents_improved": 32835,
+        "documents_worsened": 26543,
+        "documents_neutral": 1384,
+        "document_delta_quantiles": [
+          -0.0673676581747395,
+          -0.004370489984009071,
+          0.05959571988295994
+        ],
+        "warnings": [
+          "Solo 3 semillas: el remuestreo de semillas es burdo y el IC tiende a subestimar la variabilidad entre semillas; contrastar con per_seed_ratio y seed_t_interval."
+        ]
+      },
+      {
+        "policy": "equal_exposure",
+        "split": "final_test",
+        "category": "numbers",
+        "bytes": 1582934,
+        "documents": 46537,
+        "groups": 21892,
+        "base_bpb": 3.150788010264033,
+        "info_bpb": 3.131674511152567,
+        "delta_bpb": -0.019113499111469437,
+        "contribution_bpb": -0.0002709540419194441,
+        "ratio": 0.9939337400519473,
+        "lower": 0.9575876719712549,
+        "upper": 1.0303976506630679,
+        "seed_deltas": [
+          0.025744851483219287,
+          -0.01621018160178525,
+          -0.06687516721584234
+        ],
+        "seeds_improved": 2,
+        "documents_improved": 24753,
+        "documents_worsened": 21551,
+        "documents_neutral": 233,
+        "document_delta_quantiles": [
+          -0.37578629238009487,
+          -0.014748039724948647,
+          0.3261487910033158
+        ],
+        "warnings": [
+          "Solo 3 semillas: el remuestreo de semillas es burdo y el IC tiende a subestimar la variabilidad entre semillas; contrastar con per_seed_ratio y seed_t_interval."
+        ]
+      }
+    ],
+    "bpe_checkpoint_v1": [
+      {
+        "policy": "bpe_checkpoint_v1",
+        "split": "final_test",
+        "category": "total",
+        "bytes": 111662507,
+        "documents": 60762,
+        "groups": 30939,
+        "base_bpb": 1.8783381256656406,
+        "info_bpb": 1.8791352143382696,
+        "delta_bpb": 0.0007970886726325826,
+        "contribution_bpb": 0.0007970886726291939,
+        "ratio": 1.000424358459076,
+        "lower": 0.9878086588011121,
+        "upper": 1.0130761206021655,
+        "seed_deltas": [
+          0.0047308115350355754,
+          -0.010121215595855144,
+          0.007781670078717317
+        ],
+        "seeds_improved": 1,
+        "documents_improved": 31870,
+        "documents_worsened": 27593,
+        "documents_neutral": 1299,
+        "document_delta_quantiles": [
+          -0.06711146981065537,
+          -0.003216456262074008,
+          0.06416837000398803
+        ],
+        "warnings": [
+          "Solo 3 semillas: el remuestreo de semillas es burdo y el IC tiende a subestimar la variabilidad entre semillas; contrastar con per_seed_ratio y seed_t_interval."
+        ]
+      },
+      {
+        "policy": "bpe_checkpoint_v1",
+        "split": "final_test",
+        "category": "other",
+        "bytes": 110079573,
+        "documents": 60762,
+        "groups": 30939,
+        "base_bpb": 1.8600404149211875,
+        "info_bpb": 1.86199713563761,
+        "delta_bpb": 0.0019567207164278653,
+        "contribution_bpb": 0.0019289821331345454,
+        "ratio": 1.0010519775273305,
+        "lower": 0.9879430114590267,
+        "upper": 1.0141990515643788,
+        "seed_deltas": [
+          0.005196258297502405,
+          -0.009103854058834362,
+          0.009777757910615553
+        ],
+        "seeds_improved": 1,
+        "documents_improved": 31406,
+        "documents_worsened": 27970,
+        "documents_neutral": 1386,
+        "document_delta_quantiles": [
+          -0.06570989833356347,
+          -0.0025790894101058144,
+          0.06492110298458668
+        ],
+        "warnings": [
+          "Solo 3 semillas: el remuestreo de semillas es burdo y el IC tiende a subestimar la variabilidad entre semillas; contrastar con per_seed_ratio y seed_t_interval."
+        ]
+      },
+      {
+        "policy": "bpe_checkpoint_v1",
+        "split": "final_test",
+        "category": "numbers",
+        "bytes": 1582934,
+        "documents": 46537,
+        "groups": 21892,
+        "base_bpb": 3.150788010264033,
+        "info_bpb": 3.070942570430829,
+        "delta_bpb": -0.0798454398331956,
+        "contribution_bpb": -0.001131893460505351,
+        "ratio": 0.9746585807826161,
+        "lower": 0.934381435964445,
+        "upper": 1.0150616977639029,
+        "seed_deltas": [
+          -0.02763704515888426,
+          -0.08087004250991167,
+          -0.13102923183079088
+        ],
+        "seeds_improved": 3,
+        "documents_improved": 29322,
+        "documents_worsened": 17010,
+        "documents_neutral": 205,
+        "document_delta_quantiles": [
+          -0.5260372909915363,
+          -0.07036373224573783,
+          0.263265352754697
+        ],
+        "warnings": [
+          "Solo 3 semillas: el remuestreo de semillas es burdo y el IC tiende a subestimar la variabilidad entre semillas; contrastar con per_seed_ratio y seed_t_interval."
+        ]
+      }
+    ]
+  },
+  "t1_tokens": {
+    "tokens": {
+      "bpe": 31964364,
+      "information": 31969748
+    },
+    "ratio": 1.0001684375762958,
+    "margin": 1.03,
+    "within_margin": true
+  },
+  "controls": [
+    {
+      "rule": "bpe_a",
+      "bpb": 1.9013393326515518,
+      "tokens": 32236790,
+      "scope": "una semilla, descriptivo"
+    },
+    {
+      "rule": "dispersion",
+      "bpb": 1.89800881162384,
+      "tokens": 32220222,
+      "scope": "una semilla, descriptivo"
+    }
+  ],
+  "opening_sha256": "aa6a24e7b7ae4b67368703e9e890d258faa13f98dbaeb44baa4dc105a9f30902",
+  "analysis_seconds": 187.52469736799685,
+  "analysis_peak_rss_bytes": 17401741312
+}

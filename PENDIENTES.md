@@ -10,11 +10,7 @@ Las referencias a notebooks usan la numeración actual: «`07_regimen_principal`
 
 | Pendiente | Issue | Estado |
 | --- | --- | --- |
-| Evaluación final sobre la cohorte independiente: BPB (H3), CV de información (H1) y de la pérdida (H2) con intervalo, y tablas T1–T5 con los modelos principales | [#18](https://github.com/estanislaomolina/information-guided-bpe/issues/18), [#36](https://github.com/estanislaomolina/information-guided-bpe/issues/36) | Depende de #17. Los contratos de las tablas están en `07_regimen_principal`, sección 05. |
-| BLiMP y reversión de cadenas con los modelos principales, con los márgenes de no inferioridad de −2 y −3 pp | #18 | Depende de #17. Los procedimientos están congelados en `08_capacidades_y_h4`, sección 02, apartado 5. |
-| Abrir el test: combinar el registro de reservas con el histórico y registrar el consumo (`consume()`) antes de la lectura predictiva | #18 | Pendiente de la evaluación final. La cohorte aceptada está en `08_capacidades_y_h4`, sección 02, apartado 4. |
-| Decidir cómo se informan las capacidades con tres semillas: el criterio conservador puede no certificar no inferioridad aunque la diferencia real sea cero | [#15](https://github.com/estanislaomolina/information-guided-bpe/issues/15), #18 | Planteado en la revisión del PR #63. Sin decisión registrada. |
-| Paper con los resultados principales | [#40](https://github.com/estanislaomolina/information-guided-bpe/issues/40) | Desarrollo y discusión en el [PR #74](https://github.com/estanislaomolina/information-guided-bpe/pull/74). Resultados confirmatorios pendientes en #18. |
+| Paper con los resultados principales | [#40](https://github.com/estanislaomolina/information-guided-bpe/issues/40) | Desarrollo y discusión en el [PR #74](https://github.com/estanislaomolina/information-guided-bpe/pull/74). Falta integrar los resultados confirmatorios de #18 (`07_regimen_principal`, sección 06). |
 | Piloto de Scaffold: revisar y fusionar el PR #69, y agregarlo como sección de `10_extensiones_vocabulario` | [#16](https://github.com/estanislaomolina/information-guided-bpe/issues/16) | El PR #69 espera revisión. |
 | Registrar en el plan del equipo el cambio de alcance de la extensión a varios idiomas | [#37](https://github.com/estanislaomolina/information-guided-bpe/issues/37), [#38](https://github.com/estanislaomolina/information-guided-bpe/issues/38) | No figura en `docs/plan-trabajo-equipo.md`. |
 
@@ -37,6 +33,7 @@ No bloquean nada y no tienen presupuesto asignado. Quedan como ideas, no como co
 
 | Tarea | Issue | Resultado |
 | --- | --- | --- |
+| Evaluación final en la cohorte independiente | [#18](https://github.com/estanislaomolina/information-guided-bpe/issues/18) | Cohorte abierta una sola vez el 1/12/2026 y consumida en `configs/main_reserve_ledger_v1.json`. BPB información/BPE inconcluso en las dos políticas (razones 0,998517 y 1,000424, IC que incluyen 1). H1 en la dirección esperada (−0,2 %, descriptiva), H2 y números inconclusos. En BLiMP no se pudo establecer no inferioridad y la reversión tiene techo. Resultados en `07_regimen_principal`, sección 06, y en `docs/datos/final_evaluation_v1_*.json`. Las capacidades con tres semillas se informan con diferencia puntual, semillas e intervalo, como acordó el equipo. |
 | H4 completa y alcance de sus categorías | [#32](https://github.com/estanislaomolina/information-guided-bpe/issues/32) | Detectores reales medidos en WNUT17, FLORES-200 y 64 documentos de Dolma. El NER no llega a la precisión de 0,8 y el gold de Dolma no tiene texto en otro idioma. Antes del test, H4 confirmatoria quedó limitada a números y entidades e idioma son exploratorios (`configs/h4_scope_decision_v1.json`, `08_capacidades_y_h4`, sección 03). |
 | Comparación principal en desarrollo | [#17](https://github.com/estanislaomolina/information-guided-bpe/issues/17) | Ocho corridas auditadas. BPB, H2 y costos en #73. Números y sesiones en #77. La evaluación confirmatoria pertenece a #18. |
 | Comparación a igual cómputo en desarrollo | #17 | Seis modelos principales alcanzaron el corte y los dos controles terminaron por debajo. El contraste de desarrollo fue inconcluso. |
