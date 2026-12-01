@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "status": "models_fixed_pending_independent_development_validation",
+  "ner": {
+    "model": "en_core_web_sm",
+    "version": "3.8.0",
+    "spacy_version": "3.8.11",
+    "license": "MIT",
+    "source": "https://spacy.io/models/en/#en_core_web_sm",
+    "labels": [
+      "PERSON",
+      "ORG",
+      "GPE",
+      "LOC",
+      "FAC",
+      "EVENT",
+      "PRODUCT",
+      "WORK_OF_ART",
+      "LAW",
+      "LANGUAGE",
+      "NORP"
+    ],
+    "language": "en"
+  },
+  "language": {
+    "package": "lingua-language-detector",
+    "version": "2.1.1",
+    "license": "Apache-2.0",
+    "source": "https://github.com/pemistahl/lingua-py",
+    "mode": "low_accuracy_all_supported_languages",
+    "min_confidence": 0.8,
+    "min_chars": 20,
+    "base_language": "en",
+    "confidence_is_calibrated_probability": false
+  },
+  "development": {
+    "path": "data/dolma_scale_main_v1/model_dev.jsonl",
+    "seed": 20261121,
+    "documents": 64,
+    "max_chars_per_document": 2048,
+    "selection": "minimum hash(seed|group), one first document per group; before predictions"
+  },
+  "frequency": {
+    "train_path": "data/dolma_scale_main_v1/train.jsonl",
+    "probe_max_bytes": 8388608,
+    "probe_scope": "functionality_only_not_full_train_frequency",
+    "rare_entity_max_count_proposed": 1,
+    "full_train_count_required_before_H4": true
+  },
+  "priority": [
+    "numbers",
+    "rare_entities",
+    "foreign_language",
+    "other"
+  ],
+  "quality": {
+    "independent_annotations_required": true,
+    "metric": "byte_precision_recall_f1 plus exact entity spans and segment language errors",
+    "minimum_annotated_documents_proposed": 64,
+    "minimum_positive_gold_bytes_proposed": 1000,
+    "min_precision_proposed": 0.8,
+    "min_recall_proposed": 0.8,
+    "do_not_claim_pass_without_gold": true
+  },
+  "annotation_instructions_es": "Anotar sin abrir predictions_not_gold.jsonl. Entidades: offsets de caracteres y etiqueta NER; convertir/verificar rangos UTF-8. Idioma por segmento: código ISO, desconocido/mixto y abstenciones explícitas. Conservar identificadores/texto/grupos; registrar anotador y discrepancias sin inventar identidades. Gold null indica pendiente, no ausencia de entidades. Revisión independiente antes de medir. No modificar test.",
+  "scope": "Preparation CPU only; #32 remains open without independent quality and full-train entity frequencies"
+}

@@ -265,6 +265,7 @@ def score_detector(detector: Detector, examples: Sequence[tuple[str, Sequence[tu
     for text, gold in examples:
         predicted = _merge(detector(text))
         check_spans(text, predicted)
+        check_spans(text, gold)
         n = len(text.encode("utf-8"))
         p, g = np.zeros(n, dtype=bool), np.zeros(n, dtype=bool)
         for s, e in predicted:
@@ -276,7 +277,9 @@ def score_detector(detector: Detector, examples: Sequence[tuple[str, Sequence[tu
         fn += int((~p & g).sum())
     precision = tp / (tp + fp) if tp + fp else None
     recall = tp / (tp + fn) if tp + fn else None
-    f1 = 2 * precision * recall / (precision + recall) if precision and recall else None
+    f1 = None
+    if precision is not None and recall is not None:
+        f1 = 2 * precision * recall / (precision + recall) if precision + recall > 0 else 0.0
     return {"tp_bytes": tp, "fp_bytes": fp, "fn_bytes": fn, "precision": precision, "recall": recall, "f1": f1,
             "gold_bytes": tp + fn, "predicted_bytes": tp + fp, "documents": len(examples)}
 

@@ -1,0 +1,31 @@
+{
+  "format": "h4_independent_development_quality_v1",
+  "documents": 64,
+  "template_sha256": "8ee5da8174902fecfc4a8348da59e11ddfc9c8df82ec82e04a76f6918e0ac524",
+  "annotations_sha256": "cad2b6269c2c7a2b7cab433cda5f4e4168ceb71adc123ece995f934eae59054f",
+  "NER": {
+    "tp_bytes": 7311,
+    "fp_bytes": 2087,
+    "fn_bytes": 1618,
+    "precision": 0.7779314747818685,
+    "recall": 0.8187926979504984,
+    "f1": 0.7978392535603208,
+    "gold_bytes": 8929
+  },
+  "LID": {
+    "tp_bytes": 0,
+    "fp_bytes": 1490,
+    "fn_bytes": 0,
+    "precision": 0.0,
+    "recall": null,
+    "f1": null,
+    "gold_bytes": 0
+  },
+  "language_scorable_byte_share": 0.9993111761666954,
+  "unknown_or_mixed_bytes_excluded": 64,
+  "sufficient_documents_and_language_coverage": true,
+  "passes_quality_floor": false,
+  "full_train_frequency_still_required": true,
+  "predictive_test_opened": false,
+  "gpu_used": false
+}
