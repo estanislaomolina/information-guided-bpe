@@ -85,7 +85,7 @@ def main():
         dev_stream = tokenizers.encode_documents(reloaded, dev)
         lengths = lm.token_byte_lengths(reloaded)
         torch.cuda.reset_peak_memory_stats()
-        model = lm.piece_initialized_gpt(configuration, reloaded.vocabulary, settings.seed)
+        model = lm.piece_initialized_gpt(configuration, reloaded.vocabulary, settings.seed).to("cuda")
         print(f"{arm}: entrenando una época corta en CUDA", flush=True)
         history = lm.train(model, train_stream, dev_stream, lengths, settings, device="cuda")
         last = history[-1]
