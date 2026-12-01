@@ -1,0 +1,65 @@
+{
+  "status": "in_progress",
+  "documents": 56320,
+  "text_bytes": 164229138,
+  "input_offset_bytes": 179375273,
+  "input_file_bytes": 8493858022,
+  "elapsed_seconds": 602.3878713669983,
+  "workers": 8,
+  "unique_entities": 447435,
+  "gpu_used": false,
+  "identity": {
+    "input_sha256": "73e90cfc2136fbf100571c36d920cadf6d0943c8b3936727f2e997589cc8de61",
+    "ner": {
+      "model": "en_core_web_sm",
+      "version": "3.8.0",
+      "spacy_version": "3.8.11",
+      "license": "MIT",
+      "source": "https://spacy.io/models/en/#en_core_web_sm",
+      "labels": [
+        "PERSON",
+        "ORG",
+        "GPE",
+        "LOC",
+        "FAC",
+        "EVENT",
+        "PRODUCT",
+        "WORK_OF_ART",
+        "LAW",
+        "LANGUAGE",
+        "NORP"
+      ],
+      "language": "en"
+    },
+    "runtime": {
+      "python": "3.12.12",
+      "spacy": "3.8.11",
+      "en-core-web-sm": "3.8.0",
+      "numpy": "2.5.5"
+    },
+    "code_sha256": "b36ba84c96ec079c7e404e7362c91ade3f0769c753f821d991368f9d88cfeb51",
+    "expected_documents": 2675983,
+    "expected_text_bytes": 7773977386
+  },
+  "complete": false,
+  "process_running": false,
+  "stopping_decision": {
+    "decision": "stop_cooperatively_before_full_count",
+    "reason": "External NER gold evaluation failed predeclared byte precision/recall floor. Complete in-domain quality validation before spending hours on full frequency inference; current counts remain a resumable engineering artifact.",
+    "authorization": "Encargo autónomo; se preserva estado, sin tocar procesos ajenos",
+    "next_step": "Independent annotated Dolma development quality; decide model before full train counting",
+    "gpu_used": false
+  },
+  "attempts": [
+    {
+      "wall_seconds_including_hash_and_worker_drain": 122.54954424199241,
+      "documents_committed": 7424,
+      "status": "in_progress"
+    },
+    {
+      "wall_seconds_including_hash_and_worker_drain": 553.8498577260034,
+      "documents_committed": 56320,
+      "status": "in_progress"
+    }
+  ]
+}

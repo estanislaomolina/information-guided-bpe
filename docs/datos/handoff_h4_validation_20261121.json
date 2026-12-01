@@ -1,0 +1,119 @@
+{
+  "format": "local_h4_validation_handoff_v1",
+  "archive": "h4_validacion_y_checkpoint_parcial_20261121.zip",
+  "archive_bytes": 41295867,
+  "archive_sha256": "5243c447c41f289c65f8175206c3d627875a08c262e22455664164e408c7524a",
+  "members": [
+    {
+      "path": "data/h4_reference_development_v1/FLORES_README.md",
+      "bytes": 431345,
+      "sha256": "614d257b248eef811a752106e228a154cb863be6caa3a24cf89248032b9f7246"
+    },
+    {
+      "path": "data/h4_reference_development_v1/WNUT_README.md",
+      "bytes": 2341,
+      "sha256": "7dba67f5d6f7789af3b36af9cbea54b73705f86df100002ae202a9c2f5750157"
+    },
+    {
+      "path": "data/h4_reference_development_v1/flores200_dataset.tar.gz",
+      "bytes": 25585843,
+      "sha256": "b8b0b76783024b85797e5cc75064eb83fc5288b41e9654dabc7be6ae944011f6"
+    },
+    {
+      "path": "data/h4_reference_development_v1/flores_dev.jsonl",
+      "bytes": 1521132,
+      "sha256": "7266f30067eec81b789748b3f72ea07a0857f6f1db0861fe7f118268e824c2bf"
+    },
+    {
+      "path": "data/h4_reference_development_v1/flores_dev_arb_Arab.txt",
+      "bytes": 201592,
+      "sha256": "abf6f8ae0a4a93e0a6855b9a42bc5a772fa0c72d11baaa0ff1c8650bea42fd6c"
+    },
+    {
+      "path": "data/h4_reference_development_v1/flores_dev_deu_Latn.txt",
+      "bytes": 149933,
+      "sha256": "12fac774c6f79d966774a1829648a6e107700662e9e7b9e31ad08541382b97aa"
+    },
+    {
+      "path": "data/h4_reference_development_v1/flores_dev_eng_Latn.txt",
+      "bytes": 126287,
+      "sha256": "51a25f527fd81f428b6933d85a2f5e5544af92aa82042c7fbf0c4120327fba0a"
+    },
+    {
+      "path": "data/h4_reference_development_v1/flores_dev_fra_Latn.txt",
+      "bytes": 155574,
+      "sha256": "7c1e1043b9d8cc6cb6fd4388ce068060f36518fd3597357a381cfdbe8ce5ab00"
+    },
+    {
+      "path": "data/h4_reference_development_v1/flores_dev_rus_Cyrl.txt",
+      "bytes": 253295,
+      "sha256": "3cad8426c208a2d5f5ccb1bbf5b5284129ffc30636cff4f4421f5f6f31d891a5"
+    },
+    {
+      "path": "data/h4_reference_development_v1/flores_dev_spa_Latn.txt",
+      "bytes": 153121,
+      "sha256": "9a99ddc459542da2d980b21cc049e799172545938cb02a5e7c92ebd8234b2121"
+    },
+    {
+      "path": "data/h4_reference_development_v1/flores_dev_zho_Hans.txt",
+      "bytes": 118256,
+      "sha256": "ae677073476a27d6d11db642df5c18b86ca5dfcbbeefeba7d99ec93b7f5bd177"
+    },
+    {
+      "path": "data/h4_reference_development_v1/manifest.json",
+      "bytes": 4975,
+      "sha256": "d5f22298a8115da3360edfbceffdd639caef3da88f817496915a14e2f5629f7d"
+    },
+    {
+      "path": "data/h4_reference_development_v1/wnut_dev.conll",
+      "bytes": 114749,
+      "sha256": "e053b752b8155113ca66e7db08af5f2f5f43ab993694e4774f1ec5bad42312d8"
+    },
+    {
+      "path": "outputs/h4_reference_validation_v1/previous_classifier_only.json",
+      "bytes": 9178,
+      "sha256": "4067ba1538f3e7b81129394fbece16e710d176126035a2597a7f0dcb4eb803ef"
+    },
+    {
+      "path": "outputs/h4_reference_validation_v1/results.json",
+      "bytes": 10052,
+      "sha256": "7af0dd332ed5fe065fe7c8eabb55187f66ce017a450e3a454fab124f396bc528"
+    },
+    {
+      "path": "outputs/h4_full_train_entities_v1/attempts.jsonl",
+      "bytes": 246,
+      "sha256": "ff7ff5bb9a287f45168511caeabe48e6f888b54130396564602d0573aac76c34"
+    },
+    {
+      "path": "outputs/h4_full_train_entities_v1/continuation.log",
+      "bytes": 1269,
+      "sha256": "218d853188b257cc7d6b663047a1e67fd30f7d1eb6e66e6086084d242246805e"
+    },
+    {
+      "path": "outputs/h4_full_train_entities_v1/decision.json",
+      "bytes": 509,
+      "sha256": "7d588b542212ee5b60fddb0beb026d458693b9c350c6d11b6df36db5bb8120be"
+    },
+    {
+      "path": "outputs/h4_full_train_entities_v1/entity_counts.sqlite3",
+      "bytes": 25575424,
+      "sha256": "bbafe2247aa4f67decba95efe80b7982873661d7849547d4a597b11bf552fe9d"
+    },
+    {
+      "path": "outputs/h4_full_train_entities_v1/launcher.json",
+      "bytes": 772,
+      "sha256": "2c194c7a5c08e471ebf90133af60fb16411ed1e4bed83f590ca3acf01596bd94"
+    },
+    {
+      "path": "outputs/h4_full_train_entities_v1/progress.json",
+      "bytes": 1111,
+      "sha256": "100fe0c52a175181bf8edb29662712a83a6cb055ab8bdf1310f3d8b148ee91db"
+    }
+  ],
+  "verified": true,
+  "uploaded_to_drive": false,
+  "process_running": false,
+  "full_train_count_complete": false,
+  "scope_es": "Referencias públicas de desarrollo, calidad externa medida y checkpoint NER parcial detenido por calidad insuficiente. Archivo FLORES original incluye devtest comprimido, no extraído/evaluado. No corpus principal ni checkpoints de LMs.",
+  "restore_es": "Complementa preparacion_y_reservas_20261121.zip. Extraer conservando rutas y verificar SHA. No reanudar el conteo hasta validar el detector en Dolma; conservar exactamente código/modelo/entrada si se reanuda. El ZIP contiene nombres/frecuencias locales: subir a Drive privado si se desea, nunca a Git."
+}
