@@ -91,22 +91,22 @@
       "status": "verified"
     },
     {
-      "artifact_sha256": "fcc1c1745c5183d1e869f0d78923ff39af480500adb72a918e059cf6e96bb931",
-      "claim": "Ejecutar y auditar ocho modelos principales",
-      "condition": "Issue17; no se inició GPU en este encargo",
+      "artifact_sha256": "dac51d0630e6cc9807dd34bb73c4f3d1f4eba870e08bd0611a1011fac6586fe4",
+      "claim": "Ocho modelos principales ejecutados y auditados en desarrollo",
+      "condition": "Dolma xl/32K, tres semillas emparejadas para BPE e información",
       "id": "main-models",
-      "limitation": "No existen resultados principales",
-      "source": "configs/scale_main_v1.json",
-      "status": "planned"
+      "limitation": "Los contrastes de BPB y CV de pérdida en desarrollo fueron inconclusos",
+      "source": "https://github.com/estanislaomolina/information-guided-bpe/blob/3be30195b4157c09c35f00194f487814ddb17abc/docs/datos/main_development_v1_results.json",
+      "status": "verified"
     },
     {
-      "artifact_sha256": "71c9913ae7e89d6ddc5f748b87a98510d7fc9b028118481b7255d5fe5609182d",
-      "claim": "Abrir una sola vez evaluación predictiva final",
-      "condition": "Issue18 después de17 y dependencias específicas",
+      "artifact_sha256": "04b2e8eaa8e2e498b03a0a802b8530cb3c31ba64e3ef4d3e5fc9b97526d37f0e",
+      "claim": "La evaluación independiente de BPB es inconclusa en ambas políticas",
+      "condition": "60.762 documentos, 30.939 grupos, 14 checkpoints, cohorte consumida una vez",
       "id": "final-evaluation",
-      "limitation": "No pérdidas ni ajuste en la cohorte final durante preparación",
-      "source": "configs/evaluation_main_v1.json",
-      "status": "planned"
+      "limitation": "Tres semillas emparejadas. H4 confirmatoria se limita a números",
+      "source": "docs/datos/final_evaluation_v1_bpb.json",
+      "status": "verified"
     },
     {
       "artifact_sha256": "6262f4f77330772af6eeaf701bdf9cb6dbe45d41ea1504e299b891d597c08f56",
@@ -136,13 +136,13 @@
       "status": "executed"
     },
     {
-      "artifact_sha256": "6d33f6531155adca9ccf8482ee41d80491ff8e7f574841a86cf288d79a760553",
-      "claim": "Adaptadores NER/LID con comprobaciones de rangos",
-      "condition": "Issue32, fixtures y preparación de modelos en continuidad",
+      "artifact_sha256": "f74728f456b6e8df05b2fdbb90e1721c24465b0744fbde8b54fc54cd9fec846c",
+      "claim": "Diagnóstico Dolma de NER e idioma y decisión de limitar H4 confirmatoria a números",
+      "condition": "64 documentos, revisión asistida por LLM, precisión NER inferior a 0,8",
       "id": "h4-quality",
-      "limitation": "Faltan anotaciones independientes y validación real; no afirmar H4 completa",
-      "source": "src/information_guided_bpe/survey/detectors.py",
-      "status": "implemented"
+      "limitation": "El gold carece de positivos de idioma. Entidades e idioma quedan exploratorios",
+      "source": "docs/datos/h4_development_quality_v1_results.json",
+      "status": "verified"
     },
     {
       "artifact_sha256": "046bdcea78db82ace0def459d62b5533a40da04c5f1f4f101fcdc00867916aac",
@@ -161,9 +161,27 @@
       "limitation": "Evidencia de model_dev. La reserva y las capacidades finales siguen pendientes.",
       "source": "https://github.com/estanislaomolina/information-guided-bpe/blob/3be30195b4157c09c35f00194f487814ddb17abc/docs/datos/main_development_v1_results.json",
       "status": "verified"
+    },
+    {
+      "id": "final-h1",
+      "claim": "El CV de información baja aproximadamente 0,2 %",
+      "condition": "Señal común de evaluación y grupos de la cohorte independiente",
+      "limitation": "Contraste descriptivo",
+      "source": "docs/datos/final_evaluation_v1_information_cv.json",
+      "artifact_sha256": "ee5102d5af597098a1491cd292d130f6406c2ed673df57e380278d53586416a8",
+      "status": "verified"
+    },
+    {
+      "id": "final-capabilities",
+      "claim": "BLiMP no establece no inferioridad y reversión presenta efecto techo",
+      "condition": "Tres semillas emparejadas y márgenes de −2 y −3 pp",
+      "limitation": "Exploración Unicode condicionada por el límite de decodificación",
+      "source": "docs/datos/final_evaluation_v1_capabilities.json",
+      "artifact_sha256": "6a90ca8e73f234c48691641e04a558aac24be4cc435960c6c9c175c68469b80e",
+      "status": "verified"
     }
   ],
-  "main_models_executed": false,
-  "predictive_test_opened": false,
-  "recorded_at": "2026-11-21"
+  "main_models_executed": true,
+  "predictive_test_opened": true,
+  "recorded_at": "2026-12-01"
 }
