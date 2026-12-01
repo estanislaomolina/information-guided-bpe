@@ -31,6 +31,25 @@
         "Pocos hosts en algunas fuentes limitan inferencia por fuente",
         "Campo text duplicado con texts.en para compatibilidad del auditor y lector; bytes cuentan una sola copia"
       ]
+    },
+    {
+      "corpus": "Dolma",
+      "experiment": "main_xl_32k_final_v1",
+      "split": "final_test",
+      "purpose": "confirmation",
+      "status": "opened",
+      "groups": [],
+      "original_groups": [],
+      "sha256": "4fde65198badf0fceea66b428db946bae8d7087bab58df1bba83f91dc902d6b2",
+      "bytes": {
+        "en": 111662507
+      },
+      "evidence": "outputs/final_evaluation_v1/opening.json (SHA-256 b56b0b6b65f7ca34d7e43898b42e9bfff2b05b78afb37a75cfea3b1212c4206b), abierta por María Saráchaga el 2026-12-01T01:02:16Z con configs/final_evaluation_v1.json; issue #18",
+      "groups_reference": {
+        "path_relative_to_ledger": "../data/dolma_final_accepted_v1/groups.json",
+        "sha256": "3a762084c25d7956d1f4eafb962a870dc653eeb47b45581e58571ae2bb382508",
+        "groups": 30939
+      }
     }
   ]
 }
