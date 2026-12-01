@@ -46,8 +46,8 @@ def validate_context_config(config: dict) -> None:
         raise ValueError("Esta versión fija una muestra de 64 documentos")
     if config.get("sample_selection") != "sha256_salt":
         raise ValueError("La muestra debe seleccionarse por SHA-256 sin pérdidas")
-    if config.get("test_allowed") is not False:
-        raise ValueError("La sensibilidad no abre ni autoriza test")
+    if config.get("split") != "model_dev" or config.get("test_allowed") is not False:
+        raise ValueError("La sensibilidad solo se aplica a model_dev")
     if not isinstance(config.get("model_context"), int) or config["model_context"] < 1:
         raise ValueError("model_context debe ser positivo")
 

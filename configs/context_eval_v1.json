@@ -25,8 +25,8 @@
   ],
   "_alcance": "Sensibilidad exploratoria fijada antes de medir. No reemplaza H ni abre test.",
   "_limites": [
-    "No existe todavía una política confirmada para el contexto de 512 posiciones del modelo grande.",
+    "La referencia de 128 tokens corresponde al piloto histórico. El régimen xl conserva sus ventanas primarias de 512 objetivos.",
     "128 y 256 bytes son presupuestos diagnósticos que deben declararse por muestra y condición.",
-    "La selección usa 64 documentos por hash y no se amplia según resultados."
+    "La selección usa 64 documentos por hash y no se amplía según resultados."
   ]
 }
