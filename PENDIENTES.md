@@ -14,7 +14,6 @@ Las referencias a notebooks usan la numeración actual: «`07_regimen_principal`
 | BLiMP y reversión de cadenas con los modelos principales, con los márgenes de no inferioridad de −2 y −3 pp | #18 | Depende de #17. Los procedimientos están congelados en `08_capacidades_y_h4`, sección 02, apartado 5. |
 | Abrir el test: combinar el registro de reservas con el histórico y registrar el consumo (`consume()`) antes de la lectura predictiva | #18 | Pendiente de la evaluación final. La cohorte aceptada está en `08_capacidades_y_h4`, sección 02, apartado 4. |
 | Decidir cómo se informan las capacidades con tres semillas: el criterio conservador puede no certificar no inferioridad aunque la diferencia real sea cero | [#15](https://github.com/estanislaomolina/information-guided-bpe/issues/15), #18 | Planteado en la revisión del PR #63. Sin decisión registrada. |
-| H4 completa: validar los detectores de entidades e idioma, aceptar el método de revisión del gold y contar entidades en el train completo | [#32](https://github.com/estanislaomolina/information-guided-bpe/issues/32) | Abierto. El NER no supera la precisión mínima de 0,8 en desarrollo y el detector de idioma no tiene positivos en el gold. |
 | Paper con los resultados principales | [#40](https://github.com/estanislaomolina/information-guided-bpe/issues/40) | Desarrollo y discusión en el [PR #74](https://github.com/estanislaomolina/information-guided-bpe/pull/74). Resultados confirmatorios pendientes en #18. |
 | Piloto de Scaffold: revisar y fusionar el PR #69, y agregarlo como sección de `10_extensiones_vocabulario` | [#16](https://github.com/estanislaomolina/information-guided-bpe/issues/16) | El PR #69 espera revisión. |
 | Registrar en el plan del equipo el cambio de alcance de la extensión a varios idiomas | [#37](https://github.com/estanislaomolina/information-guided-bpe/issues/37), [#38](https://github.com/estanislaomolina/information-guided-bpe/issues/38) | No figura en `docs/plan-trabajo-equipo.md`. |
@@ -31,12 +30,14 @@ No bloquean nada y no tienen presupuesto asignado. Quedan como ideas, no como co
 | Repetir la intervención en embeddings con los modelos `xl`, separar el efecto de entrada del de salida y llevar una fila resumida a T4 | `05_piloto_dolma`, sección 04 |
 | Repetir la auditoría del corpus principal desde archivos en el laboratorio. En cambio, los insumos se copiaron y verificaron por SHA-256 allí antes de lanzar #17. | `06_datos_dolma`, sección 02 |
 | Probar la miopía de BPE en otra escritura de dos bytes, repetir el control al azar con modelos en más idiomas y ver si el efecto del ruso se mantiene con 32K | `09_extension_multilingue`, sección 02 |
+| Validar un NER más preciso y anotar una muestra de Dolma con texto en otros idiomas, para llevar entidades e idioma a H4 confirmatoria con grupos nuevos | `08_capacidades_y_h4`, sección 03 |
 | ByteSpan con el método «seeding», que acercaría su compresión a la de BPE | `10_extensiones_vocabulario`, sección 01 |
 
 ## 3. Pendientes ya resueltos
 
 | Tarea | Issue | Resultado |
 | --- | --- | --- |
+| H4 completa y alcance de sus categorías | [#32](https://github.com/estanislaomolina/information-guided-bpe/issues/32) | Detectores reales medidos en WNUT17, FLORES-200 y 64 documentos de Dolma. El NER no llega a la precisión de 0,8 y el gold de Dolma no tiene texto en otro idioma. Antes del test, H4 confirmatoria quedó limitada a números y entidades e idioma son exploratorios (`configs/h4_scope_decision_v1.json`, `08_capacidades_y_h4`, sección 03). |
 | Comparación principal en desarrollo | [#17](https://github.com/estanislaomolina/information-guided-bpe/issues/17) | Ocho corridas auditadas. BPB, H2 y costos en #73. Números y sesiones en #77. La evaluación confirmatoria pertenece a #18. |
 | Comparación a igual cómputo en desarrollo | #17 | Seis modelos principales alcanzaron el corte y los dos controles terminaron por debajo. El contraste de desarrollo fue inconcluso. |
 | Decisión de escala de Scaffold+SA | [#39](https://github.com/estanislaomolina/information-guided-bpe/issues/39) | La extensión queda como piloto exploratorio, sin escala ni test. El código del piloto continúa en revisión en #69. |

@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "status": "confirmatory_scope_numbers_only",
+  "issue": 32,
+  "decided_at": "2026-11-30",
+  "decided_by": "María Saráchaga (responsable de #32), con acuerdo explícito de Estanislao (revisión) del 30/11/2026",
+  "fixed_before_test_opening": true,
+  "detectors_validated": false,
+  "confirmatory_categories": [
+    "numbers"
+  ],
+  "numbers_detector": {
+    "implementation": "survey.categories.numbers",
+    "aggregation": "survey.scale_categories.aggregate_documents con la tercera categoría vacía, igual que el T3 de desarrollo",
+    "development_reference": "docs/datos/main_development_numbers_v1.json",
+    "validation_note": "Detector determinista por expresión regular; su alcance se declara (dígitos y separadores), no se presenta como reconocedor general de magnitudes"
+  },
+  "exploratory_categories": {
+    "rare_entities": {
+      "reason": "El NER fijado (spaCy 3.8.11, en_core_web_sm 3.8.0) no alcanza la precisión mínima predeclarada de 0,8 en ningún gold disponible",
+      "evidence": [
+        "docs/datos/h4_reference_validation_v1_results.json: WNUT17 dev, P/R/F1 por byte 0,727368/0,506552/0,597202",
+        "docs/datos/h4_development_quality_v1_results.json: Dolma model_dev, 64 documentos, P/R/F1 por byte 0,777931/0,818793/0,797839"
+      ],
+      "sensitivity_without_llm_review": {
+        "gold_bytes": 8437,
+        "precision": 0.756863,
+        "recall": 0.843072,
+        "f1": 0.797645,
+        "environment": "macOS arm64; h4_model_identity no verificable fuera de Linux x86_64; totales de bytes predichos iguales a los de Linux (9.398 NER, 1.490 LID)",
+        "scope": "Diagnóstico de sensibilidad registrado en #32 el 22/11/2026, no resultado verificado"
+      },
+      "full_train_entity_count": "No se reanuda: no hace falta para el análisis confirmatorio. Se conserva el checkpoint parcial (56.320 documentos) descrito en docs/datos/h4_entity_frequency_partial_v1.json"
+    },
+    "foreign_language": {
+      "reason": "El gold de Dolma no tiene bytes en otro idioma: recall y F1 quedan indefinidos y los 1.490 bytes que marca Lingua en la muestra son falsos positivos",
+      "evidence": [
+        "docs/datos/h4_reference_validation_v1_results.json: FLORES-200 dev, 6.979 oraciones en 7 idiomas, P/R/F1 por byte 0,998919/0,989285/0,994079, fuera de dominio",
+        "docs/datos/h4_development_quality_v1_results.json: Dolma, 0 bytes gold en otro idioma"
+      ],
+      "no_new_sample": "No se diseña una muestra enriquecida: requeriría anotación humana nueva y la categoría sería marginal en este corpus"
+    }
+  },
+  "gold_review_method": {
+    "accepted": true,
+    "annotation": "manual_independent (María)",
+    "review": "llm_assisted_supervised_by_reviewer",
+    "limitation": "Parte de las correcciones del gold proviene de un modelo de lenguaje supervisado por la revisora; no es la revisión manual independiente predeclarada",
+    "robustness": "La conclusión sobre el NER no cambia con el gold previo a la revisión (precisión 0,757 < 0,8)"
+  },
+  "do_not_replace_entities_or_language_with_type_or_script_proxies": true,
+  "report": "Reportar en T3 solo números como categoría confirmatoria. Entidades e idioma figuran como diagnósticos exploratorios de desarrollo, con sus métricas y límites; no se etiqueta el test con NER ni LID"
+}
