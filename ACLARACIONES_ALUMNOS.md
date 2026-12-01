@@ -341,6 +341,28 @@ La primera matriz GPU se acota a **BPE clásico, cobertura con resegmentación y
 
 La comparación primaria sigue siendo BPB a igual exposición sobre los mismos bytes. Se reportarán por separado el primer corte a igual cómputo, si se alcanza, y los costos de construir y ejecutar cada tokenizador. Reportar el resultado por semilla y el IC conservador, también para lista ponderada frente a cobertura sola. Si ambas mejoras se reproducen y la ventaja de ponderar sigue siendo incierta, priorizar la cobertura sola como candidata más simple. Si el intervalo frente a BPE incluye cero, dejar la mejora sin confirmar a esa escala. Para afirmar una reducción de al menos 2 %, exigir que el límite inferior del intervalo alcance ese umbral.
 
+### Réplica en GPU · Resultado y decisión de no escalar
+
+Se completaron nueve corridas en una RTX 4090, con modelos `xs`, 2.048 piezas y semillas emparejadas 0, 1 y 2. El lanzador fue `scripts/run_tokenization_gpu_replication.py` del commit `52dfa28`. La cohorte fijada antes de entrenar reunió 3.146.335 bytes y 1.128 grupos, con huella `8f62b9900fde00bc0744426c980f83de40df19759ca0657a502a0fb9cb1e64dc`. Se excluyeron 549 grupos del piloto CPU. Se usó una partición del desarrollo del proyecto, separada de la selección del piloto. La reserva confirmatoria principal quedó cerrada.
+
+| Método | BPB semilla 0 | BPB semilla 1 | BPB semilla 2 |
+| --- | ---: | ---: | ---: |
+| BPE | 2,369285 | 2,357925 | 2,366802 |
+| Cobertura sola | 2,359790 | 2,352543 | 2,360384 |
+| Cobertura ponderada | 2,363609 | 2,356895 | 2,361588 |
+
+| Contraste a igual exposición | Razón de bits | Reducción relativa del BPB | IC conservador 95 % de la reducción |
+| --- | ---: | ---: | ---: |
+| Cobertura sola / BPE | 0,996998100 | 0,300 % | 0,077 % a 0,523 % |
+| Cobertura ponderada / BPE | 0,998319568 | 0,168 % | −0,100 % a 0,436 % |
+| Cobertura ponderada / cobertura sola | 1,001325447 | −0,133 % | −0,311 % a 0,045 % |
+
+Los intervalos combinan 10.000 réplicas de bootstrap cruzado por semillas y grupos (semilla 20261121) con el intervalo t de las tres semillas emparejadas. Cobertura sola obtuvo menor BPB que BPE en las tres semillas y su intervalo respalda una mejora pequeña. La ponderada también bajó el BPB frente a BPE en cada semilla, con un intervalo conservador que incluye cero. Frente a cobertura sola, la ponderación dio un BPB mayor en las tres semillas y el intervalo de la diferencia todavía admite cero. El informe devolvió `null` en los tres contrastes a igual cómputo. Las conclusiones se limitan a igual exposición.
+
+**Decisión.** Se frena la ampliación de esta familia. El piloto CPU justificaba intentar la réplica y la magnitud de al menos 2 % no se reprodujo. Incluso el límite superior de la mejora de cobertura sola fue 0,523 %. Se conserva como antecedente o control. La comparación entre CPU y GPU cambió a la vez arquitectura, tamaño de vocabulario, exposición y grupos. El diseño no permite atribuir la atenuación a uno de esos factores. Para futuras candidatas, usar como filtro una prueba local que se acerque al régimen de réplica antes de lanzar otra matriz GPU.
+
+**Procedencia.** Los BPB se transcribieron del log compartido desde el laboratorio. Las razones y sus intervalos se transcribieron de `outputs/gpu-replica-20261201T052424Z/replication.json`. El directorio de ejecución informado está en `piloto-tokenizacion-replica` bajo el área de trabajo de scratch. El manifiesto, los recibos por semilla, el JSON completo y los checkpoints siguen fuera de Git. La transcripción conserva la evidencia agregada y no reemplaza el respaldo de ese directorio.
+
 ### Idea del usuario · Una palabra por token e interlingua
 
 En el corpus de desarrollo sin traducir, evaluamos como prueba intrínseca los 128, 256 y 512 bloques de palabra GPT-2 más frecuentes en el train de tokenizador de la ronda 20. Contamos como palabra un bloque cuyo texto, sin el espacio inicial, es alfabético y reservamos los 256 bytes para escape. Las tres listas emitieron respectivamente 108.991, 102.405 y 94.642 tokens para los mismos 138.115 bytes. La lista mayor reconoció 12.954 de 23.071 bloques de palabra, un 56,15 %. BPE de 768 piezas emitió 59.144 tokens. Se cerró este control antes de entrenar. Consultamos `KANT controlled language interlingua machine translation Mitamura Nyberg paper controlled vocabulary` y `word level neural language model open vocabulary word byte fallback tokenization whole word fixed vocabulary rare words primary paper`. [KANT](https://aclanthology.org/1991.mtsummit-papers.9/) · [Palabras completas con escape por bytes](https://aclanthology.org/2026.mrl-1.44/)
