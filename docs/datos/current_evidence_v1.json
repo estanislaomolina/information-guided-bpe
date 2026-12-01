@@ -1,0 +1,187 @@
+{
+  "entries": [
+    {
+      "artifact_sha256": "1eca11246dab4b944252eb5116ae4f1832c185175ffe687530efc1503e9dbc8f",
+      "claim": "Corpus principal preparado y auditado internamente",
+      "condition": "7773977386 bytes train; desarrollos separados",
+      "id": "corpus-main",
+      "limitation": "No demuestra suficiencia estadística ni independencia global",
+      "source": "docs/datos/dolma_scale_main_v1_manifest.json",
+      "status": "verified"
+    },
+    {
+      "artifact_sha256": "37276f8f98a7415604863c1fd5e8c70dce3156b9d2843259bc15e83a277d90b2",
+      "claim": "Selección y catorce tokenizadores finales verificados",
+      "condition": "Orden5/alpha0.8; train32MiB/signal_dev4MiB",
+      "id": "selection-final",
+      "limitation": "Signal_dev no es H1 independiente",
+      "source": "docs/datos/tokenizers_main_v1_results.json",
+      "status": "verified"
+    },
+    {
+      "artifact_sha256": "c3ffa4d2c62f5154ecad2212c40f1508d81c1c06070026b61fcd21ed1bee7d67",
+      "claim": "Cuatro flujos completos y cómputo verificados en CPU",
+      "condition": "Una época xl/32K; desvío máximo final +0.0267724%",
+      "id": "full-streams",
+      "limitation": "No entrenamiento principal ni velocidad sostenida",
+      "source": "docs/datos/main_streams_v1_results.json",
+      "status": "verified"
+    },
+    {
+      "artifact_sha256": "55a63e76d3376c4008fbf57d242687bc8560b6ce2302040a8a7010ee836ccc7b",
+      "claim": "Cohorte externa aceptada tras cruce limitado e histórico",
+      "condition": "60762 documentos/111662507bytes/30939grupos; cero coincidencias posteriores detectadas",
+      "id": "reserve-cohort",
+      "limitation": "Texto leído para integridad; no evaluación predictiva, MinHash aproximado",
+      "source": "docs/datos/dolma_final_accepted_v1_manifest.json",
+      "status": "verified"
+    },
+    {
+      "artifact_sha256": "c266f61d647f9d2bfc2b90a3808c9e73fa3a4c88935c74c9490e95111d673324",
+      "claim": "Protocolo/configuración principal e identidades comprobados",
+      "condition": "Ocho modelos, sesiones reanudables, inferencia conservadora y márgenes del survey",
+      "id": "protocol-main-current",
+      "limitation": "Verificación del diseño, no de resultados de las ocho corridas",
+      "source": "docs/datos/main_protocol_lock_v1.json",
+      "status": "verified"
+    },
+    {
+      "artifact_sha256": "0ccaabedbe98c88ab3cd6d6d7a375a25c233d833a1fe777825dcd6a3c4d7dc0b",
+      "claim": "BLiMP oficial fijado y evaluador probado con checkpoints históricos sintéticos",
+      "condition": "67mil pares adquiridos; solo cobertura/integridad oficial",
+      "id": "blimp-preparation",
+      "limitation": "No puntuación de modelos sobre BLiMP oficial",
+      "source": "docs/datos/blimp_preparation_v1_results.json",
+      "status": "verified"
+    },
+    {
+      "artifact_sha256": "e1d0c9ec2086157423d6d8fc79b92366a64065cdc77e15d181b9039468fd1ed2",
+      "claim": "Piloto V1 no superó azar en desarrollo",
+      "condition": "300updates y tres semillas xs",
+      "id": "reversal-v1-negative",
+      "limitation": "Aparente NI por efecto piso no interpretable al fallar aprendizaje",
+      "source": "docs/datos/reversal_preparation_v1_results.json",
+      "status": "verified"
+    },
+    {
+      "artifact_sha256": "e4fceb152ea0990dee6081265a5e584fb7e749a35c3e408f026603e97f908122",
+      "claim": "Revisión única V2 supera control de azar BPE en tres semillas",
+      "condition": "Misma exposición/updates; caracteres serializados con espacios",
+      "id": "reversal-v2",
+      "limitation": "No NI demostrada; tarea restringida, no evaluación final ni xl",
+      "source": "docs/datos/reversal_preparation_v2_results.json",
+      "status": "verified"
+    },
+    {
+      "artifact_sha256": "0d985411fc299745021b0dc28e87bdfa5a97fdec2782bcf8963c87906157160c",
+      "claim": "ByteSpan16K/32K construido y determinista con exposición común",
+      "condition": "1421 documentos reversibles; compresión peor que BPE",
+      "id": "bytespan-current",
+      "limitation": "Adaptador aproximado y codificación distinta; solo intrínseco",
+      "source": "docs/datos/bytespan_main_v1_results.json",
+      "status": "verified"
+    },
+    {
+      "artifact_sha256": "de40bf7175e451296682b4c1cc26b65d9b9b873fc8e033fdacf5e203b7a4a621",
+      "claim": "Contratos y T1–T5 históricas disponibles reconstruidos",
+      "condition": "113376 filas históricas,16intrínsecas actuales; no reentrenamiento",
+      "id": "tables-available",
+      "limitation": "Main y final pendientes; T3 parcial y T4 asociación",
+      "source": "docs/datos/results_contract_v1_summary.json",
+      "status": "verified"
+    },
+    {
+      "artifact_sha256": "dac51d0630e6cc9807dd34bb73c4f3d1f4eba870e08bd0611a1011fac6586fe4",
+      "claim": "Ocho modelos principales ejecutados y auditados en desarrollo",
+      "condition": "Dolma xl/32K, tres semillas emparejadas para BPE e información",
+      "id": "main-models",
+      "limitation": "Los contrastes de BPB y CV de pérdida en desarrollo fueron inconclusos",
+      "source": "https://github.com/estanislaomolina/information-guided-bpe/blob/3be30195b4157c09c35f00194f487814ddb17abc/docs/datos/main_development_v1_results.json",
+      "status": "verified"
+    },
+    {
+      "artifact_sha256": "04b2e8eaa8e2e498b03a0a802b8530cb3c31ba64e3ef4d3e5fc9b97526d37f0e",
+      "claim": "La evaluación independiente de BPB es inconclusa en ambas políticas",
+      "condition": "60.762 documentos, 30.939 grupos, 14 checkpoints, cohorte consumida una vez",
+      "id": "final-evaluation",
+      "limitation": "Tres semillas emparejadas. H4 confirmatoria se limita a números",
+      "source": "docs/datos/final_evaluation_v1_bpb.json",
+      "status": "verified"
+    },
+    {
+      "artifact_sha256": "6262f4f77330772af6eeaf701bdf9cb6dbe45d41ea1504e299b891d597c08f56",
+      "claim": "Modelos reales y muestra ciega H4 preparados en CPU",
+      "condition": "64documentos, modelos fijados y rangos funcionales",
+      "id": "h4-model-preparation",
+      "limitation": "Cero anotaciones independientes; calidad null y frecuencia full-train pendiente",
+      "source": "docs/datos/h4_real_model_preparation_v1_manifest.json",
+      "status": "verified"
+    },
+    {
+      "artifact_sha256": "7af0dd332ed5fe065fe7c8eabb55187f66ce017a450e3a454fab124f396bc528",
+      "claim": "Calidad externa medida con gold humano, incluido fallo NER",
+      "condition": "WNUT1009ejemplos y FLORES6979oraciones/7idiomas",
+      "id": "h4-external-quality",
+      "limitation": "NER no pasa piso; no sustituye validación in-domain de Dolma",
+      "source": "docs/datos/h4_reference_validation_v1_results.json",
+      "status": "verified"
+    },
+    {
+      "artifact_sha256": "980f2545f278864956d7bc3518f65bc70b1701995c53528cc00342d0f7c35aa4",
+      "claim": "Conteo NER reanudable detenido tras evidencia de calidad insuficiente",
+      "condition": "56320documentos/164229138bytes; DB íntegra y proceso terminado",
+      "id": "h4-frequency-partial",
+      "limitation": "No conteo completo ni frecuencia aceptada; no reanudar sin decidir detector",
+      "source": "docs/datos/h4_entity_frequency_partial_v1.json",
+      "status": "executed"
+    },
+    {
+      "artifact_sha256": "f74728f456b6e8df05b2fdbb90e1721c24465b0744fbde8b54fc54cd9fec846c",
+      "claim": "Diagnóstico Dolma de NER e idioma y decisión de limitar H4 confirmatoria a números",
+      "condition": "64 documentos, revisión asistida por LLM, precisión NER inferior a 0,8",
+      "id": "h4-quality",
+      "limitation": "El gold carece de positivos de idioma. Entidades e idioma quedan exploratorios",
+      "source": "docs/datos/h4_development_quality_v1_results.json",
+      "status": "verified"
+    },
+    {
+      "artifact_sha256": "5f167549bed3cb30888cf791b908deb411154d31b044850c09d45a6c801e05ff",
+      "claim": "Manuscrito con evidencia de desarrollo y evaluación independiente",
+      "condition": "Integra #17, #18, #32 y la síntesis exploratoria de #71",
+      "id": "paper-current",
+      "limitation": "Tres semillas emparejadas, H4 circunscrita a números, límites de BLiMP y reversión documentados",
+      "source": "docs/borrador-paper.md",
+      "status": "verified"
+    },
+    {
+      "artifact_sha256": "dac51d0630e6cc9807dd34bb73c4f3d1f4eba870e08bd0611a1011fac6586fe4",
+      "claim": "Ocho modelos verificados en desarrollo. Los contrastes de BPB y CV de pérdida son inconclusos en ambas políticas.",
+      "condition": "Dolma xl/32K; 23.038 documentos; tres semillas emparejadas para BPE e información",
+      "id": "main-development-audit",
+      "limitation": "Evidencia de model_dev. La reserva y las capacidades finales siguen pendientes.",
+      "source": "https://github.com/estanislaomolina/information-guided-bpe/blob/3be30195b4157c09c35f00194f487814ddb17abc/docs/datos/main_development_v1_results.json",
+      "status": "verified"
+    },
+    {
+      "id": "final-h1",
+      "claim": "El CV de información baja aproximadamente 0,2 %",
+      "condition": "Señal común de evaluación y grupos de la cohorte independiente",
+      "limitation": "Contraste descriptivo",
+      "source": "docs/datos/final_evaluation_v1_information_cv.json",
+      "artifact_sha256": "ee5102d5af597098a1491cd292d130f6406c2ed673df57e380278d53586416a8",
+      "status": "verified"
+    },
+    {
+      "id": "final-capabilities",
+      "claim": "BLiMP no establece no inferioridad y reversión presenta efecto techo",
+      "condition": "Tres semillas emparejadas y márgenes de −2 y −3 pp",
+      "limitation": "Exploración Unicode condicionada por el límite de decodificación",
+      "source": "docs/datos/final_evaluation_v1_capabilities.json",
+      "artifact_sha256": "6a90ca8e73f234c48691641e04a558aac24be4cc435960c6c9c175c68469b80e",
+      "status": "verified"
+    }
+  ],
+  "main_models_executed": true,
+  "predictive_test_opened": true,
+  "recorded_at": "2026-12-01"
+}
