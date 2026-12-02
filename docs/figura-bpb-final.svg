@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 250" role="img" aria-labelledby="t d">
+<title id="t">BPB de información frente a BPE en la evaluación final</title>
+<desc id="d">Final de época: razón 0,998517, IC conservador de 0,984928 a 1,012146. Igual cómputo: razón 1,000424, IC conservador de 0,987809 a 1,013076.</desc>
+<rect width="820" height="250" fill="white"/>
+<g font-family="sans-serif" fill="#172333" font-size="15">
+<text x="24" y="30" font-size="21" font-weight="bold">BPB en la cohorte final independiente</text>
+<text x="24" y="53">30.939 grupos · 3 semillas emparejadas · IC 95 % conservador</text>
+<line x1="260.00" x2="260.00" y1="72" y2="176" stroke="#dce3e9"/><text x="260.00" y="198" text-anchor="middle">0,98</text>
+<line x1="390.00" x2="390.00" y1="72" y2="176" stroke="#dce3e9"/><text x="390.00" y="198" text-anchor="middle">0,99</text>
+<line x1="520.00" x2="520.00" y1="72" y2="176" stroke="#4a5565" stroke-dasharray="5 4"/><text x="520.00" y="198" text-anchor="middle">1,00</text>
+<line x1="650.00" x2="650.00" y1="72" y2="176" stroke="#dce3e9"/><text x="650.00" y="198" text-anchor="middle">1,01</text>
+<line x1="780.00" x2="780.00" y1="72" y2="176" stroke="#dce3e9"/><text x="780.00" y="198" text-anchor="middle">1,02</text>
+<text x="24" y="100">Final de época</text>
+<line x1="324.06" x2="677.90" y1="95" y2="95" stroke="#146c79" stroke-width="3"/>
+<line x1="324.06" x2="324.06" y1="89" y2="101" stroke="#146c79" stroke-width="2"/>
+<line x1="677.90" x2="677.90" y1="89" y2="101" stroke="#146c79" stroke-width="2"/>
+<circle cx="500.72" cy="95" r="6" fill="#146c79"/>
+<text x="24" y="155">Igual cómputo</text>
+<line x1="361.51" x2="689.99" y1="150" y2="150" stroke="#146c79" stroke-width="3"/>
+<line x1="361.51" x2="361.51" y1="144" y2="156" stroke="#146c79" stroke-width="2"/>
+<line x1="689.99" x2="689.99" y1="144" y2="156" stroke="#146c79" stroke-width="2"/>
+<circle cx="525.52" cy="150" r="6" fill="#146c79"/>
+<text x="520" y="230" text-anchor="middle">Razón de BPB (información / BPE)</text>
+</g></svg>
