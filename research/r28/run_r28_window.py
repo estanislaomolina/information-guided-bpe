@@ -11,12 +11,12 @@ from time import perf_counter
 import numpy as np
 from window_copy_audit import encode as encode_copy_window
 from functools import cache
-from information_guided_bpe.survey.recent_word_copy import pretokenize
 
 from run_tokenization_cpu_pilot import (
     ADAPTIVE_COPY_ROUND, AFFIX_ROUND, CONTEXT_COPY_ROUND, COPY_ROUND, FREQUENCY_COPY_ROUND, PAIR_COPY_ROUND,
     fingerprint, fit_copy_pair_arm, partition,
 )
+from information_guided_bpe.survey.recent_word_copy import pretokenize
 from preflight_tokenization_gpu import save_reload
 from information_guided_bpe.survey import bootstrap, categories, engine, scale_categories, token_losses, tokenizers
 from information_guided_bpe.survey.affix_boundaries import training_parts
