@@ -1,0 +1,19 @@
+{
+  "evaluation": {
+    "sha256": "44838cbfc03b978c6c88a3684a1296cf1c09c8c93f3b354c6656ecf3762f4376",
+    "documents": 4001,
+    "bytes": 10311912,
+    "groups": 2790
+  },
+  "context": 512,
+  "arms": {
+    "document": {
+      "tokens": 3143807,
+      "references": 170160
+    },
+    "window": {
+      "tokens": 3231782,
+      "references": 123130
+    }
+  }
+}
