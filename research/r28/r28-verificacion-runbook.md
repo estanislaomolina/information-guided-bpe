@@ -1,0 +1,75 @@
+# Verificación de R28
+
+El resultado de partida es una reducción de 21,891 % en BPB de la secuencia canónica a igual cómputo estimado en el modelo de 101M y 2.048 piezas. La reevaluación desde los seis pesos reprodujo el recibo. Los controles siguientes miden aspectos distintos y se ejecutan por etapas.
+
+## 1. Limitar las copias a la ventana
+
+Paquete listo para lanzar en el laboratorio: `r28-ablacion-ventana.zip`.
+
+- Brazos: BPE, recencia de documento y recencia que solo emite una copia si la aparición anterior completa empieza dentro de la ventana de atención. El tercer brazo conserva el sistema de rangos del documento. Es un control de alcance de la copia.
+- Configuración: `xs`, 2.048 piezas, semillas 0/1/2, 1.166 grupos de la ablación y el presupuesto común de la prueba anterior a igual cómputo.
+- Salida: `equal_compute` de `outputs/r28-ventana-*/result.json`. Revisar `window/bpe`, `recency/window`, `recency/bpe` y el presupuesto final de cada semilla.
+- Estado: diagnóstico CPU completado sobre los 4.001 documentos XL. La restricción redujo el ahorro de tokens frente a BPE de 7,92 % a 5,34 %. Falta ejecutar la ablación predictiva.
+
+Desde PowerShell, con VPN:
+
+```powershell
+scp -o SetEnv=LAB_SLOT=2 "C:\Users\Gabriela\Documents\chino\entregas\r28-ablacion-ventana.zip" "emolinaabeniacar@labs004.udesa.edu.ar:/scratch/emolinaabeniacar/work/"
+```
+
+Desde SSH:
+
+```bash
+(
+  set -e
+  WORK="/scratch/$USER/work"
+  PYTHON="$WORK/venvs/igbpe/bin/python"
+  cd "$WORK"
+  printf '%s  %s\n' '5390377c274e073f7cd56f7ec4c7e5f62e8035faebb871db94bc70729f9a3853' 'r28-ablacion-ventana.zip' | sha256sum -c -
+  unzip -n -q r28-ablacion-ventana.zip
+  cd r28-ablacion-ventana
+  mkdir -p outputs
+  RUN="outputs/r28-ventana-$(date -u +%Y%m%dT%H%M%SZ)"
+  ARGS=(
+    --data "$WORK/information-guided-bpe-main-20261123/data/dolma_scale_main_v1"
+    --gpu-excluded-groups receipts/piloto-grupos-excluidos.json
+    --quick receipts/r28-development.json
+    --stage verification
+    --development receipts/r28-xs2048-development/result.json
+    --prior receipts/r28-xs2048-verification/result.json
+    --previous-cuda "$WORK/replica-cuda-r28-v2/outputs/r28-cuda-20261201T230650Z/result.json"
+    --ablation "$WORK/ablacion-cuda-r28/outputs/r28-ablacion-20261201T231425Z/result.json"
+    --out "$RUN"
+  )
+  "$PYTHON" scripts/run_r28_cuda.py "${ARGS[@]}" --plan-only
+  nohup "$PYTHON" -u scripts/run_r28_cuda.py "${ARGS[@]}" > "$RUN.log" 2>&1 < /dev/null &
+  printf 'PID: %s\nLog: %s/%s.log\n' "$!" "$PWD" "$RUN"
+)
+```
+
+## 2. BPE con una cabeza de copia
+
+Diseño listo para implementación y prueba sintética. Todavía no hay lanzador.
+
+- Mantener el flujo de entrada BPE y agregar una distribución de salida sobre acciones literales y acciones de copia. Una acción de copia emite la secuencia de piezas BPE de una palabra anterior. Usar el mismo criterio de admisión, conjunto de referencias y alcance de historial que R28 en el brazo comparado.
+- La probabilidad literal y la de copia deben sumar uno. Para puntuar un texto, sumar las probabilidades de las rutas que producen la misma secuencia BPE cuando la siguiente distribución se determina por el prefijo expandido. Una programación dinámica permite sumar rutas literales y de copia sin contarlas dos veces.
+- Antes de CUDA, comparar por enumeración un ejemplo pequeño donde una palabra se puede emitir por dos rutas. Verificar causalidad, reinicio por documento, máscara de copias inválidas y conservación del texto.
+- Ejecutar primero con `xs` y tres semillas emparejadas. Reportar BPB a igual exposición y a igual cómputo estimado, incluyendo el costo de la cabeza de copia y el historial. La prueba compara la representación con copia en la entrada y la salida de R28 con una salida BPE que también puede copiar.
+
+## 3. Codificación probabilística reversible
+
+Diseño listo para implementación. El auditor existente `auditar-r28-xl.py` ya reproduce el BPB canónico desde pesos, verifica reversibilidad del tokenizador y conserva los bytes. Falta medir el flujo de un códec probabilístico.
+
+- Usar las probabilidades de los seis checkpoints XL para construir tablas enteras deterministas y codificar la secuencia canónica con un codificador por rangos. El decodificador debe reconstruir esas tablas solo a partir de los tokens ya decodificados. Empaquetar el encuadre de documentos y fin de flujo y contabilizarlo.
+- Primero probar con un ejemplo sintético. Luego fijar por hash una muestra pequeña de la cohorte XL antes de ejecutar. Comparar bytes recuperados, bits del flujo completo por byte original y BPB canónico de los mismos documentos. Registrar sobrecosto de cuantización, encuadre, tiempo de codificación y decodificación, y memoria del historial.
+- El tamaño de ese flujo mide el costo de una codificación concreta. Si se quiere informar probabilidad marginal del texto, hace falta sumar las representaciones válidas que decodifican a esos mismos bytes. El códec canónico permite verificar el resultado de compresión sin hacer esa afirmación.
+
+## 4. Evaluación de 32K en una cohorte independiente
+
+Paquete de entrenamiento disponible: `r28-32k-runner.zip`. El preflight CUDA y la reanudación pasaron con un pico reservado de 6,65 GiB. Los tres checkpoints BPE del TP están verificados. La tanda de recencia queda en pausa hasta resolver los controles baratos y fijar la cohorte.
+
+- Fijar una muestra externa en inglés con procedencia/versionado y auditar grupos, duplicados normalizados y coincidencias parciales frente al entrenamiento y las cohortes anteriores. Guardar los bytes originales, IDs, grupos y SHA-256 antes de evaluar. La reserva principal del TP queda fuera.
+- Reutilizar las tres semillas BPE del TP y entrenar tres semillas de recencia en el mismo orden de documentos, arquitectura de 110,5M, batch 8 y una época. Guardar y reanudar cada 300 s. Comparar primero al final de época, a igual exposición. Un contraste a igual FLOPs requiere fijar por separado cómo guardar el corte si recencia termina antes del presupuesto BPE.
+- Evaluar los seis pesos sobre la cohorte externa. Reportar BPB, intervalos emparejados por grupo y semilla, tokens por byte y tiempos de codificación, reconstrucción y generación en bytes/s. Distinguir memoria GPU del modelo de memoria del historial del tokenizador.
+
+Orden de trabajo: ejecutar 1, revisar el contraste y continuar con 3 en una muestra pequeña. Implementar y validar 2 con ese diagnóstico. Decidir la tanda larga de 4 con el protocolo y la cohorte cerrados.
