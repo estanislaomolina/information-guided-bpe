@@ -1,0 +1,42 @@
+{
+  "name": "scaffold_sa_pilot_v1",
+  "_alcance": "Piloto neuronal de la extensión secundaria (#16), fijado el 21 de noviembre de 2026 antes de entrenar, después de la puerta intrínseca del notebook 38. Decisión de Sofía con delegación del equipo. SA quedó descartado por el diagnóstico del notebook 37. Desarrollo exploratorio: no usa test ni reservas ni la GPU del laboratorio.",
+  "output_root": "outputs/scaffold_pilot_v1/models",
+  "train_path": "data/dolma_scale_trial_v1/train.jsonl",
+  "dev_path": "data/dolma_scale_trial_v1/model_dev.jsonl",
+  "language": "en",
+  "pretokenization": "gpt2",
+  "tokenizer_dir": "outputs/scaffold_pilot_v1/tokenizers",
+  "tokenizer_sources": {
+    "bpe_16384": "prefijo de outputs/scaffold_sa_diag_v1/tokenizers/bpe_32768.json",
+    "information_16384": "prefijo de outputs/scaffold_sa_diag_v1/tokenizers/information_32768.json",
+    "scaffold_bpe_16384": "notebook 38, Scaffold sobre bpe_32768",
+    "scaffold_information_16384": "notebook 38, Scaffold sobre information_32768"
+  },
+  "base_train_bytes": 2097152,
+  "epochs": 1,
+  "device": "cpu",
+  "threads": 4,
+  "batch_size": 8,
+  "learning_rates": {"xs": 0.001},
+  "warmup_fraction": 0.02,
+  "weight_decay": 0.1,
+  "evaluations": 2,
+  "grids": [
+    {
+      "name": "scaffold_pilot",
+      "vocab_sizes": [16384],
+      "models": ["xs"],
+      "pair_vocab_with_model": false,
+      "data_multipliers": [16],
+      "rules": ["bpe", "information", "scaffold_bpe", "scaffold_information"],
+      "seeds": [0, 1, 2]
+    }
+  ],
+  "analysis": {
+    "split": "model_dev",
+    "comparisons": [["scaffold_bpe", "bpe"], ["scaffold_information", "information"], ["information", "bpe"], ["scaffold_information", "bpe"]],
+    "bootstrap": {"replicates": 2000, "confidence": 0.95, "seed": 20261121, "unit": "grupo"},
+    "note": "Los hiperparámetros son los de scale_dolma_gpu_v1 y del piloto multilingüe, sin ajuste. El texto de train (32 MiB) es el mismo con el que se construyeron los tokenizadores."
+  }
+}

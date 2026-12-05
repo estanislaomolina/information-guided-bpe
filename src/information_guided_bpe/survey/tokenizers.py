@@ -62,7 +62,12 @@ def save_tokenizer(path: Path, tokenizer: SurveyBPE, metadata: dict | None = Non
 
 
 def load_tokenizer(path: Path) -> SurveyBPE:
-    return SurveyBPE.from_json(json.loads(Path(path).read_text(encoding="utf-8")))
+    """Cargar un tokenizador guardado; también lee el formato de Scaffold-BPE (#16)."""
+    saved = json.loads(Path(path).read_text(encoding="utf-8"))
+    if saved.get("format") == "scaffold_tokenizer_v1":
+        from .scaffold_bpe import load  # import tardío: scaffold_bpe importa este módulo
+        return load(path)
+    return SurveyBPE.from_json(saved)
 
 
 def encode_documents(tokenizer: BPE, documents, scheme: str | None = None):
