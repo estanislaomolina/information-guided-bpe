@@ -1,18 +1,16 @@
 # Pendientes del proyecto
 
-Estado al 30 de noviembre de 2026.
+Estado al 5 de diciembre de 2026.
 
 Los notebooks describen lo que se hizo. Los pendientes que tenían sus textos, escritos en distintas etapas entre octubre y noviembre de 2026, se sacaron de los notebooks y se reúnen acá con su estado actual. El seguimiento de cada tarea sigue en las issues del repositorio, empezando por la de coordinación, [#10](https://github.com/estanislaomolina/information-guided-bpe/issues/10). Cuando cambia el estado de un pendiente, se actualiza primero su issue y después este archivo.
 
 Las referencias a notebooks usan la numeración actual: «`07_regimen_principal`, sección 04, apartado 15» es el subtítulo `### 15.` de la sección `## 04 ·` de ese notebook.
 
-## 1. Lo que sigue abierto
+## 1. Cierre y trabajo futuro
 
-| Pendiente | Issue | Estado |
-| --- | --- | --- |
-| Paper con los resultados principales | [#40](https://github.com/estanislaomolina/information-guided-bpe/issues/40) | Desarrollo y discusión en el [PR #74](https://github.com/estanislaomolina/information-guided-bpe/pull/74). Falta integrar los resultados confirmatorios de #18 (`07_regimen_principal`, sección 06). |
-| Piloto de Scaffold: revisar y fusionar el PR #69, y agregarlo como sección de `10_extensiones_vocabulario` | [#16](https://github.com/estanislaomolina/information-guided-bpe/issues/16) | El PR #69 espera revisión. |
-| Registrar en el plan del equipo el cambio de alcance de la extensión a varios idiomas | [#37](https://github.com/estanislaomolina/information-guided-bpe/issues/37), [#38](https://github.com/estanislaomolina/information-guided-bpe/issues/38) | No figura en `docs/plan-trabajo-equipo.md`. |
+La evaluación confirmatoria del TP y las corridas de R28 están completas. El manuscrito del TP incluye los resultados finales. La preparación de una versión para envío y una revisión bibliográfica exhaustiva de prioridad quedan como trabajo editorial posterior.
+
+Para R28 quedan fuera de este cierre las mediciones a igual cómputo a 32K, la generación y compresión en documentos largos, y la ablación de ventana a 100M. Los resultados y los respaldos están en el [runbook](research/r28/r28-verificacion-runbook.md) y el [inventario](docs/inventario-respaldos.md).
 
 ## 2. Posibilidades que no se hicieron
 
@@ -37,7 +35,7 @@ No bloquean nada y no tienen presupuesto asignado. Quedan como ideas, no como co
 | H4 completa y alcance de sus categorías | [#32](https://github.com/estanislaomolina/information-guided-bpe/issues/32) | Detectores reales medidos en WNUT17, FLORES-200 y 64 documentos de Dolma. El NER no llega a la precisión de 0,8 y el gold de Dolma no tiene texto en otro idioma. Antes del test, H4 confirmatoria quedó limitada a números y entidades e idioma son exploratorios (`configs/h4_scope_decision_v1.json`, `08_capacidades_y_h4`, sección 03). |
 | Comparación principal en desarrollo | [#17](https://github.com/estanislaomolina/information-guided-bpe/issues/17) | Ocho corridas auditadas. BPB, H2 y costos en #73. Números y sesiones en #77. La evaluación confirmatoria pertenece a #18. |
 | Comparación a igual cómputo en desarrollo | #17 | Seis modelos principales alcanzaron el corte y los dos controles terminaron por debajo. El contraste de desarrollo fue inconcluso. |
-| Decisión de escala de Scaffold+SA | [#39](https://github.com/estanislaomolina/information-guided-bpe/issues/39) | La extensión queda como piloto exploratorio, sin escala ni test. El código del piloto continúa en revisión en #69. |
+| Decisión de escala de Scaffold+SA | [#39](https://github.com/estanislaomolina/information-guided-bpe/issues/39) | La extensión queda como piloto exploratorio, sin escala ni test. El piloto está integrado en #69 y en `10_extensiones_vocabulario`, sección 03. |
 
 Lo que los textos daban como pendiente y se hizo después, con dónde está.
 
@@ -138,4 +136,4 @@ Lo que los textos daban como pendiente y se hizo después, con dónde está.
 | 01 | Repetir la comparación con la muestra y la señal finales | Sección 01, apartado 5 |
 | 01 | Medir el vocabulario efectivo de las reglas de fusión | Sección 02 (piezas sin uso en desarrollo) |
 | 01 | Llevar las filas de ByteSpan a T1 | `07_regimen_principal`, sección 05 |
-| 02 | Decisión del equipo sobre #16 | SA descartado en este corpus; piloto de Scaffold y Scaffold+información en el PR #69 (§1) |
+| 02 | Decisión del equipo sobre #16 | SA descartado en este corpus; piloto de Scaffold y Scaffold+información en la sección 03 |
