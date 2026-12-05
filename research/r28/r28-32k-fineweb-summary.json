@@ -1,5 +1,5 @@
 {
-  "status": "completed_reported_from_lab",
+  "status": "completed_verified_against_archived_receipt",
   "comparison": "equal_exposure",
   "training_bytes_per_seed": 7773977386,
   "vocabulary_size": 32768,
@@ -40,5 +40,97 @@
     1.58
   ],
   "full_receipt": "r28-32k-runner/outputs/r28-32k-fineweb-v1/evaluation.json",
-  "notes": "Cifras redondeadas reportadas por el laboratorio. El recibo completo queda pendiente de respaldo externo."
+  "notes": "Se reprodujo el agregado a partir de los bits por host, con la misma exposición en las tres semillas de cada método.",
+  "evaluation_sha256": "af8298a0546dd36deab83c062ce39dd78bcead2f148226ef711798c1d5201cbf",
+  "backup": {
+    "location": "https://drive.google.com/drive/folders/1JSQLIb0DiNxYFZGjCDSyI8a3SSpHXknx?usp=sharing",
+    "file": "r28-32k-fineweb-respaldo-20261205.tar",
+    "sha256": "6861fcf0f796124d36c1142486f934b07623d73612f9c645ba0f15326b1f3743"
+  },
+  "models": {
+    "bpe": [
+      {
+        "seed": 0,
+        "bpb": 1.211222434533933,
+        "train_bytes": 7773977386,
+        "train_flops": 1192734774865428500,
+        "checkpoint_sha256": "407318562575848f5bdc8804679a4e215ffab19780cc2e1d0a5e934b0c011868"
+      },
+      {
+        "seed": 1,
+        "bpb": 1.2123836581546252,
+        "train_bytes": 7773977386,
+        "train_flops": 1192734774865428500,
+        "checkpoint_sha256": "2217bbc4856458da0e57495f4704a8824eb290875234d1d8651d39a16b2b89ac"
+      },
+      {
+        "seed": 2,
+        "bpb": 1.2107814494653637,
+        "train_bytes": 7773977386,
+        "train_flops": 1192734774865428500,
+        "checkpoint_sha256": "5b10afbdf1ed778b45b753321bb4245071793477a94ed3e9d47b3c07b577ff37"
+      }
+    ],
+    "recency": [
+      {
+        "seed": 0,
+        "bpb": 1.197746272671056,
+        "train_bytes": 7773977386,
+        "train_flops": 1164457815571169300,
+        "checkpoint_sha256": "7fad74f69302c0282b20c9b1cb09c8180f51449db6aace084413379a21ae6006"
+      },
+      {
+        "seed": 1,
+        "bpb": 1.1985012319101576,
+        "train_bytes": 7773977386,
+        "train_flops": 1164457815571169300,
+        "checkpoint_sha256": "44ce539ad5c0131fd4b59cf08588cae9d5229dbfe305aa6e622163790ed1ca17"
+      },
+      {
+        "seed": 2,
+        "bpb": 1.1940408988330233,
+        "train_bytes": 7773977386,
+        "train_flops": 1164457815571169300,
+        "checkpoint_sha256": "b51a3ccd2367b137afc8b2b3d6419f13265aedd8d1e45e93c2f9c4ee46054e20"
+      }
+    ]
+  },
+  "contrast": {
+    "ratio": 0.9878661429943298,
+    "lower": 0.9848449225691319,
+    "upper": 0.9907395938618538,
+    "confidence": 0.95,
+    "replicates": 10000,
+    "scheme": "crossed",
+    "seed": 20261121,
+    "n_seeds": 3,
+    "n_units": 256,
+    "unit": "host",
+    "n_clusters": null,
+    "per_seed_ratio": [
+      0.9888739165667265,
+      0.9885494775922681,
+      0.9861737635312035
+    ],
+    "threshold": 1,
+    "supported": true,
+    "warnings": [
+      "Solo 3 semillas: el remuestreo de semillas es burdo y el IC tiende a subestimar la variabilidad entre semillas; contrastar con per_seed_ratio y seed_t_interval.",
+      "Sin etiquetas de grupos: el IC remuestrea unidades y semillas, pero no estima un nivel adicional entre autores o fuentes."
+    ],
+    "seed_t": {
+      "mean": 0.987865719230066,
+      "lower": 0.9842032361490924,
+      "upper": 0.9915282023110397,
+      "seeds": 3,
+      "wins": 3
+    },
+    "conservative": {
+      "lower": 0.9842032361490924,
+      "upper": 0.9915282023110397,
+      "supported": true
+    },
+    "decision_interval": "conservative",
+    "decision_supported": true
+  }
 }
