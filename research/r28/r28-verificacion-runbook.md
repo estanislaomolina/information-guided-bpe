@@ -72,4 +72,10 @@ Paquete de entrenamiento disponible: `r28-32k-runner.zip`. El preflight CUDA y l
 - Reutilizar las tres semillas BPE del TP y entrenar tres semillas de recencia en el mismo orden de documentos, arquitectura de 110,5M, batch 8 y una época. Guardar y reanudar cada 300 s. Comparar primero al final de época, a igual exposición. Un contraste a igual FLOPs requiere fijar por separado cómo guardar el corte si recencia termina antes del presupuesto BPE.
 - Evaluar los seis pesos sobre la cohorte externa. Reportar BPB, intervalos emparejados por grupo y semilla, tokens por byte y tiempos de codificación, reconstrucción y generación en bytes/s. Distinguir memoria GPU del modelo de memoria del historial del tokenizador.
 
-Orden de trabajo: ejecutar 1, revisar el contraste y continuar con 3 en una muestra pequeña. Implementar y validar 2 con ese diagnóstico. Decidir la tanda larga de 4 con el protocolo y la cohorte cerrados.
+## Síntesis para el manuscrito
+
+R28 reserva IDs de vocabulario para referencias de copia por recencia. A 2K y 101M parámetros redujo el BPB canónico 21,891 % a igual cómputo estimado. La reevaluación reprodujo el BPB de los seis checkpoints y el códec usó 18,069 % menos bits con encabezados en 16 documentos cortos. En el piloto con historial equiparado, la cabeza de copia logró menor BPB y R28 tardó menos en entrenar con las implementaciones probadas.
+
+En el régimen del TP, R28 redujo el BPB 1,213 % a igual exposición en 256 hosts externos de FineWeb. Ganó en las tres semillas y usó 2,37 % menos FLOPs estimados de entrenamiento. Las pruebas de 2K y 32K también cambian el régimen de entrenamiento y la cohorte. Quedan como trabajo futuro el corte a igual cómputo a 32K, la generación y compresión en documentos largos, y la revisión exhaustiva de prioridad.
+
+[Respaldos y SHA-256](https://github.com/estanislaomolina/information-guided-bpe/pull/84#issuecomment-7443207272).
