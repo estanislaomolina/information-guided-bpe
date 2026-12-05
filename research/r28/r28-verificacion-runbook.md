@@ -4,17 +4,17 @@ El resultado de partida es una reducción de 21,891 % en BPB de la secuencia can
 
 ## 1. Limitar las copias a la ventana
 
-Paquete listo para lanzar en el laboratorio: `r28-ablacion-ventana.zip`.
+Paquete listo para lanzar en el laboratorio: `r28-ablacion-ventana-v2.zip`.
 
 - Brazos: BPE, recencia de documento y recencia que solo emite una copia si la aparición anterior completa empieza dentro de la ventana de atención. El tercer brazo conserva el sistema de rangos del documento. Es un control de alcance de la copia.
 - Configuración: `xs`, 2.048 piezas, semillas 0/1/2, 1.166 grupos de la ablación y el presupuesto común de la prueba anterior a igual cómputo.
 - Salida: `equal_compute` de `outputs/r28-ventana-*/result.json`. Revisar `window/bpe`, `recency/window`, `recency/bpe` y el presupuesto final de cada semilla.
-- Estado: diagnóstico CPU completado sobre los 4.001 documentos XL. La restricción redujo el ahorro de tokens frente a BPE de 7,92 % a 5,34 %. Falta ejecutar la ablación predictiva.
+- Estado: diagnóstico CPU completado sobre los 4.001 documentos XL. La restricción redujo el ahorro de tokens frente a BPE de 7,92 % a 5,34 %. En CUDA, R28 de documento redujo el BPB 8,244 % frente a BPE y R28 restringido lo redujo 3,010 %. R28 de documento redujo el BPB 5,397 % frente a R28 restringido.
 
 Desde PowerShell, con VPN:
 
 ```powershell
-scp -o SetEnv=LAB_SLOT=2 "C:\Users\Gabriela\Documents\chino\entregas\r28-ablacion-ventana.zip" "emolinaabeniacar@labs004.udesa.edu.ar:/scratch/emolinaabeniacar/work/"
+scp -o SetEnv=LAB_SLOT=2 "C:\Users\Gabriela\Documents\chino\entregas\r28-ablacion-ventana-v2.zip" "emolinaabeniacar@labs004.udesa.edu.ar:/scratch/emolinaabeniacar/work/"
 ```
 
 Desde SSH:
@@ -25,8 +25,8 @@ Desde SSH:
   WORK="/scratch/$USER/work"
   PYTHON="$WORK/venvs/igbpe/bin/python"
   cd "$WORK"
-  printf '%s  %s\n' '5390377c274e073f7cd56f7ec4c7e5f62e8035faebb871db94bc70729f9a3853' 'r28-ablacion-ventana.zip' | sha256sum -c -
-  unzip -n -q r28-ablacion-ventana.zip
+  printf '%s  %s\n' '0fb39c5b1eeea9f491550c2fcbd072bfc859a1081d15a8ccc0fe85dd4de4de7f' 'r28-ablacion-ventana-v2.zip' | sha256sum -c -
+  unzip -n -q r28-ablacion-ventana-v2.zip
   cd r28-ablacion-ventana
   mkdir -p outputs
   RUN="outputs/r28-ventana-$(date -u +%Y%m%dT%H%M%SZ)"
@@ -49,7 +49,7 @@ Desde SSH:
 
 ## 2. BPE con una cabeza de copia
 
-Diseño listo para implementación y prueba sintética. Todavía no hay lanzador.
+Implementado y probado en los tres pilotos CUDA. Con 99 grupos, historial equiparado e igual cómputo estimado, la cabeza de copia redujo el BPB 3,765 % frente a BPE y R28 lo redujo 2,455 %. R28 tardó 0,44 s por semilla frente a 2,02 s de la cabeza en esta implementación.
 
 - Mantener el flujo de entrada BPE y agregar una distribución de salida sobre acciones literales y acciones de copia. Una acción de copia emite la secuencia de piezas BPE de una palabra anterior. Usar el mismo criterio de admisión, conjunto de referencias y alcance de historial que R28 en el brazo comparado.
 - La probabilidad literal y la de copia deben sumar uno. Para puntuar un texto, sumar las probabilidades de las rutas que producen la misma secuencia BPE cuando la siguiente distribución se determina por el prefijo expandido. Una programación dinámica permite sumar rutas literales y de copia sin contarlas dos veces.
@@ -58,7 +58,7 @@ Diseño listo para implementación y prueba sintética. Todavía no hay lanzador
 
 ## 3. Codificación probabilística reversible
 
-Diseño listo para implementación. El auditor existente `auditar-r28-xl.py` ya reproduce el BPB canónico desde pesos, verifica reversibilidad del tokenizador y conserva los bytes. Falta medir el flujo de un códec probabilístico.
+El auditor `auditar-r28-xl.py` reprodujo los seis BPB canónicos. El códec `verificar-codec-r28-v2.py` recuperó byte por byte 16 documentos cortos con los seis pesos. R28 redujo 18,069 % los bits del flujo enmarcado en esa muestra.
 
 - Usar las probabilidades de los seis checkpoints XL para construir tablas enteras deterministas y codificar la secuencia canónica con un codificador por rangos. El decodificador debe reconstruir esas tablas solo a partir de los tokens ya decodificados. Empaquetar el encuadre de documentos y fin de flujo y contabilizarlo.
 - Primero probar con un ejemplo sintético. Luego fijar por hash una muestra pequeña de la cohorte XL antes de ejecutar. Comparar bytes recuperados, bits del flujo completo por byte original y BPB canónico de los mismos documentos. Registrar sobrecosto de cuantización, encuadre, tiempo de codificación y decodificación, y memoria del historial.
@@ -66,7 +66,7 @@ Diseño listo para implementación. El auditor existente `auditar-r28-xl.py` ya 
 
 ## 4. Evaluación de 32K en una cohorte independiente
 
-Paquete de entrenamiento disponible: `r28-32k-runner.zip`. El preflight CUDA y la reanudación pasaron con un pico reservado de 6,65 GiB. Los tres checkpoints BPE del TP están verificados. La tanda de recencia queda en pausa hasta resolver los controles baratos y fijar la cohorte.
+Paquete de entrenamiento disponible: `r28-32k-runner.zip`. El preflight CUDA y la reanudación pasaron con un pico reservado de 6,65 GiB. Los tres checkpoints BPE del TP están verificados. La tanda de recencia terminó y sus tres semillas mejoraron frente a BPE en FineWeb. El [recibo resumido](r28-32k-fineweb-summary.json) registra una reducción de BPB de 1,213 % a igual exposición, con IC 95 % conservador de 0,847 % a 1,580 %.
 
 - Fijar una muestra externa en inglés con procedencia/versionado y auditar grupos, duplicados normalizados y coincidencias parciales frente al entrenamiento y las cohortes anteriores. Guardar los bytes originales, IDs, grupos y SHA-256 antes de evaluar. La reserva principal del TP queda fuera.
 - Reutilizar las tres semillas BPE del TP y entrenar tres semillas de recencia en el mismo orden de documentos, arquitectura de 110,5M, batch 8 y una época. Guardar y reanudar cada 300 s. Comparar primero al final de época, a igual exposición. Un contraste a igual FLOPs requiere fijar por separado cómo guardar el corte si recencia termina antes del presupuesto BPE.
