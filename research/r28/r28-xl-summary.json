@@ -32,7 +32,7 @@
         0.77853374647391,
         0.7778763868521349
       ],
-      "threshold": 1.0,
+      "threshold": 1,
       "supported": true,
       "warnings": [
         "Solo 3 semillas: el remuestreo de semillas es burdo y el IC tiende a subestimar la variabilidad entre semillas; contrastar con per_seed_ratio y seed_t_interval."
@@ -172,5 +172,10 @@
         "tokenizer_sha256": "32360f267e742d0b9cc54aff6f4cc015c511ed7871ed4b0d3f562562090d83a1"
       }
     ]
+  },
+  "backup": {
+    "location": "https://drive.google.com/drive/folders/1JSQLIb0DiNxYFZGjCDSyI8a3SSpHXknx?usp=sharing",
+    "file": "r28-2k-101m-respaldo-20261205.tar",
+    "sha256": "dd1937434e5c4b432e65c1eb749c5232493c20b54f4709e0eb77ca76fb42389d"
   }
 }
