@@ -110,6 +110,12 @@ En BLiMP, información obtuvo 76,33 % de exactitud y BPE 76,67 %. La diferencia 
 
 El diagnóstico de uso residual justificó pilotear Scaffold y descartar SA en este corpus. El piloto comparó BPE, información, Scaffold y Scaffold+información con 12 modelos pequeños en desarrollo. Scaffold redujo las piezas sin uso y mejoró la compresión en aproximadamente 0,35 % frente a BPE. Las diferencias puntuales de BPB quedaron por debajo de 0,1 % y los intervalos conservadores incluyeron 1. La extensión quedó como evidencia exploratoria y se excluyó de la evaluación confirmatoria. [Diagnóstico](https://github.com/estanislaomolina/information-guided-bpe/pull/68) · [Piloto](https://github.com/estanislaomolina/information-guided-bpe/pull/69) · [Decisión](https://github.com/estanislaomolina/information-guided-bpe/issues/39)
 
+### 6.1. Continuación exploratoria con copia por recencia
+
+R28 reserva 128 IDs para referencias al prefijo del documento. En 2K y 101M, redujo 21,891 % el BPB canónico a igual cómputo estimado frente a BPE. El códec aritmético reconstruyó los bytes de 16 documentos y redujo 18,069 % los bits con encabezado. La ablación en `xs` encontró una ventaja menor al limitar la copia a la ventana. Con historial equiparado, la cabeza de copia obtuvo el menor BPB y R28 tardó menos en entrenar en ese piloto.
+
+En 32K, R28 redujo 1,213 % el BPB a igual exposición sobre 256 hosts externos de FineWeb, con IC 95 % conservador de 0,847 % a 1,580 %. Las tres semillas emparejadas favorecieron a R28. El contraste entre escalas también cambia el entrenamiento y la cohorte. La prueba de 32K forma parte de una extensión separada de la comparación confirmatoria información/BPE. [Protocolo, controles y fuentes](../research/r28/r28-verificacion-runbook.md)
+
 ## 7. Discusión y límites
 
 

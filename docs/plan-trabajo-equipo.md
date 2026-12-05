@@ -1,10 +1,12 @@
 # Plan de trabajo del equipo
 
-## Continuidad del proyecto y próxima etapa experimental
+## Cierre y plan histórico
 
-**Versión:** 12 de noviembre de 2026. **Estado:** plan operativo propuesto; preparación y experimentos nuevos pendientes. Responsables nominales, fechas y presupuesto aún por acordar.
+**Cierre del 5 de diciembre de 2026.** Completamos la comparación principal y la evaluación independiente. El manuscrito y las figuras están en [el borrador integrado](borrador-paper.md). El piloto Scaffold quedó como desarrollo y el trabajo multilingüe se acotó a una extensión exploratoria de ocho idiomas, con protocolo y resultados en [#37](https://github.com/estanislaomolina/information-guided-bpe/issues/37) y [#38](https://github.com/estanislaomolina/information-guided-bpe/issues/38). La continuación R28 está documentada por separado en [su runbook](../research/r28/r28-verificacion-runbook.md). Los insumos pesados figuran en el [inventario](inventario-respaldos.md).
 
-Este es el plan operativo vigente para compartir. La justificación técnica y el registro bibliográfico se mantienen en las [aclaraciones del equipo](../ACLARACIONES_ALUMNOS.md) y el [notebook de medición y diagnóstico](../notebooks/03_medicion_y_diagnostico.ipynb). La [propuesta vigente](propuesta/Survey_NLP_formato_ACL.pdf) conserva su papel de referencia. Los resultados existentes y las tareas futuras se distinguen en todo el documento.
+Las secciones siguientes conservan el plan operativo del 12 de noviembre de 2026 como registro de las decisiones previas a las corridas.
+
+Este fue el plan operativo previo a las corridas. La justificación técnica y el registro bibliográfico se mantienen en las [aclaraciones del equipo](../ACLARACIONES_ALUMNOS.md) y el [notebook de medición y diagnóstico](../notebooks/03_medicion_y_diagnostico.ipynb). La [propuesta vigente](propuesta/Survey_NLP_formato_ACL.pdf) conserva su papel de referencia. Los resultados existentes y las tareas futuras se distinguen en todo el documento.
 
 **Seguimiento compartido:** [coordinación #10](https://github.com/estanislaomolina/information-guided-bpe/issues/10), con tareas #11–#18 y sus dependencias. Cada agente debe seguir `AGENTS.md`: leer propuesta/plan/issue según el alcance, registrar lo que toma y dejar cambios, verificaciones, límites y siguiente paso. Las issues mantienen el estado; este documento mantiene el orden científico. Usar la plantilla de tarea del repositorio sin duplicar el seguimiento.
 
