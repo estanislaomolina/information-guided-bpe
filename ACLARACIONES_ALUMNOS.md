@@ -1,5 +1,9 @@
 # Aclaraciones para el equipo
 
+## Cierre experimental
+
+La evaluación independiente del TP se completó en #76. El piloto Scaffold y las rondas exploratorias iniciales quedaron integrados en #69 y #80. La continuación R28, sus resultados a 2K y 32K y su auditoría están en el [runbook](research/r28/r28-verificacion-runbook.md). Los comandos y estados que siguen corresponden a sus fechas de registro. El estado actual y los respaldos se consultan en [PENDIENTES.md](PENDIENTES.md) y el [inventario](docs/inventario-respaldos.md).
+
 ## Piloto separado de combinaciones en CPU
 
 Ronda 1 en `research/piloto-tokenizacion-cpu`. Probamos si la cohesión predictiva en subwords complementa reservar 96 de 768 piezas para fusiones tardías de pretokens completos. La hipótesis y las cuatro ablaciones figuran en el notebook 11.
