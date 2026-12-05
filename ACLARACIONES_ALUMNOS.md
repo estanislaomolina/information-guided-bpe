@@ -2,7 +2,7 @@
 
 ## Cierre experimental
 
-La evaluación independiente del TP se completó en #76. El piloto Scaffold y las rondas exploratorias iniciales quedaron integrados en #69 y #80. La continuación R28, sus resultados a 2K y 32K y su auditoría están en el [runbook](research/r28/r28-verificacion-runbook.md). Los comandos y estados que siguen corresponden a sus fechas de registro. El estado actual y los respaldos se consultan en [PENDIENTES.md](PENDIENTES.md) y el [inventario](docs/inventario-respaldos.md).
+La evaluación independiente del TP se completó en #76. El piloto Scaffold y las rondas exploratorias iniciales quedaron integrados en #69 y #80. La continuación RC-BPE, identificada como `R28` en los recibos históricos, sus resultados a 2K y 32K y su auditoría están en el [runbook](research/rc_bpe/r28-verificacion-runbook.md). Los comandos y estados que siguen corresponden a sus fechas de registro. El estado actual y los respaldos se consultan en [PENDIENTES.md](PENDIENTES.md) y el [inventario](docs/inventario-respaldos.md).
 
 ## Piloto separado de combinaciones en CPU
 

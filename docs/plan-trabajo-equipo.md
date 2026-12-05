@@ -2,7 +2,7 @@
 
 ## Cierre y plan histórico
 
-**Cierre del 5 de diciembre de 2026.** Completamos la comparación principal y la evaluación independiente. El manuscrito y las figuras están en [el borrador integrado](borrador-paper.md). El piloto Scaffold quedó como desarrollo y el trabajo multilingüe se acotó a una extensión exploratoria de ocho idiomas, con protocolo y resultados en [#37](https://github.com/estanislaomolina/information-guided-bpe/issues/37) y [#38](https://github.com/estanislaomolina/information-guided-bpe/issues/38). La continuación R28 está documentada por separado en [su runbook](../research/r28/r28-verificacion-runbook.md). Los insumos pesados figuran en el [inventario](inventario-respaldos.md).
+**Cierre del 5 de diciembre de 2026.** Completamos la comparación principal y la evaluación independiente. El manuscrito y las figuras están en [el borrador integrado](borrador-paper.md). El piloto Scaffold quedó como desarrollo y el trabajo multilingüe se acotó a una extensión exploratoria de ocho idiomas, con protocolo y resultados en [#37](https://github.com/estanislaomolina/information-guided-bpe/issues/37) y [#38](https://github.com/estanislaomolina/information-guided-bpe/issues/38). La continuación RC-BPE está documentada por separado en [su runbook](../research/rc_bpe/r28-verificacion-runbook.md). Los insumos pesados figuran en el [inventario](inventario-respaldos.md).
 
 Las secciones siguientes conservan el plan operativo del 12 de noviembre de 2026 como registro de las decisiones previas a las corridas.
 
