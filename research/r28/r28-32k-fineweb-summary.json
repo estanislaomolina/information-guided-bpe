@@ -1,0 +1,44 @@
+{
+  "status": "completed_reported_from_lab",
+  "comparison": "equal_exposure",
+  "training_bytes_per_seed": 7773977386,
+  "vocabulary_size": 32768,
+  "model_parameters": 110532864,
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "cohort": {
+    "dataset": "HuggingFaceFW/fineweb",
+    "snapshot": "CC-MAIN-2024-51",
+    "revision": "790f515981d3f77a46ee6ca98ea7cf01bec61b4d",
+    "documents": 256,
+    "hosts": 256,
+    "bytes": 872190,
+    "sha256": "989c7160581e1dddee95bc1306c01d2612479c1d06a7bce0a049b602c253d292",
+    "tokens": {
+      "bpe": 185827,
+      "recency": 181143
+    }
+  },
+  "bpb_rounded": {
+    "bpe": [
+      1.211222,
+      1.212384,
+      1.210781
+    ],
+    "recency": [
+      1.197746,
+      1.198501,
+      1.194041
+    ]
+  },
+  "relative_bpb_reduction_pct": 1.213,
+  "conservative_ic95_pct": [
+    0.847,
+    1.58
+  ],
+  "full_receipt": "r28-32k-runner/outputs/r28-32k-fineweb-v1/evaluation.json",
+  "notes": "Cifras redondeadas reportadas por el laboratorio. El recibo completo queda pendiente de respaldo externo."
+}
