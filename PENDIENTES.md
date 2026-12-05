@@ -8,9 +8,9 @@ Las referencias a notebooks usan la numeración actual: «`07_regimen_principal`
 
 ## 1. Cierre y trabajo futuro
 
-La evaluación confirmatoria del TP y las corridas de R28 están completas. El manuscrito del TP incluye los resultados finales. La preparación de una versión para envío y una revisión bibliográfica exhaustiva de prioridad quedan como trabajo editorial posterior.
+La evaluación confirmatoria del TP y las corridas de RC-BPE están completas. El manuscrito del TP incluye los resultados finales. La preparación de una versión para envío y una revisión bibliográfica exhaustiva de prioridad quedan como trabajo editorial posterior.
 
-Para R28 quedan fuera de este cierre las mediciones a igual cómputo a 32K, la generación y compresión en documentos largos, y la ablación de ventana a 100M. Los resultados y los respaldos están en el [runbook](research/r28/r28-verificacion-runbook.md) y el [inventario](docs/inventario-respaldos.md).
+Para RC-BPE quedan fuera de este cierre las mediciones a igual cómputo a 32K, la generación y compresión en documentos largos, y la ablación de ventana a 100M. Los resultados y los respaldos están en el [runbook](research/rc_bpe/r28-verificacion-runbook.md) y el [inventario](docs/inventario-respaldos.md).
 
 ## 2. Posibilidades que no se hicieron
 

@@ -2,7 +2,7 @@
 
 Proyecto de investigación sobre cómo la selección de fusiones de BPE afecta la calidad predictiva y la eficiencia de modelos de lenguaje. La referencia vigente es el [survey en formato ACL](docs/propuesta/Survey_NLP_formato_ACL.pdf).
 
-El TP completó ocho corridas de unos 110M parámetros en Dolma y una evaluación independiente. El contraste confirmatorio de BPB entre información y BPE fue inconcluso. También se completaron ByteSpan, BLiMP y la reversión de cadenas. La continuación exploratoria R28 obtuvo una reducción de 1,213 % de BPB a 32K y a igual exposición en FineWeb.
+El TP completó ocho corridas de unos 110M parámetros en Dolma y una evaluación independiente. El contraste confirmatorio de BPB entre información y BPE fue inconcluso. También se completaron ByteSpan, BLiMP y la reversión de cadenas. La continuación exploratoria RC-BPE (*Recency-Copy BPE*) obtuvo una reducción de 1,213 % de BPB a 32K y a igual exposición en FineWeb.
 
 El [plan de trabajo del equipo](docs/plan-trabajo-equipo.md) conserva el diseño y registra el cierre. El detalle técnico y las decisiones del equipo están en [ACLARACIONES_ALUMNOS.md](ACLARACIONES_ALUMNOS.md).
 
@@ -16,7 +16,7 @@ El seguimiento está en la [issue de coordinación #10](https://github.com/estan
 
 Los notebooks contienen las explicaciones, las decisiones operativas, las comprobaciones esenciales y el análisis. Los algoritmos reutilizables están en `src/information_guided_bpe/`.
 
-Los notebooks 01–10 reúnen el trabajo del TP por etapas y conservan las salidas y observaciones de los notebooks anteriores. Los notebooks 11 y 12 documentan el piloto exploratorio y la continuación R28. Cuando un documento, una issue, un commit o el texto de una sección cita «notebook 18», usa la numeración anterior: la tabla de correspondencia de abajo indica en qué notebook y sección está ahora. Las versiones anteriores están en la etiqueta `notebooks-originales-2026-11-29`.
+Los notebooks 01–10 reúnen el trabajo del TP por etapas y conservan las salidas y observaciones de los notebooks anteriores. Los notebooks 11 y 12 documentan el piloto exploratorio y la continuación RC-BPE. Cuando un documento, una issue, un commit o el texto de una sección cita «notebook 18», usa la numeración anterior: la tabla de correspondencia de abajo indica en qué notebook y sección está ahora. Las versiones anteriores están en la etiqueta `notebooks-originales-2026-11-29`.
 
 | Notebook | Qué contiene | Secciones |
 | --- | --- | --- |
@@ -30,8 +30,8 @@ Los notebooks 01–10 reúnen el trabajo del TP por etapas y conservan las salid
 | [08 · Capacidades y H4](notebooks/08_capacidades_y_h4.ipynb) | BLiMP, reversión de cadenas, detectores de H4, H2 y cohorte de evaluación final | 01–03 |
 | [09 · Varios idiomas](notebooks/09_extension_multilingue.ipynb) | Extensión secundaria en ocho idiomas | 01–02 |
 | [10 · Otras construcciones de vocabulario](notebooks/10_extensiones_vocabulario.ipynb) | ByteSpan, diagnóstico de Scaffold y SA, y piloto de Scaffold | 01–03 |
-| [11 · Investigación exploratoria](notebooks/11_piloto_combinaciones_cpu.ipynb) | Rondas 1–21 y decisión tras la réplica GPU | 01–07 |
-| [12 · R28: tokenización con copia](notebooks/12_r28_tokenizacion_dinamica.ipynb) | Mecanismo, resultados a 2K y 32K y controles | 01–03 |
+| [11 · Investigación exploratoria](notebooks/11_exploracion_de_metodos.ipynb) | Cohesión, dispersión, segmentación, cobertura y réplica GPU | 01–07 |
+| [12 · RC-BPE: copia por recencia](notebooks/12_tokenizacion_dinamica.ipynb) | Mecanismo, resultados a 2K y 32K y controles | 01–03 |
 
 Lo que falta hacer, y lo que ya se resolvió de cada pendiente anterior, está en [PENDIENTES.md](PENDIENTES.md). Los comandos de reconstrucción, rutas locales, máquinas y demás notas internas del equipo que no van en la entrega están en [ACLARACIONES_ALUMNOS.md](ACLARACIONES_ALUMNOS.md).
 

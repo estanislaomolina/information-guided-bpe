@@ -112,9 +112,9 @@ El diagnóstico de uso residual justificó pilotear Scaffold y descartar SA en e
 
 ### 6.1. Continuación exploratoria con copia por recencia
 
-R28 reserva 128 IDs para referencias al prefijo del documento. En 2K y 101M, redujo 21,891 % el BPB canónico a igual cómputo estimado frente a BPE. El códec aritmético reconstruyó los bytes de 16 documentos y redujo 18,069 % los bits con encabezado. La ablación en `xs` encontró una ventaja menor al limitar la copia a la ventana. Con historial equiparado, la cabeza de copia obtuvo el menor BPB y R28 tardó menos en entrenar en ese piloto.
+RC-BPE reserva 128 IDs para referencias al prefijo del documento. En 2K y 101M, redujo 21,891 % el BPB canónico a igual cómputo estimado frente a BPE. El códec aritmético reconstruyó los bytes de 16 documentos y redujo 18,069 % los bits con encabezado. La ablación en `xs` encontró una ventaja menor al limitar la copia a la ventana. Con historial equiparado, la cabeza de copia obtuvo el menor BPB y RC-BPE tardó menos en entrenar en ese piloto.
 
-En 32K, R28 redujo 1,213 % el BPB a igual exposición sobre 256 hosts externos de FineWeb, con IC 95 % conservador de 0,847 % a 1,580 %. Las tres semillas emparejadas favorecieron a R28. El contraste entre escalas también cambia el entrenamiento y la cohorte. La prueba de 32K forma parte de una extensión separada de la comparación confirmatoria información/BPE. [Protocolo, controles y fuentes](../research/r28/r28-verificacion-runbook.md)
+En 32K, RC-BPE redujo 1,213 % el BPB a igual exposición sobre 256 hosts externos de FineWeb, con IC 95 % conservador de 0,847 % a 1,580 %. Las tres semillas emparejadas favorecieron a RC-BPE. El contraste entre escalas también cambia el entrenamiento y la cohorte. La prueba de 32K forma parte de una extensión separada de la comparación confirmatoria información/BPE. [Protocolo, controles y fuentes](../research/rc_bpe/r28-verificacion-runbook.md)
 
 ## 7. Discusión y límites
 
