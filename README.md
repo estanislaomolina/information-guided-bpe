@@ -2,13 +2,13 @@
 
 Proyecto de investigación sobre cómo la selección de fusiones de BPE afecta la calidad predictiva y la eficiencia de modelos de lenguaje. La referencia vigente es el [survey en formato ACL](docs/propuesta/Survey_NLP_formato_ACL.pdf).
 
-La etapa actual usa modelos chicos, inglés/español y dos dominios: libros y noticias. Los resultados documentados son mixtos y exploratorios; todavía no constituyen la evaluación confirmatoria del survey. Se completó también un piloto Dolma v1.7 en inglés con 42 modelos pequeños en GPU. Modelos de unos 100M de parámetros, ByteSpan, BLiMP, reversión de cadenas y evaluación confirmatoria siguen pendientes.
+El TP completó ocho corridas de unos 110M parámetros en Dolma y una evaluación independiente. El contraste confirmatorio de BPB entre información y BPE fue inconcluso. También se completaron ByteSpan, BLiMP y la reversión de cadenas. La continuación exploratoria R28 obtuvo una reducción de 1,213 % de BPB a 32K y a igual exposición en FineWeb.
 
-El [plan de trabajo del equipo](docs/plan-trabajo-equipo.md) organiza una continuación única de los notebooks originales 01–20: cerrar medición y preparar datos/cómputo para BPE/información a mayor escala, con Scaffold-BPE + SA-BPE como extensión secundaria acotada. Define entregables, responsables por asignar y decisiones antes de entrenar o abrir test. El detalle técnico, los antecedentes y los límites de la propuesta están en el plan integrado de [ACLARACIONES_ALUMNOS.md](ACLARACIONES_ALUMNOS.md).
+El [plan de trabajo del equipo](docs/plan-trabajo-equipo.md) conserva el diseño y registra el cierre. El detalle técnico y las decisiones del equipo están en [ACLARACIONES_ALUMNOS.md](ACLARACIONES_ALUMNOS.md).
 
-La [propuesta de protocolo de la comparación principal](docs/protocolo-escala-principal.md) (#15) concreta matriz, inferencia, igual cómputo y capacidades, e identifica las decisiones que faltan; el [borrador del paper](docs/borrador-paper.md) (#40) integra método, evidencia existente y límites, con los resultados pendientes marcados.
+El [protocolo de escala](docs/protocolo-escala-principal.md) describe el diseño principal. El [manuscrito](docs/borrador-paper.md) integra sus resultados y presenta las extensiones en secciones separadas. Los artefactos pesados están en el [inventario de respaldos](docs/inventario-respaldos.md).
 
-La [versión PDF del plan](docs/plan-trabajo-equipo.pdf) está disponible para descargar y compartir; regenerarla desde la versión editable cuando cambie su contenido.
+El [PDF del plan original](docs/plan-trabajo-equipo.pdf) conserva la planificación histórica.
 
 El seguimiento está en la [issue de coordinación #10](https://github.com/estanislaomolina/information-guided-bpe/issues/10). `AGENTS.md`, importado por `CLAUDE.md`, establece qué leer y cómo actualizar las issues con evidencia y próximos pasos; la plantilla del repositorio estructura las tareas nuevas.
 
@@ -16,7 +16,7 @@ El seguimiento está en la [issue de coordinación #10](https://github.com/estan
 
 Los notebooks contienen las explicaciones, las decisiones operativas, las comprobaciones esenciales y el análisis. Los algoritmos reutilizables están en `src/information_guided_bpe/`.
 
-Desde el 29 de noviembre de 2026 hay diez notebooks, uno por etapa del trabajo. Cada uno reúne, sin reejecutarlos, varios notebooks anteriores como secciones, numeradas de nuevo dentro del notebook (01, 02, 03…), con sus salidas y observaciones. Cuando un documento, una issue, un commit o el texto de una sección cita «notebook 18», usa la numeración anterior: la tabla de correspondencia de abajo indica en qué notebook y sección está ahora. Las versiones anteriores están en la etiqueta `notebooks-originales-2026-11-29`.
+Los notebooks 01–10 reúnen el trabajo del TP por etapas y conservan las salidas y observaciones de los notebooks anteriores. Los notebooks 11 y 12 documentan el piloto exploratorio y la continuación R28. Cuando un documento, una issue, un commit o el texto de una sección cita «notebook 18», usa la numeración anterior: la tabla de correspondencia de abajo indica en qué notebook y sección está ahora. Las versiones anteriores están en la etiqueta `notebooks-originales-2026-11-29`.
 
 | Notebook | Qué contiene | Secciones |
 | --- | --- | --- |
@@ -26,14 +26,16 @@ Desde el 29 de noviembre de 2026 hay diez notebooks, uno por etapa del trabajo. 
 | [04 · Tokenizadores a escala](notebooks/04_tokenizadores_a_escala.ipynb) | Motor incremental hasta 16K/32K, pretokenización `gpt2` y controles de dispersión y cohesión | 01–03 |
 | [05 · Piloto Dolma](notebooks/05_piloto_dolma.ipynb) | 42 modelos chicos: escala, dónde cambia la pérdida (H4 parcial), contexto comparable y embeddings de las piezas exclusivas | 01–04 |
 | [06 · Datos Dolma](notebooks/06_datos_dolma.ipynb) | Preparación reproducible de Dolma y corpus del régimen principal | 01–02 |
-| [07 · Régimen principal](notebooks/07_regimen_principal.ipynb) | Runner, igual cómputo, tokenizadores finales, protocolo congelado de los ocho modelos y tablas T1–T5 | 01–05 |
-| [08 · Capacidades y H4](notebooks/08_capacidades_y_h4.ipynb) | BLiMP, reversión de cadenas, detectores de H4, H2 y cohorte de evaluación final | 01–02 |
+| [07 · Régimen principal](notebooks/07_regimen_principal.ipynb) | Runner, igual cómputo, tokenizadores finales, ocho modelos, evaluación independiente y tablas T1–T5 | 01–06 |
+| [08 · Capacidades y H4](notebooks/08_capacidades_y_h4.ipynb) | BLiMP, reversión de cadenas, detectores de H4, H2 y cohorte de evaluación final | 01–03 |
 | [09 · Varios idiomas](notebooks/09_extension_multilingue.ipynb) | Extensión secundaria en ocho idiomas | 01–02 |
-| [10 · Otras construcciones de vocabulario](notebooks/10_extensiones_vocabulario.ipynb) | ByteSpan como comparador y la extensión Scaffold+SA | 01–02 |
+| [10 · Otras construcciones de vocabulario](notebooks/10_extensiones_vocabulario.ipynb) | ByteSpan, diagnóstico de Scaffold y SA, y piloto de Scaffold | 01–03 |
+| [11 · Investigación exploratoria](notebooks/11_piloto_combinaciones_cpu.ipynb) | Rondas 1–21 y decisión tras la réplica GPU | 01–07 |
+| [12 · R28: tokenización con copia](notebooks/12_r28_tokenizacion_dinamica.ipynb) | Mecanismo, resultados a 2K y 32K y controles | 01–03 |
 
 Lo que falta hacer, y lo que ya se resolvió de cada pendiente anterior, está en [PENDIENTES.md](PENDIENTES.md). Los comandos de reconstrucción, rutas locales, máquinas y demás notas internas del equipo que no van en la entrega están en [ACLARACIONES_ALUMNOS.md](ACLARACIONES_ALUMNOS.md).
 
-Los notebooks siguen el orden en que se hizo la investigación, así que se leen del 01 al 10: cada uno usa solo resultados de los anteriores.
+Los notebooks siguen el orden en que se hizo la investigación, así que se leen del 01 al 12: cada uno usa solo resultados de los anteriores.
 
 **Correspondencia de los números anteriores.** El 42 se llamaba 26 hasta el 28/11/2026.
 
@@ -125,11 +127,11 @@ El piloto Dolma se prepara con `python scripts/prepare_dolma_pilot.py --config c
 
 Para reproducir el entorno neuronal usado en S004: Python 3.12.3, `torch==2.5.1` (la instalación de PyPI resolvió CUDA 12.4) y `numpy==1.26.4`. El runner `python scripts/run_udesa_scale.py --grid smoke --limit 2 --max-seconds 1800` comprueba CUDA y ocupación, limita celdas y evita comenzar otra sin margen temporal estimado; el límite de tiempo es blando, no interrumpe una celda ya iniciada. Las grillas `vocab_sweep` (28 celdas adicionales) y `data_x2_x4` (12) completaron 42 corridas. No lanzar `diagonal` como experimento principal con este corpus. El empaquetador `scripts/package_gpu_pilot.py` permite transferir una instantánea con hashes; después de modificar archivos, la verificación de esa instantánea deja de describirlos.
 
-La sección 01 de `05_piloto_dolma` audita firmas, hashes de entradas/código/checkpoints, cobertura de bytes y métricas por token antes de analizar. Guarda intervalos y recibos en `outputs/scale_dolma_gpu_v1_audit/`. Con `configs/pipeline_dolma_v1.json`, las etapas `ingest`, `ledger` y `analyze` de `scripts/run_pipeline.py` producen el archivo tidy, registran los grupos expuestos y reconstruyen tablas desde artefactos existentes. Ninguno de los siete contrastes exploratorios respalda una mejora de información con el intervalo conservador; aumentar datos mejora ambas reglas. Esto no prueba equivalencia. El diagnóstico por categorías y documentos de estos modelos se documenta en la sección 02 de `05_piloto_dolma`. El diseño confirmatorio sigue pendiente.
+La sección 01 de `05_piloto_dolma` audita firmas, hashes de entradas/código/checkpoints, cobertura de bytes y métricas por token antes de analizar. Guarda intervalos y recibos en `outputs/scale_dolma_gpu_v1_audit/`. Con `configs/pipeline_dolma_v1.json`, las etapas `ingest`, `ledger` y `analyze` de `scripts/run_pipeline.py` producen el archivo tidy, registran los grupos expuestos y reconstruyen tablas desde artefactos existentes. Ninguno de los siete contrastes exploratorios respalda una mejora de información con el intervalo conservador; aumentar datos mejora ambas reglas. Esto no prueba equivalencia. El diagnóstico por categorías y documentos de estos modelos se documenta en la sección 02 de `05_piloto_dolma`. La evaluación confirmatoria está en `07_regimen_principal`, sección 06.
 
 La sección 02 de `05_piloto_dolma` ejecuta `python scripts/run_category_diagnostics.py --config configs/scale_categories_dolma_v1.json --stage all` sobre las pérdidas existentes. Fija rareza según el train de los tokenizadores, conserva el flujo original y reconstruye 28 contrastes exploratorios, 21 casos documentales (nueve documentos distintos) y 63 fragmentos. Los contextos/piezas quedan solo en `outputs/scale_categories_dolma_v1_reviewed/`; la sección conserva resúmenes y una figura sin texto de corpus. El mismo runner admite el diagnóstico histórico sin cambiar su configuración.
 
-Con `configs/pipeline_dolma_categories_v1.json`, las etapas `ingest`, `ledger` y `analyze` integran 504 filas de categorías en 113.376 filas totales y producen T3. Los intervalos por categoría y sus contribuciones están en el JSON del diagnóstico. La mejora media de 8K/×4 se concentra en números/tipos raros y compensa un deterioro del resto; no es uniforme entre condiciones. En 62 de los 63 fragmentos elegidos las piezas locales coinciden y las posiciones de ventana cambian: estos ejemplos no aíslan una ventaja causal de fusiones locales. La comparación con contexto equivalente en bytes está en la sección 03 de `05_piloto_dolma` y los detectores de entidades e idiomas en la sección 01 de `08_capacidades_y_h4`. La evaluación sobre test sigue pendiente (ver [PENDIENTES.md](PENDIENTES.md)).
+Con `configs/pipeline_dolma_categories_v1.json`, las etapas `ingest`, `ledger` y `analyze` integran 504 filas de categorías en 113.376 filas totales y producen T3. Los intervalos por categoría y sus contribuciones están en el JSON del diagnóstico. La mejora media de 8K/×4 se concentra en números/tipos raros y compensa un deterioro del resto; no es uniforme entre condiciones. En 62 de los 63 fragmentos elegidos las piezas locales coinciden y las posiciones de ventana cambian: estos ejemplos no aíslan una ventaja causal de fusiones locales. La comparación con contexto equivalente en bytes está en la sección 03 de `05_piloto_dolma` y los detectores de entidades e idiomas en la sección 01 de `08_capacidades_y_h4`. La evaluación final se documenta en `07_regimen_principal`, sección 06.
 
 ## Criterio de mantenimiento
 
