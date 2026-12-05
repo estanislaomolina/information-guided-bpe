@@ -1,0 +1,106 @@
+{
+  "source_bpe_sha256": "709dc7cbfcf231e2bcdad8c2b860f306d5eefe8516931ce1af7d33fdfdc2152a",
+  "fit": {
+    "sha256": "64a3e31a9896ea795016107a8cf0cce85a486f054bb56f3d9193759136ed9420",
+    "documents": 421,
+    "bytes": 1051793,
+    "groups": 421
+  },
+  "development": {
+    "sha256": "83d6fc5fb88e720637d24c59a353393d86b5f5955756ff620a2da73b3d762dff",
+    "documents": 405,
+    "bytes": 1049670,
+    "groups": 358
+  },
+  "slots": 128,
+  "depths": [
+    [
+      3,
+      24
+    ],
+    [
+      4,
+      5
+    ],
+    [
+      5,
+      8
+    ],
+    [
+      6,
+      8
+    ],
+    [
+      7,
+      17
+    ],
+    [
+      8,
+      8
+    ],
+    [
+      9,
+      16
+    ],
+    [
+      10,
+      12
+    ],
+    [
+      11,
+      8
+    ],
+    [
+      12,
+      7
+    ],
+    [
+      13,
+      4
+    ],
+    [
+      14,
+      4
+    ],
+    [
+      15,
+      1
+    ],
+    [
+      16,
+      1
+    ],
+    [
+      17,
+      2
+    ],
+    [
+      18,
+      1
+    ],
+    [
+      20,
+      1
+    ],
+    [
+      21,
+      1
+    ]
+  ],
+  "multi_only": true,
+  "frequency_order": false,
+  "counts": {
+    "bpe": {
+      "tokens": 230541,
+      "references": 0
+    },
+    "trimmed": {
+      "tokens": 230613,
+      "references": 0
+    },
+    "recency": {
+      "tokens": 225638,
+      "references": 3454
+    }
+  }
+}
