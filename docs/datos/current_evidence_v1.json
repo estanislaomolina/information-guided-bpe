@@ -145,7 +145,7 @@
       "status": "verified"
     },
     {
-      "artifact_sha256": "715fb2cf74dd248d8817b23eeedc03f98dbf259dabf93832fb69851f90fbe7c0",
+      "artifact_sha256": "d284dce5e2b7b637c3b2e05f3c2aef938d62798df2a4d960d93200cf5ae68d9a",
       "claim": "Manuscrito con evidencia de desarrollo y evaluación independiente",
       "condition": "Integra #17, #18, #32 y la síntesis exploratoria de #71",
       "id": "paper-current",
