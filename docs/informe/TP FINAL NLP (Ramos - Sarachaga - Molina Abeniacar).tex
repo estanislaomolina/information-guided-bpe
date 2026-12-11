@@ -1,0 +1,960 @@
+\documentclass[11pt]{article}
+
+% Versión con nombres (no anónima). Para la versión anónima de revisión: \usepackage[review]{acl}
+\usepackage[final]{acl}
+
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{babel}
+\babelprovide[main,import]{spanish}
+\usepackage{microtype}
+\usepackage{inconsolata}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx,array}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit}
+\definecolor{bpegray}{HTML}{58677A}
+\definecolor{infoteal}{HTML}{087E83}
+\definecolor{rcblue}{HTML}{4946A0}
+\tikzset{stage/.style={draw=bpegray!65,rounded corners=2pt,fill=bpegray!5,align=center,font=\footnotesize,minimum height=7mm,inner sep=4pt},arr/.style={-{Latex[length=2mm]},thick,draw=bpegray}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+% Figuras vectoriales generadas directamente por TikZ.
+% Los datos de las figuras se transcribieron de los recibos del repositorio.
+
+% No se requieren archivos externos de figuras.
+
+\title{Más allá de BPE: distribución de información, tokenización y modelado eficiente del lenguaje}
+
+\author{Estanislao Molina Abeniacar \\
+  Universidad de San Andrés \\
+  \texttt{emolinaabeniacar@udesa.edu.ar} \\\And
+  Sofía Ramos \\
+  Universidad de San Andrés \\
+  \texttt{ramoss@udesa.edu.ar} \\\And
+  María Sarachaga \\
+  Universidad de San Andrés \\
+  \texttt{msarachaga@udesa.edu.ar} \\}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Byte Pair Encoding (BPE) construye su vocabulario a partir de la frecuencia de los pares. En este trabajo, investigamos el efecto de la distribución de información entre tokens sobre la calidad predictiva de los modelos de lenguaje. Proponemos una regla de fusión que minimiza la variabilidad informativa bajo una restricción de ahorro. Con modelos de 110,5 millones de parámetros y vocabularios de 32K, el coeficiente de variación disminuyó un 0,195~\% en una cohorte independiente. Los cambios en bits por byte (BPB) fueron $-0{,}148$~\% a igual exposición y $+0{,}042$~\% a igual cómputo estimado, sin evidencia concluyente de una mejora predictiva. Los análisis complementarios muestran que las piezas que distinguen ambos vocabularios representan aproximadamente el 0,4~\% de los tokens observados en desarrollo. Como extensión exploratoria, proponemos un nuevo método de tokenización, Recency-Copy BPE (RC-BPE), que incorpora referencias de copia por recencia a un vocabulario BPE. RC-BPE redujo el BPB un 21,891~\% con vocabularios de 2K a igual cómputo estimado y un 1,213~\% con vocabularios de 32K a igual exposición. En conjunto, los resultados destacan la importancia de considerar tanto la utilización efectiva del vocabulario como el acceso a información contextual en el diseño de métodos de tokenización.
+\end{abstract}
+
+% ===============================================================
+\section{Introducción}
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+    piece/.style={
+        draw=#1!70,
+        fill=#1!8,
+        rounded corners=2pt,
+        inner xsep=3pt,
+        inner ysep=3pt,
+        font=\small\ttfamily
+    },
+    labelrow/.style={
+        anchor=west,
+        align=left,
+        font=\small
+    },
+    tokencount/.style={
+        anchor=east,
+        font=\scriptsize,
+        text=black!65
+    }
+]
+
+% Texto original
+\node[anchor=west,font=\small\itshape] at (0,.65)
+    {El tokenizador aprende. El tokenizador mejora.};
+
+% Construcción de las filas
+\newcommand{\tokenrow}[4]{%
+    \node[labelrow] at (0,#2) {#3};
+    \coordinate (#1-0) at (3.05,#2);
+    \foreach \token/\piececolor
+        [count=\k, evaluate=\k as \prev using int(\k-1)]
+        in {#4} {
+        \node[piece=\piececolor,right=1.5pt of #1-\prev]
+            (#1-\k) {\token};
+    }
+}
+
+% (a) BPE convencional
+\tokenrow{base}{0}{
+    \textbf{(a) BPE}\\[-1pt]
+    {\scriptsize Fusiones por frecuencia}
+}{
+    El/bpegray,
+    \textperiodcentered token/bpegray,
+    iz/bpegray,
+    ador/bpegray,
+    \textperiodcentered ap/bpegray,
+    rend/bpegray,
+    e/bpegray,
+    ./bpegray,
+    \textperiodcentered El/bpegray,
+    \textperiodcentered token/bpegray,
+    iz/bpegray,
+    ador/bpegray,
+    \textperiodcentered me/bpegray,
+    jor/bpegray,
+    a/bpegray,
+    ./bpegray%
+}
+
+% (b) BPE guiado por información
+\tokenrow{info}{-.85}{
+    \textbf{(b) Información}\\[-1pt]
+    {\scriptsize Menor variabilidad}\\[-2pt]
+    {\scriptsize informativa bajo filtro de ahorro}
+}{
+    El/bpegray,
+    \textperiodcentered token/bpegray,
+    iz/bpegray,
+    ador/bpegray,
+    \textperiodcentered ap/bpegray,
+    rend/bpegray,
+    e/bpegray,
+    ./bpegray,
+    \textperiodcentered El/bpegray,
+    \textperiodcentered token/bpegray,
+    iz/bpegray,
+    ador/bpegray,
+    \textperiodcentered me/bpegray,
+    \textbf{j}/infoteal,
+    \textbf{ora}/infoteal,
+    ./bpegray%
+}
+
+% (c) Recency-Copy BPE
+\tokenrow{rc}{-1.70}{
+    \textbf{(c) RC-BPE}\\[-1pt]
+    {\scriptsize Copia por recencia}
+}{
+    El/bpegray,
+    \textperiodcentered token/bpegray,
+    iz/bpegray,
+    ador/bpegray,
+    \textperiodcentered ap/bpegray,
+    rend/bpegray,
+    e/bpegray,
+    ./bpegray,
+    \textperiodcentered El/bpegray,
+    \textbf{32746}/rcblue,
+    \textperiodcentered me/bpegray,
+    jor/bpegray,
+    a/bpegray,
+    ./bpegray%
+}
+
+% Cantidad de tokens por representación
+\coordinate (countpos) at ([xshift=1.35cm]base-16.east);
+
+\node[tokencount] at (countpos |- base-16.center)
+    {16 tokens};
+\node[tokencount] at (countpos |- info-16.center)
+    {16 tokens};
+\node[tokencount] at (countpos |- rc-14.center)
+    {\textcolor{rcblue}{\textbf{14 tokens}}};
+
+% Diferencias de segmentación
+\node[
+    draw=bpegray,
+    rounded corners=3pt,
+    inner sep=1.5pt,
+    fit=(base-14)(base-15)
+] (basemerge) {};
+
+\node[
+    draw=infoteal,
+    thick,
+    rounded corners=3pt,
+    inner sep=1.5pt,
+    fit=(info-14)(info-15)
+] (infomerge) {};
+
+% Conexión visual entre las segmentaciones alternativas
+\draw[
+    infoteal,
+    densely dashed,
+    -{Latex[length=1.5mm]}
+]
+    (basemerge.south) -- (infomerge.north);
+
+% Aclaración del cambio de segmentación
+\node[
+    anchor=north,
+    text=infoteal,
+    font=\scriptsize
+] at ([yshift=-2pt]infomerge.south)
+    {Segmentación alternativa};
+
+% Delimitación del pretoken recuperado
+\coordinate (copyleft)
+    at ([yshift=-4pt]rc-2.south west);
+\coordinate (copyright)
+    at ([yshift=-4pt]rc-4.south east);
+\coordinate (copymid)
+    at (barycentric cs:copyleft=1,copyright=1);
+
+\draw[rcblue,thick]
+    (rc-2.south west)
+    -- (copyleft)
+    -- (copyright)
+    -- (rc-4.south east);
+
+% Conexión con la referencia de copia
+\draw[
+    rcblue,
+    thick,
+    densely dashed,
+    -{Latex[length=2mm]}
+]
+    (copymid)
+    -- ++(0,-.30)
+    -| (rc-10.south);
+
+% Explicación de la referencia
+\node[
+    anchor=north west,
+    text=rcblue,
+    font=\footnotesize,
+    align=left
+] at ([xshift=3pt,yshift=-4pt]rc-10.south east)
+    {$(\ell,r)=(12,0)$ recupera
+    \texttt{\textperiodcentered tokenizador}};
+
+\end{tikzpicture}
+
+\caption{Comparación de los tres métodos con vocabularios de 32K. El turquesa destaca la segmentación que difiere de BPE y el violeta identifica la referencia de copia. Cada caja representa un ID y el punto medio indica un espacio ASCII.}
+\label{fig:three-methods}
+\end{figure*}
+
+La elección del tokenizador determina qué unidades predice un modelo de lenguaje, cuántas posiciones ocupa un texto y cuánto cuesta procesarlo. Byte Pair Encoding (BPE) \citep{sennrich2016}, uno de los métodos de segmentación en subpalabras más utilizados, construye su vocabulario mediante fusiones sucesivas de pares frecuentes. Aunque este criterio favorece la compresión, una menor longitud de secuencia no garantiza por sí misma una mayor calidad predictiva \citep{schmidt2024}.
+
+Una dimensión alternativa para la construcción del vocabulario es la cantidad de información que contiene cada unidad. La hipótesis de densidad de información uniforme (UID) \citep{levy2007,meister2021} motiva el estudio de representaciones con menor variabilidad informativa. Si bien distintas segmentaciones pueden representar exactamente el mismo texto, los modelos neuronales operan bajo restricciones de capacidad, datos y cómputo. Por ello, la forma en que se distribuye la información entre tokens podría afectar el aprendizaje. Determinar si una mayor uniformidad informativa favorece la calidad predictiva constituye una pregunta empírica, y no una consecuencia directa de UID \citep{cognetta2024}.
+
+Formulamos tres preguntas de investigación.
+\begin{enumerate}
+  \item[RQ1.] ¿Una distribución más uniforme de la información entre tokens favorece el aprendizaje de los modelos de lenguaje?
+  \item[RQ2.] ¿Qué propiedades de la tokenización se relacionan con la calidad predictiva y la eficiencia computacional?
+  \item[RQ3.] ¿Puede una representación dependiente del historial mejorar el modelado autorregresivo frente a un vocabulario estático?
+\end{enumerate}
+
+Para abordar la primera pregunta, desarrollamos un criterio de selección de fusiones que incorpora una estimación de la información sin modificar el mecanismo de codificación de BPE. Evaluamos este criterio mediante comparaciones controladas a igual exposición y a igual cómputo, incluyendo una evaluación confirmatoria sobre una cohorte independiente. Posteriormente, analizamos la utilización efectiva del vocabulario, la compresión, la segmentación y la sensibilidad de los modelos a las diferencias entre representaciones. A partir de esta exploración, estudiamos RC-BPE, una extensión reversible que permite representar fragmentos mediante referencias al historial del documento.
+
+Nuestras contribuciones son una regla de fusiones guiada por información con implementación incremental, su evaluación confirmatoria en modelos de 110,5 millones de parámetros y un conjunto de diagnósticos de desarrollo sobre el uso del vocabulario. Presentamos RC-BPE como una extensión exploratoria con protocolos y cohortes propios. La Figura~\ref{fig:three-methods} compara las tres representaciones sobre el mismo texto.
+
+
+
+\section{Trabajo relacionado}
+
+\paragraph{Tokenización y compresión.}
+BPE \citep{sennrich2016} construye unidades de subpalabra mediante fusiones sucesivas de pares frecuentes. Si bien este criterio favorece la compresión del texto, una menor cantidad de tokens no garantiza una mejor calidad predictiva del modelo \citep{schmidt2024}.
+
+\paragraph{Distribución de información.}
+La hipótesis de densidad de información uniforme (UID) estudia cómo se distribuye la información en el lenguaje \citep{levy2007,meister2021}. Su aplicación al modelado del lenguaje plantea la cuestión de si una distribución más uniforme favorece el aprendizaje \citep{cognetta2024}. ByteSpan \citep{goriely2025} explora la construcción de vocabularios basada en la sorpresa del texto. A diferencia de este enfoque, nuestra propuesta incorpora la información directamente al criterio de selección de fusiones de BPE, bajo una restricción de ahorro.
+
+\paragraph{Copia y tokenización adaptable.}
+La reutilización de fragmentos previamente observados constituye un principio conocido en los métodos de compresión \citep{ziv1977,bentley1986}. En modelos de lenguaje, \citet{merity2017} incorporan mecanismos que permiten copiar elementos del contexto, mientras que \citet{geng2025} exploran unidades de representación que se construyen dinámicamente. A diferencia de estos enfoques, RC-BPE incorpora referencias al historial dentro de un vocabulario de tamaño fijo, sin modificar la arquitectura del Transformer.
+
+\section{Tokenización guiada por información}
+
+Proponemos una variante de BPE que modifica el criterio de selección de fusiones para reducir la variabilidad de la información entre tokens, manteniendo un nivel de ahorro comparable al de BPE.
+
+\paragraph{Filtro por ahorro.}
+Sea $A(c)$ la cantidad de tokens que elimina la fusión del par candidato $c$, contando ocurrencias sin superposición, y $A_{\max}$ el máximo ahorro disponible en cada iteración. Por ejemplo, en \texttt{aaaa}, el par \texttt{a+a} aparece tres veces, pero su ahorro efectivo es de dos tokens. Definimos el conjunto de fusiones admisibles como
+
+\[
+C_\alpha = \{\, c : A(c) \ge \alpha A_{\max} \,\},
+\qquad 0 < \alpha \le 1.
+\]
+
+Mientras que BPE selecciona el par más frecuente, nuestra variante selecciona dentro de $C_\alpha$ la fusión que minimiza la variabilidad informativa. Definimos además BPE-A como un control experimental que selecciona siempre el par de máximo ahorro efectivo.
+
+\paragraph{Señal de información.}
+Estimamos la información de cada byte mediante su \emph{sorpresa}: cuanto menos probable es un byte dado su contexto, mayor es la información que aporta. Para el byte $b_i$ en la posición $i$ de un documento, definimos
+\[
+s_i=-\log_2 q_\phi(b_i\mid b_{<i}),
+\]
+donde $q_\phi$ es un estimador probabilístico suavizado de n-gramas de bytes que utiliza hasta $k-1$ bytes previos y reinicia el contexto por documento. La sorpresa se expresa en bits. El Apéndice~\ref{sec:estimator} detalla el estimador. 
+
+\paragraph{Información por token.}
+Los \emph{pretokens} son las unidades iniciales del texto dentro de las cuales BPE aplica sus fusiones. Como pueden aparecer en diferentes contextos, calculamos la sorpresa promedio de cada uno de sus bytes. 
+
+Dividimos los grupos de entrenamiento en dos mitades balanceadas por bytes, manteniendo juntos los grupos conectados por  duplicados. Cada documento se evalúa con el estimador ajustado en la mitad opuesta.
+
+Para un pretoken $p$ con $N_p$ ocurrencias, sea $i_o$ la posición inicial de su ocurrencia $o$. La información de un token $t$ de $|t|$ bytes, ubicado en la posición relativa $a$ de $p$, se calcula como
+
+\[
+\begin{aligned}
+\bar{s}_{p,j}&=\frac{1}{N_p}
+\sum_{o=1}^{N_p}s_{i_o+j},\\
+I(t;p,a)&=\sum_{j=a}^{a+|t|-1}\bar{s}_{p,j}.
+\end{aligned}
+\]
+
+Así, la información de un token es la suma de las sorpresas promedio de los bytes que lo componen. Durante la evaluación utilizamos las sorpresas de cada ocurrencia individual, calculadas con un estimador común ajustado sobre entrenamiento.
+
+\paragraph{Regla de selección.}
+Medimos la variabilidad informativa mediante el coeficiente de variación (CV), definido como la razón entre la desviación estándar y la media. Para un corpus con $n$ tokens, definimos
+
+\[
+S_1=\sum_t I(t),\qquad S_2=\sum_t I(t)^2,
+\]
+
+donde $S_1$ es la información total y $S_2$ la suma de sus cuadrados sobre todas las ocurrencias de tokens. Entonces, $\mathrm{CV}^2=nS_2/S_1^2-1$.
+
+Fusionar dos tokens $a$ y $b$ mantiene constante $S_1$, reduce $n$ en uno y aumenta $S_2$ en $2I(a)I(b)$. Por lo tanto, la fusión que minimiza el CV resultante es
+
+\[
+c^*=\operatorname*{arg\,min}_{c\in C_\alpha}
+\bigl(S_2+2P(c)\bigr)\bigl(n-A(c)\bigr),
+\]
+
+donde $P(c)=\sum I(a)I(b)$ sobre las ocurrencias fusionables de $c$. La pretokenización y el mecanismo de codificación de BPE permanecen sin modificaciones. El Apéndice~\ref{app:igmethod} ilustra este criterio.
+
+\paragraph{Controles.}
+Además de BPE y BPE-A, evaluamos un criterio de dispersión documental que prioriza pares distribuidos entre distintos grupos de documentos mediante la medida \emph{Deviation of Proportions} (DP) \citep{gries2008}, en un enfoque cercano a SA-BPE \citep{chizhov2026}. También evaluamos la selección aleatoria entre las fusiones admisibles para aislar el efecto del criterio informativo. La Tabla~\ref{tab:methods} resume los métodos.
+
+\paragraph{Implementación.}
+Implementamos un algoritmo incremental que actualiza los conteos y estadísticos después de cada fusión, evitando recorrer nuevamente todo el corpus. Utilizamos aritmética entera exacta sobre la señal informativa calculada y verificamos la equivalencia con la implementación de referencia en 14 pruebas reales y 304 sintéticas, además de la reversibilidad y el determinismo de los tokenizadores.
+
+\begin{table}[h]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\columnwidth}{@{}lYc@{}}
+\toprule
+Método & Criterio de selección / representación & Historial \\
+\midrule
+BPE & Frecuencia del par & No \\
+BPE-A & Máximo ahorro efectivo & No \\
+Información & Menor CV entre pares admisibles & No \\
+Dispersión & Dispersión documental & No \\
+Aleatorio & Selección aleatoria de pares admisibles & No \\
+RC-BPE & Copia por recencia & Sí \\
+\bottomrule
+\end{tabularx}
+\caption{Métodos de tokenización estudiados.}
+\label{tab:methods}
+\end{table}
+
+\section{Diseño experimental}
+
+\paragraph{Hipótesis.} Para RQ1 evaluamos cuatro hipótesis: (H1) la regla reduce el coeficiente de variación (CV) de la información por token en texto no visto; (H2) dicha reducción se refleja en un menor CV de la pérdida por token; (H3) la regla reduce el BPB a igual exposición a bytes; y (H4) las diferencias se concentran en números, entidades poco frecuentes y fragmentos en otros idiomas. Complementamos H3 comparando los métodos bajo un mismo presupuesto computacional estimado.
+
+\paragraph{Escalas.} La Tabla~\ref{tab:design} resume el diseño. Empezamos con OPUS Books y GlobalVoices en inglés y español, con vocabularios de 512 piezas y Transformers de 2 capas: 168 modelos con desarrollo, reserva, un control de inicialización y una réplica con seis semillas. Después preparamos un subconjunto en inglés de Dolma v1.7 \citep{soldaini2024}, con documentos agrupados por host y por copias antes de dividir, y entrenamos 42 modelos de pequeña escala con vocabularios de 512 a 32K y con dos y cuatro veces los datos.
+
+\begin{table*}[t]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}lYllY@{}}
+\toprule
+Etapa & Datos & Vocabulario & Corridas & Propósito \\
+\midrule
+Piloto OPUS & Books / GlobalVoices (en, es) & 512 & 168 & Desarrollo, controles y réplicas \\
+Piloto Dolma & Subconjunto en inglés & 512--32K & 42 & Escala y diagnóstico \\
+Régimen principal & Dolma v1.7; 7,77 GB de entrenamiento & 32K & 8 & 110,5M; 3+3+1+1 corridas \\
+RC-BPE 2K & Cohorte propia: 4.001 documentos & 2K & 6 & 101M; igual cómputo estimado \\
+RC-BPE 32K & Dolma; FineWeb externo (256 hosts) & 32K & 6$^\dagger$ & 110,5M; igual exposición \\
+\bottomrule
+\end{tabularx}
+\caption{Resumen de los regímenes experimentales. Las corridas incluyen los controles correspondientes; $^\dagger$ tres checkpoints BPE se reutilizan del régimen principal. Los regímenes RC-BPE son exploratorios y no consumen la reserva de RQ1.}
+\label{tab:design}
+\end{table*}
+
+\paragraph{Régimen principal.} Entrenamos sobre 7.773.977.386 bytes de Dolma, con 2.675.983 documentos y 1.182.504 grupos.La construcción del tokenizador y la evaluación del modelo utilizan particiones de desarrollo separadas. Fijamos el orden 5 del estimador y $\alpha=0.8$ durante el desarrollo del tokenizador. Entrenamos durante una época ocho modelos de 110.532.864 parámetros, con 12 capas, ancho 768, contexto de 512 tokens y vocabulario de 32K. Usamos tres semillas emparejadas para BPE e información y una para cada control descriptivo, BPE-A y dispersión. 
+
+Realizamos dos comparaciones: a igual exposición, evaluamos los modelos después de una época completa sobre el mismo corpus; a igual cómputo, utilizamos el primer estado guardado del modelo que alcanza el presupuesto computacional estimado de BPE, medido en operaciones de punto flotante (FLOPs).
+
+\paragraph{Cohorte independiente.} Reservamos documentos de pes2o, StackExchange y MegaWika para la evaluación confirmatoria. Excluimos duplicados y documentos provenientes de hosts compartidos con el corpus principal y seis particiones utilizadas anteriormente. La cohorte final tiene 60.762 documentos, 111.662.507 bytes y 30.939 grupos, y la abrimos una sola vez, después de fijar el alcance del análisis.
+
+\paragraph{Estadística.} La métrica principal es el costo de la secuencia canónica por byte (BPB). Para un texto de $B$ bytes y su codificación $z_{1:m}$,
+\begin{equation}
+\mathrm{BPB}=-\frac{1}{B}\sum_{i=1}^{m}\log_2 p_\theta(z_i\mid\mathcal C_i).
+\end{equation}
+$\mathcal C_i$ es el prefijo causal disponible dentro de la ventana del objetivo $z_i$. En las evaluaciones de 512 posiciones, concatenamos los documentos con un símbolo de inicio (BOS) por documento. Dividimos la entrada en bloques consecutivos de 512 IDs sin solapamiento y desplazamos los objetivos un ID respecto de la entrada. La atención y las posiciones se reinician en cada bloque. Los BOS intercalados funcionan como separadores y se excluyen de la pérdida, al igual que el relleno del último bloque. Cada ID de texto se puntúa una vez. En RC-BPE, las referencias de copia pueden recuperar fragmentos de bloques anteriores del mismo documento.
+
+El contraste se calcula sobre los mismos bytes. La métrica considera la secuencia producida por cada tokenizador, sin sumar las probabilidades de otras codificaciones posibles del mismo texto.La métrica considera la secuencia producida por cada tokenizador, sin sumar las probabilidades de otras codificaciones posibles del mismo texto.
+
+Para cuantificar la incertidumbre, calculamos intervalos de confianza del 95~\% sobre la razón de BPB entre métodos. Combinamos un bootstrap cruzado por grupos de documentos y semillas (10.000 réplicas), basado en
+el remuestreo de las observaciones, con un intervalo $t$ calculado entre semillas. Denominamos intervalo conservador al menor intervalo que contiene ambos. Esta combinación alcanzó una cobertura cercana al 95~\% en simulaciones con tres semillas, reduciendo la frecuencia con la que se detectaban mejoras inexistentes. Si el intervalo incluye el valor 1, no podemos establecer una diferencia concluyente de BPB ni demostrar que ambos métodos sean equivalentes.
+
+\paragraph{Capacidades.}
+Evaluamos el conocimiento gramatical mediante BLiMP \citep{warstadt2020} y la manipulación de cadenas mediante una tarea de reversión. Fijamos márgenes de no inferioridad de 2 y 3 puntos porcentuales de precisión, respectivamente, como las máximas reducciones de desempeño toleradas respecto de BPE.
+
+% ===============================================================
+\section{Evaluación de RQ1}
+
+\paragraph{Distribución de información (H1).} En la cohorte independiente, el CV de información de la variante fue 0.998047 veces el de BPE, con intervalo por grupos de 0.997370 a 0.998113. Este contraste descriptivo corresponde a una reducción de 0.195~\%. La razón de tokens fue 1.000168, dentro del margen de 1.03. El Apéndice~\ref{sec:information-distribution} examina la forma de la distribución en una muestra de desarrollo.
+
+\paragraph{Calidad predictiva (H3).} En OPUS, la regla mejoró el BPB en noticias en inglés, pero los controles al azar tuvieron un mejor promedio, y con seis semillas la mejora quedó localizada e inestable. En el piloto con Dolma, ninguno de los siete contrastes respaldó una mejora: las razones de BPB información/BPE se detallan en la Tabla~\ref{tab:pilot}. En el régimen principal, el BPB medio de desarrollo fue 1.301392 con BPE y 1.301732 con información, un cambio de $+0.026$~\% (de $-0.258$~\% a $+0.310$~\%), y a igual cómputo de $-0.020$~\% (de $-0.366$~\% a $+0.326$~\%). En la cohorte independiente, el cambio fue de $-0.148$~\% a igual exposición y de $+0.042$~\% a igual cómputo estimado. Los intervalos de desarrollo y de la evaluación independiente incluyen cero (Figura~\ref{fig:principal}).
+
+% Fuente: docs/datos/final_evaluation_v1_bpb.json y main_development_v1_results.json
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1.13cm,y=.63cm,font=\scriptsize]
+\draw[gray!20] (-1.5,.62)--(-1.5,4.38);
+\node[below] at (-1.5,.53) {$-1{,}5$};
+\draw[gray!20] (-0.75,.62)--(-0.75,4.38);
+\node[below] at (-0.75,.53) {$-0{,}75$};
+\draw[gray!20] (0,.62)--(0,4.38);
+\node[below] at (0,.53) {$0$};
+\draw[gray!20] (0.75,.62)--(0.75,4.38);
+\node[below] at (0.75,.53) {$0{,}75$};
+\draw[gray!20] (1.5,.62)--(1.5,4.38);
+\node[below] at (1.5,.53) {$1{,}5$};
+\draw[bpegray,densely dashed] (0,.62)--(0,4.38);
+\node[anchor=east] at (-1.67,1) {Test: cómputo};
+\draw[infoteal,thick] (-1.2191,1)--(1.3076,1);
+\draw[infoteal] (-1.2191,0.88)--(-1.2191,1.12) (1.3076,0.88)--(1.3076,1.12);
+\fill[infoteal] (0.0424,1) circle[radius=1.7pt];
+\node[anchor=east] at (-1.67,2) {Test: exposición};
+\draw[infoteal,thick] (-1.5072,2)--(1.2146,2);
+\draw[infoteal] (-1.5072,1.88)--(-1.5072,2.12) (1.2146,1.88)--(1.2146,2.12);
+\fill[infoteal] (-0.1483,2) circle[radius=1.7pt];
+\node[anchor=east] at (-1.67,3) {Des.: cómputo};
+\draw[bpegray,thick] (-0.3656,3)--(0.3260,3);
+\draw[bpegray] (-0.3656,2.88)--(-0.3656,3.12) (0.3260,2.88)--(0.3260,3.12);
+\fill[bpegray] (-0.0199,3) circle[radius=1.7pt];
+\node[anchor=east] at (-1.67,4) {Des.: exposición};
+\draw[bpegray,thick] (-0.2580,4)--(0.3103,4);
+\draw[bpegray] (-0.2580,3.88)--(-0.2580,4.12) (0.3103,3.88)--(0.3103,4.12);
+\fill[bpegray] (0.0261,4) circle[radius=1.7pt];
+\draw[bpegray] (-1.6,.60)--(1.6,.60);
+\node[below] at (0,.08) {Cambio relativo de BPB (\%)};
+\end{tikzpicture}
+\caption{Cambio relativo de BPB de la variante informativa respecto de BPE, con intervalos de confianza conservadores del 95~\%. Los valores negativos favorecen nuestra variante.}
+\label{fig:principal}
+\end{figure}
+
+\paragraph{H2, H4 y capacidades.} No encontramos diferencias concluyentes en el CV de la pérdida por token, tanto a igual exposición como a igual cómputo. Restringimos H4 a números debido a las limitaciones de los detectores de entidades e idiomas. Los números representan el 1.42~\% de los bytes y, a igual cómputo, las tres semillas favorecen a la variante informativa, aunque sin evidencia concluyente (IC: $[0.934;1.015]$). En BLiMP, información obtuvo 76.33~\% frente al 76.67~\% de BPE, sin poder establecer no inferioridad. En reversión, ambos métodos alcanzaron el 100~\% de aciertos en las 200 familias, por lo que la tarea no permitió distinguirlos. El entrenamiento de los ocho modelos requirió  9,12 horas registradas por el entrenador.
+
+\begin{table}[t]
+\centering\small\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\columnwidth}{@{}Yrr@{}}
+\toprule
+Indicador & Cambio & IC 95\% \\
+\midrule
+BPB, exposición & $-0.148$\% & $[-1.51;1.22]$ \\
+BPB, cómputo & $+0.042$\% & $[-1.22;1.31]$ \\
+CV de información & $-0.195$\% & $[-0.263;-0.189]$ \\
+BLiMP (pp) & $-0.336$ & $[-3.69;3.02]$ \\
+Reversión (pp) & $0$ & -- \\
+\bottomrule
+\end{tabularx}
+\caption{Resultados de la evaluación independiente respecto de BPE. Los IC de BPB y BLiMP son conservadores; el de CV es descriptivo y calculado por grupos.}
+\label{tab:final}
+\end{table}
+
+La Tabla~\ref{tab:final} reúne los indicadores principales. En respuesta a RQ1, la reducción observada en la variabilidad de la señal informativa no se tradujo en una mejora predictiva concluyente. Los intervalos obtenidos son compatibles con efectos en ambas direcciones y no permiten establecer equivalencia.
+
+% ===============================================================
+\section{Propiedades de tokenización}
+
+\paragraph{Utilización efectiva del vocabulario.} En el piloto con 32K, los vocabularios de BPE e información difieren en 1.812 piezas, que representan apenas el 0,4~\% de los tokens observados. Anular o intercambiar sus embeddings empeora el BPB menos de un 0,07~\%, al igual que intervenir piezas compartidas de frecuencia similar. Un diagnóstico basado en Scaffold-BPE \citep{lian2025} identifica un 21~\% de piezas intermedias de baja utilización en la variante informativa, frente al 8,7~\% de BPE. Entre el 78~\% y el 82~\% de sus piezas exclusivas pertenecen a esta categoría. El diagnóstico identifica piezas cuya frecuencia residual es inferior a la del par adyacente más frecuente tras aplicar todas las fusiones, excluyendo los 256 bytes base. Estos resultados sugieren que la regla informativa genera piezas intermedias que son absorbidas por fusiones posteriores (Figura~\ref{fig:usage}).
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=.173cm,y=.61cm,font=\scriptsize]
+\foreach \v in {0,5,10,15,20,25}{
+  \draw[gray!20] (\v,.55)--(\v,2.45);
+  \node[below] at (\v,.5) {\v};
+}
+\fill[bpegray!75] (0,.79) rectangle (8.7,1.21);
+\fill[infoteal!80] (0,1.79) rectangle (21,2.21);
+\node[anchor=east] at (-.8,1) {BPE};
+\node[anchor=east] at (-.8,2) {Información};
+\node[anchor=west] at (8.7,1) {8,7\%};
+\node[anchor=west] at (21,2) {21\%};
+\draw[bpegray] (0,.52)--(25,.52);
+\node[below] at (12.5,-.05) {Piezas de baja utilización (\%)};
+\end{tikzpicture}
+\par\smallskip
+\begin{tabularx}{.96\columnwidth}{@{}Yr@{}}
+\toprule
+\scriptsize Piezas distintas respecto de BPE & \scriptsize 1.812/32.768 \\
+\scriptsize Ocurrencias cubiertas en desarrollo & \scriptsize $\approx$0,4\% \\
+\scriptsize Intermedias entre las exclusivas de información & \scriptsize 78--82\% \\
+\bottomrule
+\end{tabularx}
+\caption{Utilización del vocabulario de 32K y composición de las piezas exclusivas de la variante informativa.}
+\label{fig:usage}
+\end{figure}
+
+\paragraph{Compresión y uniformidad.} Un adaptador de ByteSpan \citep{goriely2025}, que construye el vocabulario a partir de la sorpresa, obtuvo el menor CV de información del piloto, pero utilizó entre un 18~\% y un 25~\% más de tokens que BPE. Scaffold-BPE mejoró la compresión cerca de un 0,35~\%, con diferencias de BPB inferiores al 0,1~\%. Ninguna de estas propiedades resultó suficiente para anticipar la calidad predictiva.
+
+\paragraph{Distribución de los efectos locales.} En el piloto con Dolma, con 8K y cuatro veces los datos, la pequeña ventaja de la variante informativa se concentró en números y palabras raras, y se compensó parcialmente con un empeoramiento en el resto del texto. En 62 de 63 fragmentos examinados, las piezas eran las mismas, pero cambiaba su posición en la ventana de contexto. Con 32K, al evaluar con contextos comparables en bytes, las diferencias de BPB por documento se redujeron cerca de un tercio, mientras que la diferencia sobre el conjunto evaluado se mantuvo alrededor del 0,1~\% a favor de BPE.
+
+\paragraph{Evaluación multilingüe.} En ocho idiomas, la regla redujo el CV de información frente al control aleatorio. Con 32 MiB por idioma, no se encontraron diferencias concluyentes de BPB respecto de BPE (Figura~\ref{fig:multilingual}). En ruso, la reducción puntual fue del 1,57~\% con 32 MiB y del 1,98~\% con 8 MiB. El control aleatorio produjo mejoras comparables, lo que limita su atribución al criterio informativo. 
+
+En respuesta a RQ2, los resultados sugieren que las métricas intrínsecas estudiadas no permiten, por sí solas, anticipar la calidad predictiva. La baja utilización de las piezas exclusivas podría explicar las pequeñas diferencias observadas entre métodos. 
+
+% ===============================================================
+\section{RC-BPE: representación con historial}
+
+\subsection{Motivación}
+
+Una palabra que requiere varias piezas BPE puede repetirse dentro de un documento. RC-BPE (\emph{Recency-Copy BPE}) permite codificar la repetición con un solo ID, reutilizando los bytes ya reconstruidos. Los IDs de copia forman parte de la misma distribución de salida del Transformer que las piezas literales.
+
+\subsection{Representación y espacio de tokens}
+
+De los $K$ IDs del vocabulario, reservamos 128 para referencias de copia y los $L=K-128$ restantes para piezas BPE. Con 32K, conservamos así los primeros 32.640 IDs del BPE de referencia y sus fusiones. Cada referencia representa un par $(\ell,r)$, donde $\ell$ es la longitud en bytes del fragmento y $r$ su posición entre los fragmentos de igual longitud, ordenados por recencia ($r=0$ indica el más reciente). Para distribuir las referencias, simulamos sobre una muestra de entrenamiento listas de hasta 64 entradas por longitud, entre 3 y 24 bytes. Partiendo de $d_\ell=0$, donde $d_\ell$ es la cantidad de referencias asignadas a la longitud $\ell$, asignamos cada ID al par disponible $(\ell,d_\ell)$ de mayor ahorro acumulado de tokens, desempatando por menor longitud. Los IDs se ordenan por $\ell$ y luego por $r$. El Apéndice~\ref{sec:depths} detalla esta asignación.
+
+\subsection{Codificación y decodificación}
+
+Utilizamos la pretokenización de GPT-2. Un pretoken es elegible si contiene únicamente caracteres alfabéticos, salvo un posible espacio ASCII inicial, tiene profundidad asignada y requiere más de una pieza literal. Su longitud e identidad incluyen el espacio. Para cada longitud, mantenemos una lista de pretokens elegibles distintos, ordenados por recencia. Si el pretoken está en la lista, emitimos su referencia; de lo contrario, sus piezas literales. En ambos casos, se mueve al frente y la lista se limita a $d_\ell$ entradas. El historial se reinicia por documento.
+
+Sea $h_i$ el prefijo de bytes reconstruido antes del ID $z_i$. La decodificación satisface
+
+\[
+D(z;h)=
+\begin{cases}
+V(z), & z\in\mathcal V_{\mathrm{lit}},\\
+H_{\ell,r}(h), & z=(\ell,r)\in\mathcal V_{\mathrm{copy}},
+\end{cases}
+\]
+\[
+h_{i+1}=h_i\Vert D(z_i;h_i).
+\]
+
+$V$ devuelve los bytes de una pieza literal y $H_{\ell,r}$ recupera la entrada de rango $r$ en la lista de longitud $\ell$. Antes de resolver una copia, el decodificador pretokeniza el tramo literal acumulado y actualiza el historial. Si la lista contiene menos de $r+1$ entradas, rechaza la referencia. El pretoken recuperado se incorpora al historial siguiendo la misma regla que el codificador. Las referencias comienzan en límites de pretoken y el texto reconstruido debe ser UTF-8 válido. El Apéndice~\ref{app:rcmethod} ilustra este procedimiento. 
+
+
+\subsection{Evaluación experimental}
+
+Evaluamos RC-BPE sobre conjuntos de datos independientes de la evaluación confirmatoria de RQ1, utilizando el BPB de la secuencia producida por cada tokenizador. 
+
+\begin{table}[t]
+\centering\small\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\columnwidth}{@{}Yrr@{}}
+\toprule
+Indicador & 2K & 32K \\
+\midrule
+Parámetros & 101M & 110,5M \\
+BPE (BPB medio) & 1,9904 & 1,2115 \\
+RC-BPE (BPB medio) & 1,5547 & 1,1968 \\
+Bytes de entrenamiento, BPE & 247.045.214 & 7.773.977.386 \\
+Bytes de entrenamiento, RC-BPE & 268.202.580 & 7.773.977.386 \\
+Exposición adicional & $+8{,}56$\,\% & 0\,\% \\
+FLOPs estimados comunes & $5{,}2415\times10^{16}$ & --- \\
+Reducción BPB (\%) & 21,891 & 1,213 \\
+IC 95\% inferior & 20,643 & 0,847 \\
+IC 95\% superior & 23,137 & 1,580 \\
+Semillas favorables & 3/3 & 3/3 \\
+Igual cómputo & Sí & No eval. \\
+Igual exposición & No & Sí \\
+\bottomrule
+\end{tabularx}
+\caption{Resultados de RC-BPE a igual cómputo estimado (2K) y a igual exposición (32K).}
+\label{tab:rc}
+\end{table}
+
+La Tabla~\ref{tab:rc} resume ambos regímenes. Con 2K y 101M parámetros, RC-BPE redujo el BPB un 21,891~\% a igual cómputo estimado, procesando un 8,56~\% más de bytes que BPE. Esta mejora combina el efecto de la representación con el de la exposición adicional. Verificamos el BPB a partir de los pesos del modelo y, mediante un códec por rangos, reconstruimos 16 documentos cortos sin pérdida, reduciendo un 18,069~\% los bits del flujo comprimido. Con 32K, entrenado sobre el corpus principal y evaluado en FineWeb \citep{penedo2024}, RC-BPE redujo el BPB un 1,213~\% a igual exposición. Las tres semillas favorecieron a RC-BPE en ambos regímenes (Figura~\ref{fig:rcbpe}). En FineWeb, RC-BPE utilizó un 2,52~\% menos de tokens y requirió un 2,37~\% menos de FLOPs estimados durante el entrenamiento, sin evaluar el costo completo de generación. Las diferencias entre ambos regímenes no pueden atribuirse únicamente al tamaño del vocabulario.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[font=\scriptsize]
+\foreach \offset/\floor/\scale/\heading/\effect in {
+  0/1.48/4.576/{(a) 2K, igual cómputo estimado}/{21,891\% [20,643; 23,137]},
+  7/1.19/100/{(b) 32K, igual exposición}/{1,213\% [0,847; 1,580]}} {
+  \begin{scope}[shift={(\offset,0)}]
+    \node[anchor=west,font=\small] at (0,3.24) {\heading};
+    \node[anchor=west,text=rcblue] at (0,2.92) {Reducción: \effect};
+    \ifnum\offset=0
+      \def\yticks{1.50/{1,50},1.65/{1,65},1.80/{1,80},1.95/{1,95}}
+      \def\rows{1.981826922/1.559460991/solid,2.010820065/1.565491279/densely dashed,1.978552077/1.539068941/dotted}
+    \else
+      \def\yticks{1.190/{1,190},1.200/{1,200},1.210/{1,210}}
+      \def\rows{1.211222/1.197746/solid,1.212384/1.198501/densely dashed,1.210781/1.194041/dotted}
+    \fi
+    \foreach \tick/\ticklabel in \yticks {
+      \draw[gray!20] (0,{(\tick-\floor)*\scale})--(5,{(\tick-\floor)*\scale});
+      \node[anchor=east] at (-.08,{(\tick-\floor)*\scale}) {\ticklabel};
+    }
+    \draw[bpegray] (0,2.65)--(0,0)--(5,0);
+    \node[rotate=90] at (-.96,1.33) {BPB};
+    \node[below] at (1.05,0) {BPE};
+    \node[below] at (4.05,0) {RC-BPE};
+    \foreach \baseline/\variant/\linestyle in \rows {
+      \draw[rcblue,\linestyle,thick]
+        (1.05,{(\baseline-\floor)*\scale})--
+        (4.05,{(\variant-\floor)*\scale});
+      \fill[rcblue]
+        (1.05,{(\baseline-\floor)*\scale}) circle[radius=1.65pt]
+        (4.05,{(\variant-\floor)*\scale}) circle[radius=1.65pt];
+    }
+  \end{scope}
+}
+\end{tikzpicture}
+\caption{BPB por semilla emparejada para BPE y RC-BPE, con intervalos de confianza conservadores del 95~\%. Las escalas y los protocolos difieren entre paneles.}
+\label{fig:rcbpe}
+\end{figure*}
+
+\subsection{Ablaciones y análisis del mecanismo}
+
+En una ablación con modelos de pequeña escala y tres semillas, RC-BPE redujo el BPB un 8,244~\% con acceso al historial completo del documento y un 3,010~\% al restringirlo a la ventana de atención. En otro piloto, con historial equiparado e igual cómputo estimado, BPE con una cabeza de copia obtuvo una reducción del 3,765~\%, frente al 2,455~\% de RC-BPE (Figura~\ref{fig:ablation}). En respuesta a RQ3, estos resultados sugieren que el acceso al historial contribuye a la mejora, sin establecer la superioridad de RC-BPE frente a otros mecanismos de copia con acceso equivalente.
+
+En el modelo de 2K, 45.808 de las 170.160 referencias de copia (26,9~\%) recuperaron fragmentos situados fuera de la ventana de atención. Este resultado evidencia el alcance del historial de RC-BPE.
+
+% ===============================================================
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=.35cm,y=.58cm,font=\scriptsize]
+\foreach \percent in {0,2,4,6,8,10} {
+  \draw[gray!20] (\percent,.55)--(\percent,5.28);
+  \node[below] at (\percent,.55) {\percent};
+}
+\node[anchor=east,font=\scriptsize\bfseries] at (-.2,5.4) {Alcance};
+\node[anchor=east,font=\scriptsize\bfseries] at (-.2,2.5) {Historial equiparado};
+\foreach \y/\lab/\mid/\low/\high in {
+  4.8/{Documento}/8.244/6.743/9.742,
+  3.8/{Ventana}/3.010/1.827/4.191,
+  2.0/{BPE + copia}/3.765/3.247/4.368,
+  1.0/{RC-BPE}/2.455/1.362/3.548
+}{
+  \node[anchor=east] at (-.2,\y) {\lab};
+  \draw[rcblue,thick] (\low,\y)--(\high,\y);
+  \fill[rcblue] (\mid,\y) circle[radius=1.75pt];
+}
+\draw[bpegray] (0,.55)--(10,.55);
+\node[below] at (5,0) {Reducción de BPB frente a BPE (\%)};
+\end{tikzpicture}
+\caption{Ablaciones de RC-BPE a igual cómputo estimado, con IC conservadores del 95~\%. Cada bloque corresponde a un piloto con su propia referencia BPE.}
+\label{fig:ablation}
+\end{figure}
+
+\section{Discusión}
+
+La reducción del CV informativo de apenas 0,195~\% no se tradujo en una mejora predictiva concluyente. Esto admite dos interpretaciones: la uniformidad informativa podría tener un efecto limitado sobre el aprendizaje en el régimen estudiado, o bien nuestra regla podría no modificar suficientemente la distribución de información. El filtro de ahorro restringe las fusiones disponibles y la aproximación por tipo de pretoken reduce la sensibilidad al contexto. Por lo tanto, los resultados no refutan la hipótesis UID, sino que limitan las conclusiones sobre la estrategia utilizada para evaluarla.
+
+Los análisis de vocabulario ofrecen una posible explicación. Aunque ambos métodos aprenden piezas diferentes, gran parte de las unidades exclusivas de la variante informativa son intermediarias absorbidas por fusiones posteriores. Su baja frecuencia de uso y la escasa sensibilidad del modelo a sus embeddings sugieren que modificar el criterio de construcción del vocabulario no garantiza cambios sustanciales en las secuencias que procesa el Transformer. Los pilotos de ByteSpan y Scaffold-BPE refuerzan esta observación: ni la uniformidad informativa ni la compresión constituyen, por sí solas, indicadores suficientes de calidad predictiva.
+
+RC-BPE introduce un cambio diferente: en lugar de modificar únicamente las unidades de un vocabulario estático, permite reutilizar fragmentos previamente observados. El modelo puede aprender a predecir referencias por recencia en lugar de reconstruir una palabra repetida pieza por pieza. Este mecanismo podría facilitar la predicción de elementos poco frecuentes que reaparecen dentro de un documento.
+
+Una posible explicación de la mayor reducción de BPB con 2K es que los vocabularios pequeños fragmentan más las palabras, aumentando el potencial de ahorro mediante referencias. Con 32K, BPE ya representa muchas palabras mediante pocas piezas, reduciendo las oportunidades de copia. Sin embargo, con 2K RC-BPE también procesa más bytes a igual cómputo, y ambos regímenes difieren en  arquitectura, datos y protocolo. Por ello, no podemos atribuir la diferencia observada únicamente al tamaño del vocabulario.
+
+Las ablaciones indican que el acceso al historial contribuye a la mejora de RC-BPE, incluso más allá de la ventana de atención. El desempeño de la cabeza de copia con historial equiparado sugiere que parte de esta ventaja proviene del acceso a información previa y no exclusivamente del mecanismo de tokenización. La particularidad de RC-BPE es incorporar esta capacidad mediante un vocabulario de tamaño fijo, sin modificar la arquitectura del Transformer.
+
+% ===============================================================
+\section{Conclusiones}
+
+Investigamos la relación entre tokenización, distribución de información y calidad predictiva en modelos de lenguaje. Propusimos una variante de BPE que reduce la variabilidad informativa bajo una restricción de ahorro, aunque no obtuvimos mejoras concluyentes de BPB. Los análisis complementarios identificaron una baja utilización de las piezas exclusivas y mostraron las limitaciones de la uniformidad y la compresión como indicadores aislados de calidad predictiva.
+
+Como resultado de la exploración, propusimos Recency-Copy BPE (RC-BPE), un método que incorpora referencias al historial dentro de un vocabulario de tamaño fijo. RC-BPE redujo el BPB un 21,891~\% con vocabularios de 2K a igual cómputo estimado y un 1,213~\% con vocabularios de 32K a igual exposición.
+
+En conjunto, los resultados sugieren que el diseño de tokenizadores debe considerar no solo la construcción del vocabulario, sino  también su utilización efectiva y la información contextual a la que permite acceder.
+
+El \href{https://github.com/estanislaomolina/information-guided-bpe/tree/70501edba69b3fd09ef851b525362b9db3b26e47}{repositorio del proyecto} reúne el código, las configuraciones, los notebooks y el inventario de artefactos. Los artefactos de mayor tamaño se encuentran disponibles en el \href{https://drive.google.com/drive/folders/1JSQLIb0DiNxYFZGjCDSyI8a3SSpHXknx?usp=sharing}{repositorio de artefactos}.
+
+% ===============================================================
+\section*{Limitaciones}
+
+La evaluación con tres semillas limita la precisión de las estimaciones y no permite descartar efectos pequeños. Los pilotos de menor escala son exploratorios y utilizan datos de desarrollo. La evaluación confirmatoria utiliza fuentes distintas de las predominantes en entrenamiento, y los filtros de duplicados reducen, pero no eliminan, el riesgo de solapamiento. H4 se restringió a números por las limitaciones de los detectores de entidades e idiomas.
+
+La aproximación de la información por tipo de pretoken y el filtro de ahorro limitan la magnitud de los cambios introducidos por la regla informativa.
+
+RC-BPE surgió de una exploración de múltiples variantes, por lo que sus resultados requieren validación adicional. No se ha establecido su prioridad metodológica medianteuna revisión exhaustiva de los antecedentes. Queda pendiente su evaluación a igual cómputo con 32K, la ablación del historial en modelos de 100M parámetros, la evaluación en documentos largos y la medición del costo completo de generación.
+
+\bibliography{referencias}
+
+\appendix
+
+\section{Ejemplos de tokenización}
+\label{app:tokenization-examples}
+
+\subsection{Selección de fusiones guiada por información}
+\label{app:igmethod}
+
+La Figura~\ref{fig:igmethod} ilustra la selección entre dos fusiones que satisfacen el filtro de ahorro.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[node distance=4mm]
+\node[stage,text width=.83\columnwidth] (a)
+{$n=20$, $S_2=100$, $A_{\max}=4$, $\alpha=0{,}75$\\
+Ahorro mínimo: 3 tokens.};
+
+\node[stage,text width=.83\columnwidth,below=of a] (b)
+{Par A: $A=4$, $P=16$\\
+$(100+2\cdot16)(20-4)=2112$};
+
+\node[stage,text width=.83\columnwidth,below=of b,
+draw=infoteal,fill=infoteal!8] (c)
+{Par B: $A=3$, $P=3$\\
+$(100+2\cdot3)(20-3)=1802$};
+\end{tikzpicture}
+\caption{Ejemplo sintético de selección de fusiones. BPE-A selecciona A por su mayor ahorro, mientras que nuestra variante selecciona B por su menor CV.}
+\label{fig:igmethod}
+\end{figure}
+
+\subsection{Decodificación con RC-BPE}
+\label{app:rcmethod}
+
+La Figura~\ref{fig:rcmethod} muestra una traza verificada del tokenizador de 32K, donde una referencia de copia recupera un pretoken previamente observado.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[node distance=4mm]
+\node[stage,text width=.83\columnwidth] (hist)
+{Prefijo literal \texttt{tokenizer: tokenizer,}\\
+IDs: 1431, 1468, 7742, 58, 17520, 7742, 44};
+
+\node[stage,text width=.83\columnwidth,below=of hist,
+draw=rcblue,fill=rcblue!7] (ref)
+{ID 32726: $(\ell,r)=(10,0)$\\
+Recupera \texttt{\textvisiblespace tokenizer}};
+
+\node[stage,text width=.83\columnwidth,below=of ref] (out)
+{ID 46: \texttt{.}\\
+Salida: \texttt{tokenizer: tokenizer, tokenizer.}};
+
+\draw[arr] (hist)--(ref);
+\draw[arr] (ref)--(out);
+\end{tikzpicture}
+\caption{Ejemplo de decodificación con RC-BPE de 32K. La referencia 32726 reemplaza dos piezas literales.}
+\label{fig:rcmethod}
+\end{figure}
+
+\section{Estimador de información}
+\label{sec:estimator}
+
+Estimamos las probabilidades de los bytes mediante un modelo de n-gramas con suavizado. Para el contexto vacío $\epsilon$, utilizamos
+\[
+q_\phi(b\mid\epsilon)=
+\frac{N(b)+0{,}5}{N+256\cdot0{,}5},
+\]
+y para un contexto no vacío $u$,
+\[
+q_\phi(b\mid u)=
+\frac{N(ub)+16q_\phi(b\mid u')}{N(u)+16},
+\]
+donde $N$ es el total de bytes observados, $N(b)$ cuenta las apariciones de $b$, $N(ub)$ las del contexto $u$ seguido de $b$, $N(u)$ las de $u$ con un byte sucesor y $u'$ es el contexto obtenido al eliminar el primer byte de $u$.
+
+\section{Resultados adicionales del piloto Dolma}
+\label{app:dolma}
+
+La Tabla~\ref{tab:pilot} muestra las siete comparaciones en desarrollo. Cada razón divide el BPB del modelo guiado por información por el BPB de BPE en la misma configuración. Un valor menor que uno favorece a la variante de información. Los siete intervalos conservadores incluyen uno. 
+
+\par\medskip
+\noindent\begin{minipage}{\columnwidth}
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Configuración & Razón & IC 95\,\% \\
+\midrule
+512 & 0,999649 & [0,991461; 1,007836] \\
+2K & 0,998712 & [0,991152; 1,006277] \\
+8K & 1,001255 & [0,997747; 1,004765] \\
+8K, doble exposición & 1,000686 & [0,999496; 1,001877] \\
+8K, cuádruple exposición & 0,999080 & [0,988247; 1,009929] \\
+16K & 1,005285 & [0,990605; 1,019965] \\
+32K & 1,000855 & [0,997932; 1,003779] \\
+\bottomrule
+\end{tabular}
+\captionof{table}{Razón de BPB información/BPE en desarrollo del piloto Dolma, con intervalos conservadores del 95\,\%.}
+\label{tab:pilot}
+\end{minipage}
+\par\medskip
+
+\section{Procedencia de los resultados}
+\label{app:procedencia}
+\paragraph{Evaluación confirmatoria.} Los recibos versionados registran el
+\href{https://github.com/estanislaomolina/information-guided-bpe/blob/70501edba69b3fd09ef851b525362b9db3b26e47/docs/datos/final_evaluation_v1_bpb.json}{BPB},
+el \href{https://github.com/estanislaomolina/information-guided-bpe/blob/70501edba69b3fd09ef851b525362b9db3b26e47/docs/datos/final_evaluation_v1_information_cv.json}{CV de información}
+y las \href{https://github.com/estanislaomolina/information-guided-bpe/blob/70501edba69b3fd09ef851b525362b9db3b26e47/docs/datos/final_evaluation_v1_capabilities.json}{capacidades}.
+El recibo de BPB conserva las dos políticas de evaluación y sus intervalos.
+
+\paragraph{RC-BPE.} Los resúmenes de
+\href{https://github.com/estanislaomolina/information-guided-bpe/blob/70501edba69b3fd09ef851b525362b9db3b26e47/research/rc_bpe/r28-xl-summary.json}{2K}
+y \href{https://github.com/estanislaomolina/information-guided-bpe/blob/70501edba69b3fd09ef851b525362b9db3b26e47/research/rc_bpe/r28-32k-fineweb-summary.json}{32K}
+identifican el presupuesto, la cohorte y el BPB por semilla de cada prueba.
+El \href{https://github.com/estanislaomolina/information-guided-bpe/blob/70501edba69b3fd09ef851b525362b9db3b26e47/research/rc_bpe/r28-verificacion-runbook.md}{registro de controles}
+documenta la ablación de ventana, la cabeza de copia y el códec reversible.
+Los archivos completos y sus huellas SHA-256 figuran en el
+\href{https://github.com/estanislaomolina/information-guided-bpe/blob/70501edba69b3fd09ef851b525362b9db3b26e47/docs/inventario-respaldos.md}{inventario de respaldos}.
+
+\section{Configuración del régimen principal}
+\label{sec:hyperparameters}
+
+\begin{center}
+\begin{minipage}{\columnwidth}
+\centering\small
+\begin{tabularx}{\columnwidth}{@{}lY@{}}
+\toprule
+Hiperparámetro & Valor \\
+\midrule
+Modelo & Transformer causal, 12 capas, 12 cabezas, ancho 768 \\
+Contexto & 512 posiciones \\
+Vocabulario & 32.768 IDs de texto más BOS \\
+Parámetros & 110.532.864 \\
+Optimizador & AdamW, $\beta_1=0{,}9$, $\beta_2=0{,}95$, $\epsilon=10^{-8}$ \\
+Decaimiento de pesos & 0,1 en tensores de rango $\geq2$ \\
+Tasa máxima & $3\times10^{-4}$ \\
+Plan de tasa & Calentamiento lineal durante el 2\,\% de los bytes, caída cosenoidal hasta el 10\,\% de la tasa máxima \\
+Lote por actualización & 8 ventanas, hasta 4.096 posiciones \\
+Recorte de gradiente & Norma máxima 1,0 \\
+Precisión & Tensores FP32 en CUDA, sin \texttt{autocast} \\
+Entrenamiento & Una época secuencial \\
+Semillas & 0, 1 y 2 (BPE e información) \\
+\bottomrule
+\end{tabularx}
+\captionof{table}{Configuración del régimen principal de 32K. La corrida de recencia a 32K usa la misma arquitectura, presupuesto de bytes y configuración de optimización.}
+\end{minipage}
+\end{center}
+
+\section{Asignación de IDs de copia}
+\label{sec:depths}
+
+El ID de $(\ell,r)$ es $L+\sum_{j<\ell} d_j+r$. Las siguientes listas de pares $(\ell,d_\ell)$ omiten las profundidades nulas. Cada lista suma 128 plazas. En el experimento de 2K, el modelo usa además un ID de inicio de documento, separado de los 2048 IDs del tokenizador.
+
+\paragraph{2K ($L=1920$).}
+$(3,3)$, $(4,6)$, $(5,12)$, $(6,16)$, $(7,21)$, $(8,19)$, $(9,15)$, $(10,15)$, $(11,7)$, $(12,5)$, $(13,4)$, $(14,3)$, $(15,1)$, $(16,1)$.
+
+\paragraph{32K ($L=32640$).}
+$(3,24)$, $(4,5)$, $(5,8)$, $(6,8)$, $(7,17)$, $(8,8)$, $(9,16)$, $(10,12)$, $(11,8)$, $(12,7)$, $(13,4)$, $(14,4)$, $(15,1)$, $(16,1)$, $(17,2)$, $(18,1)$, $(20,1)$, $(21,1)$.
+
+\section{Sensibilidad del criterio de ahorro}
+\label{sec:alpha}
+
+En la muestra de selección de Dolma, los tres valores de $\alpha$ produjeron tokenizadores reversibles y cumplieron el límite de $1{,}03$ veces los tokens de BPE. Se eligió $\alpha=0{,}8$ por su menor CV en \texttt{signal\_dev}. El cociente de tokens varió entre 0,99995 y 1,00032. Esta comparación usa la partición de selección y mide el CV, por lo que no estima la sensibilidad del BPB.
+Los valores provienen del \href{https://github.com/estanislaomolina/information-guided-bpe/blob/70501edba69b3fd09ef851b525362b9db3b26e47/notebooks/07_regimen_principal.ipynb}{registro de selección del régimen principal}.
+
+\begin{center}
+\begin{minipage}{\columnwidth}
+\centering
+\begin{tikzpicture}[x=1.6cm,y=1.6cm,font=\scriptsize]
+\foreach \tick/\lab in {0/{0,5790},.5/{0,5795},1/{0,5800}} {
+  \draw[gray!20] (0,\tick)--(2.2,\tick);
+  \node[anchor=east] at (-.04,\tick) {\lab};
+}
+\draw[bpegray] (0,1.15)--(0,-.1)--(2.2,-.1);
+\node[rotate=90] at (-.91,.53) {CV por ocurrencia};
+\draw[infoteal,thick] (0,{1000*(.5790113836-.579)})--(1,{1000*(.5799460357-.579)})--(2,{1000*(.5800363081-.579)});
+\foreach \x/\lab/\cv in {0/{0,8}/.5790113836,1/{0,9}/.5799460357,2/{1,0}/.5800363081} {
+  \fill[infoteal] (\x,{1000*(\cv-.579)}) circle[radius=1.65pt];
+  \node[below] at (\x,-.1) {\lab};
+}
+\node[below] at (1.1,-.32) {$\alpha$};
+\end{tikzpicture}
+\captionof{figure}{CV de información por ocurrencia para los tres valores de $\alpha$ evaluados en la selección del vocabulario principal.}
+\end{minipage}
+\end{center}
+
+\section{Trayectoria de aprendizaje en Dolma}
+\label{sec:learning}
+
+Los registros de las seis corridas principales muestran tres puntos comparables: inicialización, evaluación intermedia y presupuesto final de BPE. Los presupuestos intermedios difieren un 0,027\,\% y los finales menos de un 0,001\,\%. La figura usa los FLOPs estimados de cada registro y el BPB de desarrollo medio de las tres semillas.
+
+\begin{center}
+\begin{minipage}{\columnwidth}
+\centering
+\begin{tikzpicture}[x=3.5cm,y=.93cm,font=\scriptsize]
+\foreach \x/\val in {0/0,.6/{0,6},1.2/{1,2}} {
+  \node[below] at (\x,1.15) {\val};
+}
+\foreach \y/\val in {1.5/{1,5},2/2,2.5/{2,5},3/3,3.5/{3,5}} {
+  \draw[gray!20] (0,\y)--(1.22,\y);
+  \node[anchor=east] at (-.025,\y) {\val};
+}
+\draw[bpegray] (0,3.5)--(0,1.15)--(1.22,1.15);
+\node[rotate=90] at (-.23,2.32) {BPB en desarrollo};
+\node[below] at (.61,.76) {FLOPs estimados ($10^{18}$)};
+\draw[bpegray,thick] (0,3.396323622)--(.596318518,1.410636304)--(1.192734775,1.301391718);
+\draw[infoteal,thick,densely dashed] (0,3.397106429)--(.596479416,1.410266032)--(1.192735833,1.301133271);
+\foreach \x/\y in {0/3.396323622,.596318518/1.410636304,1.192734775/1.301391718} {
+  \draw[bpegray,thick] (\x,\y) circle[radius=2pt];
+}
+\foreach \x/\y in {0/3.397106429,.596479416/1.410266032,1.192735833/1.301133271} {
+  \fill[infoteal] (\x,\y) circle[radius=1.1pt];
+}
+\node[anchor=east,text=bpegray] at (1.22,3.36) {BPE (continua)};
+\node[anchor=east,text=infoteal] at (1.22,3.06) {Información (discontinua)};
+\end{tikzpicture}
+\captionof{figure}{BPB de desarrollo en los tres puntos registrados del régimen principal. Las líneas conectan observaciones y se superponen casi por completo a esta escala.}
+\end{minipage}
+\end{center}
+
+\section{Resultados multilingües por idioma}
+
+Los valores provienen del \href{https://github.com/estanislaomolina/information-guided-bpe/blob/70501edba69b3fd09ef851b525362b9db3b26e47/notebooks/09_extension_multilingue.ipynb}{registro del piloto multilingüe}.
+
+\begin{center}
+\begin{minipage}{\columnwidth}
+\centering
+\begin{tikzpicture}[x=35cm,y=.34cm,font=\scriptsize]
+\foreach \tick/\lab in {.94/{0,94},.97/{0,97},1/{1,00},1.03/{1,03},1.06/{1,06}} {
+  \draw[gray!20] (\tick,.5)--(\tick,8.5);
+  \node[below] at (\tick,.5) {\lab};
+}
+\draw[bpegray,dashed] (1,.5)--(1,8.5);
+\foreach \y/\lab/\mid/\low/\high in {
+  8/Inglés/.9969/.9685/1.0252,
+  7/Español/1.0105/.9913/1.0297,
+  6/Alemán/1.0045/.9432/1.0661,
+  5/Finés/.9944/.9560/1.0329,
+  4/Turco/1.0018/.9764/1.0271,
+  3/Ruso/.9843/.9603/1.0084,
+  2/Euskera/1.0032/.9914/1.0150,
+  1/Suajili/1.0025/.9887/1.0163
+}{
+  \node[anchor=east] at (.935,\y) {\lab};
+  \draw[infoteal,thick] (\low,\y)--(\high,\y);
+  \fill[infoteal] (\mid,\y) circle[radius=1.65pt];
+}
+\node[below] at (1,-.46) {Razón de BPB información/BPE};
+\end{tikzpicture}
+\captionof{figure}{Piloto multilingüe con 32 MiB por idioma. Un valor menor que 1 favorece la regla de información. Las barras muestran los IC conservadores del 95\,\%.}
+\label{fig:multilingual}
+\end{minipage}
+\end{center}
+
+
+\section{Distribución de información por token}
+\label{sec:information-distribution}
+
+Usamos los dos tokenizadores de 32K del régimen principal. Ajustamos un estimador común de orden 5 sobre el mayor prefijo de documentos completos de entrenamiento que cabe en 1 MiB (392 documentos, 1.048.066 bytes). Puntuamos el prefijo de desarrollo de hasta 512 KiB (163 documentos, 515.765 bytes) y sumamos las sorpresas por ocurrencia sobre los límites de cada tokenizador. Este diagnóstico de desarrollo usa un estimador ajustado sobre una muestra reducida. El CV confirmatorio se obtuvo sobre la cohorte independiente.
+
+\begin{center}
+\begin{minipage}{\columnwidth}
+\centering
+\begin{tikzpicture}[x=.12cm,y=.17cm,font=\scriptsize]
+\foreach \y in {0,5,10,15} {
+  \draw[gray!20] (0,\y)--(41,\y);
+  \node[anchor=east] at (-.5,\y) {\y};
+}
+\draw[bpegray] (0,15)--(0,0)--(41,0);
+\node[rotate=90] at (-6,7.5) {Tokens (\%)};
+\draw[bpegray,thick] plot coordinates {(0,2.69607) (2,10.88432) (4,13.92499) (6,12.15840) (8,11.08356) (10,10.47047) (12,9.70346) (14,8.19852) (16,6.24808) (18,4.51910) (20,3.36560) (22,1.96498) (24,1.38523) (26,0.88415) (28,0.63447) (30,0.42412) (32,0.26935) (34,0.27961) (36,0.15733) (38,0.14707) (40,0.60112)};
+\draw[infoteal,thick,densely dashed] plot coordinates {(0,2.63994) (2,10.88419) (4,13.84089) (6,12.23404) (8,11.13265) (10,10.60671) (12,9.68290) (14,8.22547) (16,6.25064) (18,4.60538) (20,3.29224) (22,1.94836) (24,1.36949) (26,0.87941) (28,0.56777) (30,0.40043) (32,0.25358) (34,0.27663) (36,0.15198) (38,0.14856) (40,0.60876)};
+\node[anchor=east,text=bpegray] at (41,14.4) {BPE};
+\node[anchor=east,text=infoteal] at (41,12.7) {Información};
+\begin{scope}[shift={(0,-1.3cm)},y=3.7cm]
+\draw[bpegray] (0,-.16)--(0,.16) (0,0)--(41,0);
+\foreach \y/\lab in {-.1/{-0,1},0/{0},.1/{+0,1}} {
+  \node[anchor=east] at (-.5,\y) {\lab};
+}
+\draw[infoteal,thick] plot coordinates {(0,-0.05613) (2,-0.00013) (4,-0.08411) (6,0.07565) (8,0.04909) (10,0.13624) (12,-0.02056) (14,0.02695) (16,0.00256) (18,0.08627) (20,-0.07336) (22,-0.01661) (24,-0.01574) (26,-0.00474) (28,-0.06670) (30,-0.02369) (32,-0.01577) (34,-0.00298) (36,-0.00536) (38,0.00149) (40,0.00763)};
+\node[rotate=90] at (-7,0) {Dif. (pp)};
+\foreach \x/\lab in {0/0,10/10,20/20,30/30,40/{$\geq40$}} {
+  \node[below] at (\x,-.17) {\lab};
+}
+\node[below] at (20,-.29) {Información por token (bits)};
+\end{scope}
+\end{tikzpicture}
+\captionof{figure}{Distribución exploratoria por intervalos de 2 bits en el mismo texto de desarrollo. El último intervalo incluye toda la cola desde 40 bits. Arriba, frecuencia relativa por tokenizador. Abajo, información menos BPE en puntos porcentuales. Las curvas conectan los límites inferiores de los intervalos.}
+\end{minipage}
+\end{center}
+
+\end{document}
+%
